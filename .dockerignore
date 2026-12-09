@@ -1,0 +1,9 @@
+# Only the sources the image build needs; dependencies and output are rebuilt inside the image.
+node_modules/
+build/
+.astro/
+.lighthouseci/
+.env
+.env.local
+.DS_Store
+docs/

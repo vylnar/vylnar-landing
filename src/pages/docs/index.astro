@@ -1,0 +1,20 @@
+---
+import Layout from '../../Layout.astro'
+import { guides } from '../../guides'
+---
+<Layout title="Docs" description="Explore the Vylnar preview and learn how the modules work.">
+  <section class="docs">
+    <span class="eyebrow">Vylnar Docs</span><h1>Guides for every module</h1>
+    <input type="search" aria-label="Search the docs" placeholder="Search the docs" />
+    <p role="status" hidden>No matching guides.</p>
+    <div class="cards">{guides.map(({slug,icon:Icon,title,text}) => <a class="glass" href={'/docs/'+slug+'/'}><Icon/><h2>{title}</h2><p>{text}</p>Open guide →</a>)}</div>
+  </section>
+  <script>
+    const search = document.querySelector('input')!
+    search.oninput = () => {
+      const links = Array.from(document.querySelectorAll<HTMLElement>('.cards a'))
+      for (const link of links) link.hidden = !link.textContent?.toLowerCase().includes(search.value.trim().toLowerCase())
+      document.querySelector<HTMLElement>('[role=status]')!.hidden = links.some(link => !link.hidden)
+    }
+  </script>
+</Layout>

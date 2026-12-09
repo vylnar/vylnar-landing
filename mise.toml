@@ -1,0 +1,41 @@
+# Toolchain for this landing: `mise install`, then `mise run build` (see README.md).
+
+min_version = "2026.11.14"
+
+[tools]
+node = "26.12.1"
+pnpm = "12.15.0"
+
+[tasks.install]
+description = "Install the npm dependencies from pnpm-lock.yaml"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.build]
+description = "Build the static site into build/site"
+depends = ["install"]
+run = "pnpm run build"
+
+[tasks.dev]
+description = "Dev server with hot reload on http://localhost:4321"
+depends = ["install"]
+run = "pnpm run dev"
+
+[tasks.preview]
+description = "Serve the built site on http://localhost:4321"
+depends = ["build"]
+run = "pnpm run preview"
+
+[tasks.typecheck]
+description = "Type-check .astro and .ts files (astro check)"
+depends = ["install"]
+run = "pnpm run typecheck"
+
+[tasks.test]
+description = "Run browser and accessibility tests on the built site"
+depends = ["build"]
+run = "pnpm run test"
+
+[tasks.ci]
+description = "Type check, build and test the static site in Chrome"
+depends = ["install"]
+run = ["pnpm run typecheck", "pnpm run build", "pnpm run test"]

@@ -1,0 +1,11 @@
+---
+import Layout from '../../Layout.astro'
+import { guides } from '../../guides'
+export function getStaticPaths() {
+  return guides.map(guide => ({ params: { slug: guide.slug }, props: guide }))
+}
+const { title, text, guide } = Astro.props
+---
+<Layout title={title} description={text}>
+  <article class="glass"><a href="/docs/">← All guides</a><h1>{title}</h1><p>{guide}</p></article>
+</Layout>

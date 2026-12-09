@@ -1,0 +1,37 @@
+---
+import { Folder, Compass, StickyNote, PenTool, Search, Laptop, Paintbrush, Layers, CalendarDays, Play, Sun, Sparkles, Check, X } from '@lucide/astro'
+interface Props { slug: string }
+const { slug } = Astro.props
+---
+<div class={'thumb ' + slug + '-sample'} aria-hidden="true">
+  {slug === 'launcher' && <div><span><Search/></span><Folder/><Compass/><StickyNote/><PenTool/></div>}
+  {slug === 'workspaces' && <div><span><Laptop/>Work</span><span><Paintbrush/>Design</span><span><Layers/>Research</span></div>}
+  {slug === 'widgets' && <><span><CalendarDays/></span><span><Play/></span><span><Sun/></span></>}
+  {slug === 'windows' && <><span>•••</span><span></span><span></span></>}
+  {slug === 'assistant' && <div><Sparkles/><i></i><span><Check/></span><span><PenTool/></span><span><X/></span></div>}
+</div>
+<style>
+  .thumb {display:none}
+  @media(min-width:951px) {
+    :global([data-theme=light]) .thumb {display:flex}
+    .thumb {position:absolute;inset:auto 7% 7%;height:42%;background:linear-gradient(135deg,#bdbdfa70,#bcddff99);border-radius:14px;align-items:center;justify-content:center;gap:4%;padding:5%;color:#354681}
+    div div,span {display:flex;align-items:center;justify-content:space-around;gap:5%;flex-wrap:wrap;background:#ffffff75;border:1px solid #fff;border-radius:10px;box-shadow:0 6px 12px #334d902e}
+    div div {width:100%;padding:5%}
+    .thumb svg {width:1.35em;height:1.35em}
+    .launcher-sample span {width:100%;justify-content:start;padding:2% 6%;margin-bottom:6%}
+    .launcher-sample div>svg {color:white;background:#277acc;padding:2%;border-radius:5px}
+    .launcher-sample div>svg:nth-child(4) {background:#a34aa7}
+    .launcher-sample div>svg:nth-child(5) {background:#354066}
+    .workspaces-sample div {padding:2%;gap:0}
+    .workspaces-sample span {width:33%;flex-direction:column;font-size:clamp(8px,.76vw,12px);padding:6% 0;gap:5px;box-shadow:none;border:0;background:none}
+    .workspaces-sample span:first-child,.assistant-sample span:first-of-type {background:linear-gradient(#8373e5,#5847c9);color:#fff}
+    .widgets-sample span {width:31%;aspect-ratio:1}
+    .widgets-sample span:last-child {color:#995e00}
+    .windows-sample {flex-direction:column;flex-wrap:wrap}
+    .windows-sample span {height:47%;width:43%;border-radius:6px}
+    .windows-sample span:first-child {height:100%;width:53%;justify-content:start;align-items:start;color:#696bbc;padding-left:5px}
+    .assistant-sample i {width:65%;height:6px;background:#bbc7ed;border-radius:8px}
+    .assistant-sample span {width:30%;padding:2%;margin-top:8%}
+    .assistant-sample span svg,.launcher-sample span svg {width:14px;height:14px}
+  }
+</style>

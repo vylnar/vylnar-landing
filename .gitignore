@@ -1,0 +1,7 @@
+/build/
+/node_modules/
+/.astro/
+.env
+.env.local
+.DS_Store
+.lighthouseci/
