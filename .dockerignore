@@ -4,6 +4,13 @@ build/
 .astro/
 .lighthouseci/
 .env
-.env.local
+.env.*
 .DS_Store
+.git
 docs/
+tests/
+/README.md
+/toolchain.md
+/Dockerfile
+/.dockerignore
+docker/static/Dockerfile

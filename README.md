@@ -33,11 +33,15 @@ change together with the server when the wording changes.
 
 Run mise run build to produce build/site. The output is served at the
 domain root. Both image builds are local and do not publish artifacts.
+Both images use nginxinc/nginx-unprivileged:1.30.6-alpine pinned by digest
+(the build stage is node:26.12.1-alpine, also pinned). They run as uid 101 on
+port 8080, have a HEALTHCHECK on GET /healthz and send the headers in
+docker/static/security-headers.conf on every response.
 
 ```sh
 docker build -t vylnar-preview .
 docker build -f docker/static/Dockerfile --build-context conf=docker/static -t vylnar-static build/site
-docker run --rm -p 127.0.0.1:8080:80 vylnar-preview
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL -p 127.0.0.1:8080:8080 vylnar-preview
 ```
 
 Only after rollout approval, serve over HTTPS and route the exact signup
