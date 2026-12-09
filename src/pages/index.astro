@@ -4,12 +4,6 @@ import Thumbnail from '../Thumbnail.astro'
 import Workspace from '../Workspace.astro'
 import { guides } from '../guides'
 import { ArrowRight, ChevronRight, Mail } from '@lucide/astro'
-const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || '/v1/early-access'
-if (endpoint !== '/v1/early-access') {
-  const url = new URL(endpoint)
-  if (url.pathname !== '/v1/early-access' || url.href !== url.origin + url.pathname ||
-    !(url.protocol === 'https:' || (url.protocol === 'http:' && url.hostname === '127.0.0.1'))) throw Error('Invalid registration endpoint')
-}
 ---
 <Layout title="Coming Soon" description="A modular workspace for Mac. Explore Vylnar and request early access.">
   <section class="hero">
@@ -38,57 +32,7 @@ if (endpoint !== '/v1/early-access') {
     <div><span class="eyebrow">Coming Soon</span><h2>Get Early Access</h2>
       <p>Join the list for Vylnar on Mac. No account or payment required.</p>
     </div>
-    <form method="post" action={endpoint} data-url={endpoint}>
-      <label for="email">Email address</label>
-      <input required type="email" id="email" autocomplete="email" maxlength="254" placeholder="you@example.com" />
-      <input class="trap" tabindex="-1" aria-hidden="true" autocomplete="off" id="website" aria-label="Leave empty" />
-      <label class="consent"><input required type="checkbox" id="consent" />I agree to Vylnar storing and processing my email to manage my early access request.</label>
-      <div class="buttons"><button class="primary" type="submit" disabled>Get Early Access <ArrowRight size={18}/></button><a href="/docs/privacy/">Privacy</a></div>
-      <p role="status" aria-atomic="true" tabindex="-1"></p>
-      <noscript>Enable JavaScript to send your request.</noscript>
-    </form>
+    <div class="buttons"><p class="note">Early access is not open yet. Check back soon.</p>
+      <a href="/docs/privacy/">Privacy</a></div>
   </section>
-  <script>
-    const form = document.querySelector('form')!
-    const button = form.querySelector('button')!
-    const status = form.querySelector<HTMLElement>('[role=status]')!
-    const field = (name: string) => form.querySelector<HTMLInputElement>('#' + name)!
-    button.disabled = false
-    form.onsubmit = async event => {
-      event.preventDefault()
-      if (button.disabled || !form.reportValidity()) return
-      // Disabling the active control moves focus to the document body.
-      // Restore it on completion only if the user did not move elsewhere.
-      const restoreFocus = form.contains(document.activeElement)
-      let focusTarget: HTMLElement = button
-      button.disabled = true
-      status.textContent = 'Sending your request…'
-      const payload = { email: field('email').value, consent: field('consent').checked,
-        consent_version: 'early-access-v1', website: field('website').value }
-      const inputs = form.querySelectorAll('input')
-      inputs.forEach(input => input.disabled = true)
-      try {
-        const response = await fetch(form.dataset.url!, {
-          method: 'POST', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(10000),
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-        })
-        if (response.status === 202) {
-          form.reset()
-          focusTarget = status
-          status.textContent = 'Thank you. Your early access request was received.'
-        } else if (response.status === 429) {
-          status.textContent = 'Too many requests. Try again in a minute.'
-        } else if (response.status === 400) {
-          focusTarget = field('email')
-          status.textContent = 'Check your email address and consent, then try again.'
-        } else throw Error()
-      } catch {
-        status.textContent = 'We couldn’t send your request. Please try again.'
-      } finally {
-        inputs.forEach(input => input.disabled = false)
-        button.disabled = false
-        if (restoreFocus && document.activeElement === document.body) focusTarget.focus()
-      }
-    }
-  </script>
 </Layout>

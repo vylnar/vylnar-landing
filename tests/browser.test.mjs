@@ -57,44 +57,13 @@ test('production preview', async t => {
       }
     }
   })
-  await t.test('consent, loading, retry, neutral success and keyboard navigation', async () => {
+  await t.test('early access section has no signup form; docs search and theme persist', async () => {
     const page = await browser.newPage({ baseURL })
-    let attempts = 0
-    let release
-    const pending = new Promise(resolve => { release = resolve })
-    await page.route('**/v1/early-access', async route => {
-      const req = route.request()
-      assert.equal(req.method(), 'POST')
-      assert.deepEqual(req.postDataJSON(), {email:'test@example.test',consent:true,consent_version:'early-access-v1',website:''})
-      attempts++
-      await pending
-      await route.fulfill({ status: [503,429,400,202][attempts-1] })
-    })
     await page.goto('/')
     await page.locator('.intro .primary').press('Enter')
-    await page.keyboard.press('Tab')
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'email')
-    await page.keyboard.type('test@example.test')
-    await page.keyboard.press('Enter')
-    assert.equal(attempts,0)
-    await page.locator('#consent').press('Space')
-    const submit = page.locator('form button')
-    await submit.press('Enter')
-    await page.getByText('Sending your request…').waitFor()
-    assert.ok(await submit.isDisabled())
-    release()
-    await page.getByText(/couldn’t send/).waitFor()
-    assert.equal(await submit.evaluate(b => b === document.activeElement), true)
-    await page.keyboard.press('Enter')
-    await page.getByText(/Too many/).waitFor()
-    await page.keyboard.press('Enter')
-    await page.getByText(/Check your email/).waitFor()
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'email')
-    await page.keyboard.press('Enter')
-    await page.getByText(/was received/).waitFor()
-    assert.equal(await page.getByRole('status').evaluate(s => s === document.activeElement), true)
-    assert.equal(await page.locator('#email').inputValue(),'')
-    assert.equal(await page.locator('#consent').isChecked(),false)
+    await page.waitForFunction(() => location.hash === '#early-access')
+    assert.equal(await page.locator('form').count(), 0)
+    assert.equal(await page.locator('input').count(), 0)
     await page.getByRole('button',{name:'Dark theme'}).click()
     await page.locator('nav').getByText('Docs').click()
     await page.getByRole('searchbox').fill('launcher')

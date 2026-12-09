@@ -15,19 +15,16 @@ exercise keyboard and retry behavior and check navigation. They save desktop
 and mobile screenshots in build/screenshots and run axe on 1511 and 390 px
 in both themes. Use mise run preview for manual review on port 4321.
 
-## Integration
+## Early access
 
-The build defaults to the relative path /v1/early-access. The static image
-alone cannot store requests. For local integration only, build with
-PUBLIC_EARLY_ACCESS_URL=http://127.0.0.1:8788/v1/early-access and preview
-at http://127.0.0.1:4321. Use an isolated test endpoint with that exact
-allowed origin. Use synthetic addresses under example.test only.
-
-POST application/json with email, consent (true), consent_version
-(early-access-v1) and an empty website honeypot. Only 202 confirms receipt.
-Do not add analytics or include email in URLs, logs or persistent storage.
-The only local preference is the selected theme. The consent version must
-change together with the server when the wording changes.
+The early access signup form (POST to /v1/early-access) is removed from the page.
+The `#early-access` section stays, with the note "Early access is not open yet."
+The hero and footer "Get Early Access" links still scroll to that section.
+The production deploy in pyrlyn/infra (#171) refuses an image whose `index.html`
+contains `<form`, `/v1/early-access` or `type="email"`, and requires a non-empty
+`docs/index.html` and the text "Coming Soon". Do not restore the form without
+changing that guard. The `PUBLIC_EARLY_ACCESS_URL` build argument in the
+Dockerfile is unused while the form is absent.
 
 ## Packaging and future deployment
 
