@@ -2,6 +2,7 @@
 import '@fontsource-variable/inter/index.css'
 import { Sun, Moon, Menu, ArrowUpRight } from '@lucide/astro'
 import './site.css'
+import { analyticsEnabled, analyticsScript } from './lib/head-scripts'
 interface Props { title: string; description: string }
 const { title, description } = Astro.props
 const docs = Astro.url.pathname.startsWith('/docs')
@@ -19,6 +20,7 @@ const docs = Astro.url.pathname.startsWith('/docs')
     try { mode = localStorage.getItem('appearance') || mode } catch {}
     document.documentElement.dataset.theme = mode === 'dark' ? 'dark' : 'light'
   </script>
+  {analyticsEnabled() && <script is:inline set:html={analyticsScript()} />}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

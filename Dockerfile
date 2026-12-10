@@ -18,8 +18,17 @@ RUN pnpm install --frozen-lockfile
 COPY src ./src
 COPY public ./public
 COPY astro.config.mjs tsconfig.json ./
-# Signup endpoint baked into the page (relative by default). Never a secret.
-ARG PUBLIC_EARLY_ACCESS_URL=/v1/early-access
+# Optional signup endpoint override baked into the page. Unset, the build uses the
+# default in src/pages/index.astro. Never a secret.
+ARG PUBLIC_EARLY_ACCESS_URL
+# Analytics IDs of the separate Vylnar GA4 property and PostHog project (public, never secrets).
+# Empty by default: analytics stays off and there is no fallback to the Pyrlyn IDs.
+ARG GA_MEASUREMENT_ID=
+ARG POSTHOG_KEY=
+ARG POSTHOG_HOST=
+ARG PERF_DEFER_ANALYTICS=
+ENV GA_MEASUREMENT_ID=$GA_MEASUREMENT_ID POSTHOG_KEY=$POSTHOG_KEY \
+    POSTHOG_HOST=$POSTHOG_HOST PERF_DEFER_ANALYTICS=$PERF_DEFER_ANALYTICS
 RUN pnpm run build && test -f build/site/index.html && test -f build/site/docs/index.html
 
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
