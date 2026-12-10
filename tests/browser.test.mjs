@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { preview } from 'astro'
 import { mkdir } from 'node:fs/promises'
@@ -6,6 +7,12 @@ import { chromium } from 'playwright-core'
 import AxeBuilder from '@axe-core/playwright'
 
 const screenshots = 'build/screenshots'
+// A proof-of-work challenge as the API issues it: SHA-256(salt + decimal number), a small search space.
+function powChallenge(number) {
+  const salt = 'cd'.repeat(16) + '?expires=1900000000'
+  const challenge = createHash('sha256').update(salt + number).digest('hex')
+  return { algorithm: 'SHA-256', challenge, maxnumber: 40, salt, signature: 'e'.repeat(64) }
+}
 test('production preview', async t => {
   const server = await preview({ server: { host: '127.0.0.1', port: 14321 } })
   t.after(() => server.stop())
@@ -95,12 +102,18 @@ test('production preview', async t => {
   await t.test('signup sends one JSON fetch; loading, success and error states', async () => {
     const page = await browser.newPage({ baseURL })
     const posts = []
+    const challenges = []
     let release
     let pending
     const statuses = [202, 400, 403, 413, 415, 429, 503, 500]
     // Cross-origin JSON POST: answer the CORS preflight and expose the response to the page.
     const cors = { 'access-control-allow-origin': baseURL, 'access-control-allow-methods': 'POST',
       'access-control-allow-headers': 'Content-Type' }
+    await page.route('**/v1/early-access/challenge', async route => {
+      const req = route.request()
+      challenges.push({ url: req.url(), method: req.method(), cookie: req.headers().cookie })
+      await route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(powChallenge(12)) })
+    })
     await page.route('**/v1/early-access', async route => {
       const req = route.request()
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
@@ -113,6 +126,7 @@ test('production preview', async t => {
     await page.keyboard.type('test@example.test')
     await page.keyboard.press('Enter')
     assert.equal(posts.length, 0, 'consent is required')
+    assert.equal(challenges.length, 0, 'no challenge before the form is valid')
     await page.locator('#consent').press('Space')
     const submit = page.locator('#early-access form button[type=submit]')
     const status = page.locator('#early-access [role=status]')
@@ -135,19 +149,85 @@ test('production preview', async t => {
       assert.equal(posts.length, index + 1)
       assert.ok(!(await submit.isDisabled()))
     }
+    assert.equal(challenges.length, messages.length, 'one challenge per attempt')
+    for (const challenge of challenges) {
+      assert.equal(challenge.url, endpoint + '/challenge')
+      assert.equal(challenge.method, 'GET')
+      assert.equal(challenge.cookie, undefined)
+    }
+    const solved = powChallenge(12)
     for (const post of posts) {
       assert.equal(post.url, endpoint)
       assert.equal(post.method, 'POST')
       assert.equal(post.type, 'application/json')
-      assert.deepEqual(post.body, {email:'test@example.test',consent:true,consent_version:'early-access-v1',website:''})
+      assert.deepEqual(post.body, {email:'test@example.test',consent:true,consent_version:'early-access-v1',website:'',
+        pow:{algorithm:'SHA-256',challenge:solved.challenge,number:12,salt:solved.salt,signature:solved.signature}})
     }
     // The last attempt failed, so the entered values stay for a retry; a 202 resets them.
     assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
     await page.close()
   })
+  await t.test('an expired challenge is replaced once; a closed API stops before anything is posted', async () => {
+    const page = await browser.newPage({ baseURL })
+    const posts = []
+    let fetched = 0
+    let challengeStatus = 200
+    let signupAnswers = [403, 202]
+    const cors = { 'access-control-allow-origin': baseURL, 'access-control-allow-methods': 'POST',
+      'access-control-allow-headers': 'Content-Type' }
+    await page.route('**/v1/early-access/challenge', route => {
+      fetched++
+      return route.fulfill({ status: challengeStatus, headers: { ...cors, 'content-type': 'application/json' },
+        body: JSON.stringify(challengeStatus === 200 ? powChallenge(fetched) : { error: 'unavailable' }) })
+    })
+    await page.route('**/v1/early-access', route => {
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+      posts.push(route.request().postDataJSON())
+      const status = signupAnswers.shift()
+      return route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' },
+        body: status === 403 ? JSON.stringify({ error: 'pow_expired' }) : '' })
+    })
+    await page.goto('/')
+    const submit = page.locator('#early-access form button[type=submit]')
+    const status = page.locator('#early-access [role=status]')
+    await page.locator('#email').fill('test@example.test')
+    await page.locator('#consent').check()
+    await submit.click()
+    await status.getByText(/was received/).waitFor()
+    assert.deepEqual(posts.map(post => post.pow.number), [1, 2], 'a fresh challenge, solved again')
+    // Collection switched off at the proxy: the challenge request already answers 503.
+    posts.length = 0
+    challengeStatus = 503
+    await page.locator('#email').fill('test@example.test')
+    await page.locator('#consent').check()
+    await submit.click()
+    await status.getByText(/temporarily unavailable/).waitFor()
+    assert.equal(posts.length, 0)
+    await page.close()
+  })
+  await t.test('the proof of work runs in a same-origin Web Worker and makes no third-party request', async () => {
+    const page = await browser.newPage({ baseURL })
+    const workers = []
+    const requests = []
+    page.on('worker', worker => workers.push(worker.url()))
+    page.on('request', request => requests.push(request.url()))
+    const cors = { 'access-control-allow-origin': baseURL, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'Content-Type' }
+    await page.route('**/v1/early-access/challenge', route => route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(powChallenge(33)) }))
+    await page.route('**/v1/early-access', route => route.fulfill({ status: route.request().method() === 'OPTIONS' ? 204 : 202, headers: cors }))
+    await page.goto('/')
+    await page.locator('#email').fill('test@example.test')
+    await page.locator('#consent').check()
+    await page.locator('#early-access form button[type=submit]').click()
+    await page.locator('#early-access [role=status]').getByText(/was received/).waitFor()
+    assert.equal(workers.length, 1)
+    assert.ok(workers[0].startsWith(baseURL + '/_assets/'), workers[0])
+    const foreign = requests.filter(url => !url.startsWith(baseURL) && !url.startsWith(endpoint))
+    assert.deepEqual(foreign, [])
+    await page.close()
+  })
   await t.test('a network rejection does not confirm signup or discard the input', async () => {
     const page = await browser.newPage({ baseURL })
-    await page.route('**/v1/early-access', route => route.abort())
+    await page.route(/\/v1\/early-access/, route => route.abort())
     await page.goto('/')
     await page.locator('#email').fill('test@example.test')
     await page.locator('#consent').check()

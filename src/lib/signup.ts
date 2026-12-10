@@ -1,4 +1,11 @@
 // Only a 202 confirms receipt. A lost response can leave receipt unknown; retry is safe for duplicates.
+//
+// Spam protection: the API wants a solved proof-of-work challenge with every signup (vylnar-api
+// docs/early-access.md). The form fetches one from <endpoint>/challenge, solves it in a Web Worker and
+// sends the answer as `pow`. No third party, no cookies. If the API says the challenge expired or was
+// already used, the form fetches a fresh one and tries once more.
+import type { Challenge, Solution, Solver } from './pow.ts'
+
 export interface EarlyAccessPayload {
   email: string
   consent: boolean
@@ -12,13 +19,32 @@ export interface SignupResult {
   focusEmail?: boolean
 }
 
+export interface SendOptions {
+  /** Network transport, injectable for tests. */
+  send?: typeof fetch
+  /** Per-request timeout, for the challenge request and for the signup request. */
+  timeoutMs?: number
+  /** Solves a challenge, normally in a Web Worker. */
+  solve: Solver
+  /** Upper bound for solving one challenge. */
+  solveTimeoutMs?: number
+}
+
 const failed = (message: string, focusEmail = false): SignupResult => ({ confirmed: false, message, focusEmail })
 
-export function signupResult(status: number): SignupResult {
+/** Error codes of the API's JSON bodies. */
+const RETRYABLE = new Set(['pow_expired', 'pow_replayed'])
+
+export function signupResult(status: number, code = ''): SignupResult {
   switch (status) {
     case 202: return { confirmed: true, message: 'Thank you. Your early access request was received.' }
-    case 400: return failed('Check your email address and consent, then try again.', true)
-    case 403: return failed('We couldn’t accept your request from this page. Please try again from vylnar.app.')
+    case 400:
+      if (code === 'pow_required') return failed('We couldn’t verify your request. Please reload the page and try again.')
+      return failed('Check your email address and consent, then try again.', true)
+    case 403:
+      if (RETRYABLE.has(code)) return failed('The security check expired. Please try again.')
+      if (code === 'pow_invalid') return failed('We couldn’t verify your request. Please reload the page and try again.')
+      return failed('We couldn’t accept your request from this page. Please try again from vylnar.app.')
     case 413: return failed('The request is too large. Check your email address and try again.', true)
     case 415: return failed('We couldn’t send your request. Please reload the page and try again.')
     case 429: return failed('Too many requests. Try again in a minute.')
@@ -27,25 +53,61 @@ export function signupResult(status: number): SignupResult {
   }
 }
 
-export async function sendEarlyAccess(
-  endpoint: string,
-  payload: EarlyAccessPayload,
-  send: typeof fetch = fetch,
-  timeoutMs = 10000,
-): Promise<SignupResult> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
+async function errorCode(response: Response): Promise<string> {
   try {
-    const response = await send(endpoint, {
-      method: 'POST', mode: 'cors', credentials: 'omit', redirect: 'error', signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-    })
-    return signupResult(response.status)
+    const body = await response.json()
+    return typeof body?.error === 'string' ? body.error : ''
   } catch {
-    return failed(controller.signal.aborted
+    return ''
+  }
+}
+
+function isChallenge(value: unknown): value is Challenge {
+  const c = value as Challenge
+  return typeof c === 'object' && c !== null && typeof c.algorithm === 'string' && typeof c.challenge === 'string' &&
+    typeof c.maxnumber === 'number' && typeof c.salt === 'string' && typeof c.signature === 'string'
+}
+
+export async function sendEarlyAccess(endpoint: string, payload: EarlyAccessPayload, options: SendOptions): Promise<SignupResult> {
+  const { send = fetch, timeoutMs = 10000, solve, solveTimeoutMs = 60000 } = options
+  const request = async (url: string, init: RequestInit) => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    try {
+      return await send(url, { ...init, mode: 'cors', credentials: 'omit', redirect: 'error', signal: controller.signal })
+    } catch (error) {
+      throw controller.signal.aborted ? new Error('timeout') : error
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  const solved = async (): Promise<Solution | SignupResult> => {
+    const response = await request(endpoint + '/challenge', { method: 'GET' })
+    if (response.status !== 200) return signupResult(response.status, await errorCode(response))
+    const challenge: unknown = await response.json()
+    if (!isChallenge(challenge)) throw new Error('malformed challenge')
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), solveTimeoutMs)
+    try {
+      return await solve(challenge, controller.signal)
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  try {
+    for (let attempt = 0; ; attempt++) {
+      const pow = await solved()
+      if ('confirmed' in pow) return pow
+      const response = await request(endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, pow }),
+      })
+      const code = response.status === 202 ? '' : await errorCode(response)
+      if (attempt === 0 && response.status === 403 && RETRYABLE.has(code)) continue
+      return signupResult(response.status, code)
+    }
+  } catch (error) {
+    return failed((error as Error).message === 'timeout'
       ? 'The request timed out. We couldn’t confirm receipt. Please try again.'
       : 'We couldn’t confirm your request. Please try again.')
-  } finally {
-    clearTimeout(timer)
   }
 }
