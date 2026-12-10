@@ -1,0 +1,24 @@
+---
+import { Search, Laptop, Paintbrush, Layers, House, Plus, ChevronLeft, CalendarDays, Play, Sparkles, Check, Command, Compass, StickyNote, PenTool, Mail, LayoutGrid, Folder, PanelLeft, Moon, Zap, ChartNoAxesColumnIncreasing, Settings, Trash } from '@lucide/astro'
+const apps = [Folder, Compass, StickyNote, PenTool, Command, Mail]
+const labels = ['Finder','Safari','Notes','Design','Code','Mail']
+---
+<div class="scene" role="img" aria-label="Vylnar workspace concept with launcher, widgets, Dock and a proposed window layout">
+  <div class="spaces glass"><ChevronLeft/><span><Laptop/> Work</span><span><Paintbrush/> Design</span><span><Layers/> Research</span><span><House/> Personal</span><Plus/></div>
+  <div class="windows">
+    <div class="launcher glass">
+      <div class="search"><Search/> Search apps and actions… <kbd>⌘ K</kbd></div>
+      <strong>Apps</strong>
+      <div class="icons">{apps.map((Icon,i) => <span><i><Icon/></i>{labels[i]}</span>)}</div>
+      <strong><Zap/> Quick actions</strong>
+      <div class="actions"><span><Folder/> New window</span><span><PanelLeft/> Split view</span><span><Moon/> Focus</span></div>
+    </div>
+    <div class="widgets">
+      <div class="glass"><CalendarDays/><span><b>Mon, Jan 27</b>3 events today</span></div>
+      <div class="glass"><i></i><span><b>Focus</b>45:00</span><Play/></div>
+      <div class="glass"><ChartNoAxesColumnIncreasing/><span><b>Mac Health</b>Excellent</span></div>
+    </div>
+  </div>
+  <div class="proposal glass"><strong><Sparkles/> Vylnar AI</strong><span>I can organize your windows for focused work.<br/>Review the layout before applying.</span><small>Coming soon</small><div>Cancel <b><Check/> Apply</b></div></div>
+  <div class="dock glass icons">{[...apps,LayoutGrid,Settings,Trash].map(Icon => <span><i><Icon/></i></span>)}</div>
+</div>

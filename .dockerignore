@@ -1,0 +1,16 @@
+# Only the sources the image build needs; dependencies and output are rebuilt inside the image.
+node_modules/
+build/
+.astro/
+.lighthouseci/
+.env
+.env.*
+.DS_Store
+.git
+docs/
+tests/
+/README.md
+/toolchain.md
+/Dockerfile
+/.dockerignore
+docker/static/Dockerfile
