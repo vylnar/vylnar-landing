@@ -5,6 +5,7 @@ min_version = "2026.11.14"
 [tools]
 node = "26.12.1"
 pnpm = "12.15.0"
+cue = "0.18.0"  # CUE CLI: ci/cue -> .github/workflows/*.yml (`mise run ci:gen`)
 
 [tasks.install]
 description = "Install the npm dependencies from pnpm-lock.yaml"
@@ -39,3 +40,12 @@ run = "pnpm run test"
 description = "Type check, build and test the static site in Chrome"
 depends = ["install"]
 run = ["pnpm run typecheck", "pnpm run build", "pnpm run test"]
+
+# CI config (ci/cue). The workflows in .github/workflows are generated from CUE.
+[tasks."ci:gen"]
+description = "Vet ci/cue and regenerate the generated workflows in .github/workflows"
+run = "bash scripts/ci/cue-ci.sh gen"
+
+[tasks."ci:check"]
+description = "Vet ci/cue, regenerate the workflows and fail when one differs from the committed file"
+run = "bash scripts/ci/cue-ci.sh check && bash scripts/ci/cue-ci.test.sh"

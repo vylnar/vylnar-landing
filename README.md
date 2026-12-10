@@ -7,7 +7,7 @@ The pre-release page contains no active downloads, price or release date.
 
 ## Local checks
 
-From landings/vylnar, install the pinned Node and pnpm with mise install.
+From the repository root, install the pinned Node and pnpm with mise install.
 Run mise run dev for development or mise run ci to install from the lockfile,
 type-check, build and test. Chrome is required for browser tests. The tests
 start a temporary loopback preview, intercept signup with synthetic data,
@@ -18,7 +18,7 @@ in both themes. Use mise run preview for manual review on port 4321.
 ## Early access
 
 The `#early-access` section has the early access signup form restored from before
-pyrlyn/landings#36. The hero and footer "Get Early Access" links scroll to the
+pyrlyn/landings#36 (the repository this landing was moved out of). The hero and footer "Get Early Access" links scroll to the
 section and focus the email field.
 
 The form never submits natively: it has no `method` (so a native submit would be
@@ -84,7 +84,7 @@ Whether Vylnar needs one before analytics is enabled is an open question.
 ## Packaging and future deployment
 
 Run mise run build to produce build/site. The output is served at the
-domain root. Both image builds are local and do not publish artifacts.
+domain root. Both image builds are local; CI builds the image but publishes it to no registry (see CI).
 Both images use nginxinc/nginx-unprivileged:1.30.6-alpine pinned by digest
 (the build stage is node:26.12.1-alpine, also pinned). They run as uid 101 on
 port 8080, have a HEALTHCHECK on GET /healthz and send the headers in
@@ -104,3 +104,29 @@ this value. Verify CORS, proxy IP handling, body logging restrictions,
 rate limits, retention and consent text before collection. Roll back by
 disabling the route and reverting the static artifact. No deployment workflow
 or email service is included.
+
+## Provenance
+
+This repository was split out of `landings/vylnar/` in [pyrlyn/landings](https://github.com/pyrlyn/landings) on
+2026-12-10 with `git filter-repo --subdirectory-filter`, so the history of that directory is kept. References above to
+`landings/pyrlyn` and `landings/mailune` name the sibling landings that stay in pyrlyn/landings.
+
+## CI
+
+The workflows in `.github/workflows/` are generated from the CUE package in `ci/cue/` (never edit the YAML by hand).
+mise installs the tools from `mise.toml`.
+
+```sh
+mise install        # node, pnpm, cue
+mise run ci:gen     # vet ci/cue and rewrite the workflows
+mise run ci:check   # regenerate and fail when a workflow differs from the committed file
+```
+
+| Workflow | Runs on | What it does |
+| --- | --- | --- |
+| `test.yml` | push to `main`, pull requests, manual | `config / cue` (generated workflows match `ci/cue`) and `test` (`mise run ci`: type-check, build, browser and axe tests) |
+| `docker-build.yml` | push to `main`, pull requests, manual | Builds `vylnar-landing:<sha12>` with the production build arguments, checks it, builds the static image. On push to `main` and manual runs it uploads `vylnar-landing-<sha12>-amd64.tar.gz` (a `docker save` archive) as the `vylnar-landing-image` artifact for the infra deploy |
+
+Production build arguments (public, never secrets): `GA_MEASUREMENT_ID=G-PEKYP8FNEL`, empty `POSTHOG_KEY`,
+`PUBLIC_EARLY_ACCESS_URL=https://api.vylnar.app/v1/early-access`. No secret is used by CI and no image is pushed to a
+registry; deployment is done from pyrlyn/infra (`docs/vylnar-landing.md`).

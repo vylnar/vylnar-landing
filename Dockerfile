@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# Dedicated image for the Vylnar Aurora landing (Astro). Build context is this directory
-# (landings/vylnar/), not the repository root. Nothing here is shared with the other landings.
+# Dedicated image for the Vylnar Aurora landing (Astro). Build context is the repository root.
+# This repository holds only the Vylnar landing (moved out of pyrlyn/landings `landings/vylnar/`).
 #
 #   docker build -t vylnar-landing .
 #   docker run --rm --read-only --tmpfs /tmp --cap-drop ALL -p 127.0.0.1:8080:8080 vylnar-landing
@@ -34,7 +34,7 @@ RUN pnpm run build && test -f build/site/index.html && test -f build/site/docs/i
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 LABEL org.opencontainers.image.title="vylnar-landing" \
       org.opencontainers.image.description="Vylnar Aurora landing (vylnar.app), static Astro site served by nginx" \
-      org.opencontainers.image.source="https://github.com/pyrlyn/landings"
+      org.opencontainers.image.source="https://github.com/vylnar/vylnar-landing"
 COPY --chown=root:root docker/static/default.conf /etc/nginx/conf.d/default.conf
 COPY --chown=root:root docker/static/security-headers.conf /etc/nginx/security-headers.conf
 COPY --chown=root:root --from=build /app/build/site /usr/share/nginx/html

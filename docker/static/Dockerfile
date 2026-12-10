@@ -1,5 +1,5 @@
 # Static image for the Vylnar landing: packs an already built build/site into the same unprivileged
-# nginx base as ../../Dockerfile (uid 101, port 8080, /healthz). From landings/vylnar/ after `mise run build`:
+# nginx base as ../../Dockerfile (uid 101, port 8080, /healthz). From the repository root after `mise run build`:
 #   docker build -f docker/static/Dockerfile --build-context conf=docker/static -t vylnar-static build/site
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 COPY --chown=root:root --from=conf default.conf /etc/nginx/conf.d/default.conf
