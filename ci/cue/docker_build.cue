@@ -7,9 +7,9 @@ import (
 )
 
 // Public build arguments of the production image (never secrets). They match the production build documented in
-// pyrlyn/infra docs/vylnar-landing.md: Vylnar GA4 property, no PostHog key yet, the API endpoint of the form.
+// Keep analytics off until separate privacy/consent approval; retain the API endpoint contract.
 _buildArgs: [
-	"--build-arg GA_MEASUREMENT_ID=G-PEKYP8FNEL",
+	"--build-arg GA_MEASUREMENT_ID=off",
 	"--build-arg POSTHOG_KEY=",
 	"--build-arg PUBLIC_EARLY_ACCESS_URL=https://api.vylnar.app/v1/early-access",
 ]

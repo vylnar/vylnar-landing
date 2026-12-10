@@ -19,7 +19,7 @@ in both themes. Use mise run preview for manual review on port 4321.
 
 The `#early-access` section has the early access signup form restored from before
 pyrlyn/landings#36 (the repository this landing was moved out of). The hero and footer "Get Early Access" links scroll to the
-section and focus the email field.
+section and focus the email field, including navigation from Docs.
 
 The form never submits natively: it has no `method` (so a native submit would be
 a GET, and the inputs have no `name`), the submit button is disabled until the
@@ -41,9 +41,11 @@ integration. Never put secrets in this value.
 
 Only 202 confirms receipt, including duplicates. The status line (`role="status"`)
 shows friendly messages for 400 (check email and consent), 403 (request not
-accepted from this page), 415 (unexpected format), 429 (too many requests) and
-503 ("Early access is not open yet", collection disabled on the API). While
-sending, the inputs and the button are disabled.
+accepted from this page), 413 (request too large), 415 (unexpected format),
+429 (too many requests) and 503 (temporarily unavailable; the API uses it for
+storage failures). Network and timeout errors cannot confirm receipt and preserve
+the input for retry; a 202 resets it. A rejected CORS request may not expose an
+HTTP status to the browser. While sending, the inputs and button are disabled.
 
 Deploying the form needs the Vylnar API deployed at api.vylnar.app first and the
 privacy, retention and deletion policies approved (vylnar-api
@@ -52,34 +54,40 @@ enabled form to target `https://api.vylnar.app/v1/early-access` through `action`
 and `data-url`, and blocks the landing until the API responds. In a full release
 the API is deployed before the landing.
 
-## Analytics
+## Analytics (off)
 
-Google Analytics 4 and PostHog, the same two tools and the same deferred bootstrap as
-landings/pyrlyn and landings/mailune (`src/lib/config.ts`, `src/lib/head-scripts.ts`,
-injected by `src/Layout.astro`). The libraries load after window load + idle.
+The existing GA4/PostHog configuration and deferred bootstrap are retained as
+unconnected source for a future separately approved feature. The layout does
+**not** render analytics scripts, even if build-time IDs are configured. The
+Docker CI build explicitly passes `GA_MEASUREMENT_ID=off`; PostHog remains empty.
+The waitlist email-consent checkbox is not analytics consent.
 
-Vylnar uses its **own** GA4 property and its **own** PostHog project. There is no built-in
-fallback: with no IDs at build time, no analytics script is rendered. The IDs of the other
-landings (GA4 `G-61CRNDXXYK`, the shared PostHog key) are never used here, and
-`tests/analytics.test.mjs` asserts that the built site does not contain them.
+Before enabling analytics, approve separate privacy terms and an explicit consent
+and revocation flow; verify no tracking requests/cookies before analytics opt-in
+and no email/form contents sent to analytics. Keep analytics off until that work
+and its tests are approved. Vylnar has its own GA4 property and must use its own
+PostHog project; never fall back to another landing's IDs. The dormant config
+accepts public IDs only (never secrets). Tests verify builds with and without IDs
+contain no analytics bootstrap.
 
-| var | purpose |
-|-|-|
-| `GA_MEASUREMENT_ID` | Vylnar GA4 measurement ID. The Vylnar GA4 property (web stream `https://vylnar.app`) is `G-PEKYP8FNEL`. Empty or `off`: GA4 off |
-| `POSTHOG_KEY` | Vylnar PostHog project key (`phc_...`). Pending: the PostHog organization allows one project, which is the existing Pyrlyn project, so no Vylnar project exists yet. Empty or `off`: PostHog off |
-| `POSTHOG_HOST` | PostHog API host (default `https://eu.i.posthog.com`) |
-| `PERF_DEFER_ANALYTICS` | `0` loads analytics immediately (default: after load + idle) |
+## Search metadata and brand assets
 
-The same names are Docker build arguments of the `Dockerfile` build stage.
+The configured canonical origin is `https://vylnar.app`; every page has an
+absolute canonical URL and matching Open Graph title, description and URL. The
+static `sitemap.xml` is generated from the actual guide catalog and is linked by
+`robots.txt`; these apply when the separately approved coming-soon site is served
+at its intended origin. No social preview image has been invented: a branded
+share card requires its own approved asset.
 
-Privacy: PostHog is initialised with `mask_all_text`, `mask_all_element_attributes`,
-`capture_pageview: true` and `disable_session_recording: true`, so autocapture does not
-collect element text or attributes and no session replay runs. The bootstrap does not patch
-`fetch`, so the early access JSON request is not observed by analytics. No form values are
-sent to GA4 or PostHog by this code.
+The six favicon files in `public/` are the exact approved full-color Glass Ribbon
+assets from the reviewed favicon archive (AppIcon source `ade9d7a95f4d32e5a40e9f8ac0d14d340b43c260`).
+Their PNG sizes, ICO entries and SVG byte hashes are tested. No icon geometry,
+background, gradient or corner mask was altered. Light/Dark D artwork is unchanged.
 
-Consent: like landings/pyrlyn and landings/mailune, this site has no cookie consent banner.
-Whether Vylnar needs one before analytics is enabled is an open question.
+Navigation is usable without JavaScript on mobile; only interactive theme/menu
+controls wait for their script. Docs search announces its live result count and
+leaves all guides available without JavaScript. The skip link targets focusable
+main content.
 
 ## Packaging and future deployment
 
@@ -127,6 +135,6 @@ mise run ci:check   # regenerate and fail when a workflow differs from the commi
 | `test.yml` | push to `main`, pull requests, manual | `config / cue` (generated workflows match `ci/cue`) and `test` (`mise run ci`: type-check, build, browser and axe tests) |
 | `docker-build.yml` | push to `main`, pull requests, manual | Builds `vylnar-landing:<sha12>` with the production build arguments, checks it, builds the static image. On push to `main` and manual runs it uploads `vylnar-landing-<sha12>-amd64.tar.gz` (a `docker save` archive) as the `vylnar-landing-image` artifact for the infra deploy |
 
-Production build arguments (public, never secrets): `GA_MEASUREMENT_ID=G-PEKYP8FNEL`, empty `POSTHOG_KEY`,
+Production build arguments (public, never secrets): `GA_MEASUREMENT_ID=off`, empty `POSTHOG_KEY`,
 `PUBLIC_EARLY_ACCESS_URL=https://api.vylnar.app/v1/early-access`. No secret is used by CI and no image is pushed to a
 registry; deployment is done from pyrlyn/infra (`docs/vylnar-landing.md`).

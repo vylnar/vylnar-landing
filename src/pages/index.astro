@@ -23,17 +23,17 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
     </div>
     <Workspace/>
   </section>
-  <section class="cards" id="features" aria-label="Features">
+  <section class="cards" id="features" aria-label="Features" tabindex="-1">
     {guides.slice(0,5).map(({icon:Icon,title,text,slug}) => <a class="glass" href={'/docs/'+slug+'/'}>
       <Icon/><h2>{title}</h2><p>{text}</p><Thumbnail slug={slug}/><ArrowRight size={19}/>
     </a>)}
   </section>
-  <section id="design" class="split">
+  <section id="design" class="split" tabindex="-1">
     <div><span class="eyebrow">Design</span><h2>Your desktop, reimagined.</h2>
       <p>Start with the Launcher. Add the Dock, a clock or a workspace for each project. Choose your layout and glass finish independently.</p>
       <a href="/docs/settings/">Explore the modules →</a>
     </div>
-    <div class="samples">{['light','dark'].map(theme => <button class="glass" data-mode={theme}><span>{theme === 'light' ? 'Light' : 'Dark'}</span></button>)}</div>
+    <div class="samples">{['light','dark'].map(theme => <button class="glass" data-mode={theme} disabled><span>{theme === 'light' ? 'Light' : 'Dark'}</span></button>)}</div>
   </section>
   <section id="early-access" class="glass split" tabindex="-1">
     <div><span class="eyebrow">Coming Soon</span><h2 id="early-access-title">Get Early Access</h2>
@@ -50,22 +50,38 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
     </form>
   </section>
   <script>
+    import { sendEarlyAccess } from '../lib/signup'
     const form = document.querySelector<HTMLFormElement>('#early-access form')!
     const button = form.querySelector('button')!
     const status = form.querySelector<HTMLElement>('[role=status]')!
     const field = (name: string) => form.querySelector<HTMLInputElement>('#' + name)!
     // The submit button ships disabled so that, without JavaScript, the form cannot fall back to a native
     // submit. The form has no method, so a native submit would be a GET that never sends the email anywhere.
-    button.disabled = false
 
-    // The hero and footer "Get Early Access" links scroll to the section and focus the email field.
+    // The hero and footer links, including a transition from Docs, focus the email field.
+    function focusEarlyAccess() {
+      document.getElementById('early-access')!.scrollIntoView()
+      field('email').focus({ preventScroll: true })
+    }
+    // Initial fragment navigation may focus the section after deferred modules run.
+    // Wait for page load and the browser's navigation task before focusing the email.
+    if (location.hash === '#early-access') {
+      const focusAfterNavigation = () => window.setTimeout(() => {
+        const active = document.activeElement
+        if (location.hash === '#early-access' &&
+            (active === document.body || active === document.getElementById('early-access'))) {
+          focusEarlyAccess()
+        }
+      }, 0)
+      if (document.readyState === 'complete') focusAfterNavigation()
+      else window.addEventListener('load', focusAfterNavigation, { once: true })
+    }
     for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="#early-access"], a[href="/#early-access"]')) {
       link.addEventListener('click', event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
         if (location.hash !== '#early-access') history.pushState(null, '', '#early-access')
-        document.getElementById('early-access')!.scrollIntoView()
-        field('email').focus({ preventScroll: true })
+        focusEarlyAccess()
       })
     }
 
@@ -83,42 +99,19 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
       const inputs = form.querySelectorAll('input')
       inputs.forEach(input => input.disabled = true)
       try {
-        const response = await fetch(form.dataset.url!, {
-          method: 'POST', mode: 'cors', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(10000),
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-        })
-        switch (response.status) {
-          case 202:
-            form.reset()
-            focusTarget = status
-            status.textContent = 'Thank you. Your early access request was received.'
-            break
-          case 400:
-            focusTarget = field('email')
-            status.textContent = 'Check your email address and consent, then try again.'
-            break
-          case 403:
-            status.textContent = 'We couldn’t accept your request from this page. Please try again from vylnar.app.'
-            break
-          case 415:
-            status.textContent = 'We couldn’t send your request. Please reload the page and try again.'
-            break
-          case 429:
-            status.textContent = 'Too many requests. Try again in a minute.'
-            break
-          case 503:
-            status.textContent = 'Early access is not open yet. Please check back soon.'
-            break
-          default:
-            throw Error()
-        }
-      } catch {
-        status.textContent = 'We couldn’t send your request. Please try again.'
+        const result = await sendEarlyAccess(form.dataset.url!, payload)
+        status.textContent = result.message
+        if (result.confirmed) {
+          form.reset()
+          focusTarget = status
+        } else if (result.focusEmail) focusTarget = field('email')
       } finally {
         inputs.forEach(input => input.disabled = false)
         button.disabled = false
         if (restoreFocus && document.activeElement === document.body) focusTarget.focus()
       }
     }
+    // Enable submission only after the interception handler is installed.
+    button.disabled = false
   </script>
 </Layout>

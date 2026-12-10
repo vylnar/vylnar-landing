@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the vylnar-landing image (linux/amd64)
-        run: docker build --platform linux/amd64 --build-arg GA_MEASUREMENT_ID=G-PEKYP8FNEL --build-arg POSTHOG_KEY= --build-arg PUBLIC_EARLY_ACCESS_URL=https://api.vylnar.app/v1/early-access -t vylnar-landing:${GITHUB_SHA::12} .
+        run: docker build --platform linux/amd64 --build-arg GA_MEASUREMENT_ID=off --build-arg POSTHOG_KEY= --build-arg PUBLIC_EARLY_ACCESS_URL=https://api.vylnar.app/v1/early-access -t vylnar-landing:${GITHUB_SHA::12} .
       - name: Check the image (non-root, health check, site files)
         run: |-
           test "$(docker image inspect --format '{{.Config.User}}' vylnar-landing:${GITHUB_SHA::12})" = "101"

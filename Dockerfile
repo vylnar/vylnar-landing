@@ -22,7 +22,7 @@ COPY astro.config.mjs tsconfig.json ./
 # default in src/pages/index.astro. Never a secret.
 ARG PUBLIC_EARLY_ACCESS_URL
 # Analytics IDs of the separate Vylnar GA4 property and PostHog project (public, never secrets).
-# Empty by default: analytics stays off and there is no fallback to the Pyrlyn IDs.
+# Currently not rendered even if IDs are supplied; separate privacy/consent approval is required.
 ARG GA_MEASUREMENT_ID=
 ARG POSTHOG_KEY=
 ARG POSTHOG_HOST=
