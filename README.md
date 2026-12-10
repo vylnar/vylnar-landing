@@ -24,11 +24,12 @@ section and focus the email field, including navigation from Docs.
 The form never submits natively: it has no `method` (so a native submit would be
 a GET, and the inputs have no `name`), the submit button is disabled until the
 client script enables it, and a `<noscript>` note asks to enable JavaScript. The
-script calls `preventDefault()` and sends one `fetch` POST with
+script calls `preventDefault()`, solves a proof-of-work challenge (below) and sends one `fetch` POST with
 `Content-Type: application/json`, `mode: 'cors'` and `credentials: 'omit'`:
 
 ```json
-{"email":"you@example.com","consent":true,"consent_version":"early-access-v1","website":""}
+{"email":"you@example.com","consent":true,"consent_version":"early-access-v1","website":"",
+ "pow":{"algorithm":"SHA-256","challenge":"<hex>","number":12345,"salt":"<hex>?expires=<unix>","signature":"<hex>"}}
 ```
 
 These are the field names of the `vylnar-api early-access` handler
@@ -39,9 +40,22 @@ The endpoint is `action` and `data-url` on the form. It defaults to
 HTTPS URL with the exact path `/v1/early-access`, or `http://127.0.0.1` for local
 integration. Never put secrets in this value.
 
+### Spam protection
+
+The API accepts a signup only with a solved, fresh, unused proof-of-work challenge (vylnar-api
+`docs/early-access.md`, "Spam protection"). On submit the form:
+
+1. `GET <endpoint>/challenge` (CORS, no cookies). A `503` here means collection is off, and the form says so without
+   posting anything.
+2. Solves it in a same-origin Web Worker (`src/lib/pow.worker.ts`; `src/lib/pow.ts` is the solver):
+   find `n` in `0..maxnumber` with `SHA-256(salt + n) == challenge`. Roughly a second at most. If workers are
+   unavailable it falls back to the main thread in batches. No third-party script or request, no cookies.
+3. POSTs the answer as `pow`. On `403` with `pow_expired` or `pow_replayed` it fetches a fresh challenge and
+   retries once.
+
 Only 202 confirms receipt, including duplicates. The status line (`role="status"`)
 shows friendly messages for 400 (check email and consent), 403 (request not
-accepted from this page), 413 (request too large), 415 (unexpected format),
+accepted from this page, or a failed or expired security check), 413 (request too large), 415 (unexpected format),
 429 (too many requests) and 503 (temporarily unavailable; the API uses it for
 storage failures). Network and timeout errors cannot confirm receipt and preserve
 the input for retry; a 202 resets it. A rejected CORS request may not expose an

@@ -51,6 +51,7 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
   </section>
   <script>
     import { sendEarlyAccess } from '../lib/signup'
+    import { solveInWorker } from '../lib/pow-browser'
     const form = document.querySelector<HTMLFormElement>('#early-access form')!
     const button = form.querySelector('button')!
     const status = form.querySelector<HTMLElement>('[role=status]')!
@@ -99,7 +100,7 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
       const inputs = form.querySelectorAll('input')
       inputs.forEach(input => input.disabled = true)
       try {
-        const result = await sendEarlyAccess(form.dataset.url!, payload)
+        const result = await sendEarlyAccess(form.dataset.url!, payload, { solve: solveInWorker })
         status.textContent = result.message
         if (result.confirmed) {
           form.reset()
