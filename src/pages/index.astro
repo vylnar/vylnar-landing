@@ -63,7 +63,19 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
       document.getElementById('early-access')!.scrollIntoView()
       field('email').focus({ preventScroll: true })
     }
-    if (location.hash === '#early-access') focusEarlyAccess()
+    // Initial fragment navigation may focus the section after deferred modules run.
+    // Wait for page load and the browser's navigation task before focusing the email.
+    if (location.hash === '#early-access') {
+      const focusAfterNavigation = () => window.setTimeout(() => {
+        const active = document.activeElement
+        if (location.hash === '#early-access' &&
+            (active === document.body || active === document.getElementById('early-access'))) {
+          focusEarlyAccess()
+        }
+      }, 0)
+      if (document.readyState === 'complete') focusAfterNavigation()
+      else window.addEventListener('load', focusAfterNavigation, { once: true })
+    }
     for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="#early-access"], a[href="/#early-access"]')) {
       link.addEventListener('click', event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
