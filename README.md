@@ -4,6 +4,8 @@ Standalone static Astro landing with a separate searchable Docs catalog.
 Light and dark use the supplied D artwork in public/. The workspace, app tiles
 and feature thumbnails are illustrative HTML and SVG. They do not control a Mac.
 The pre-release page contains no active downloads, price or release date.
+macOS is planned first, with Windows and Linux coming soon. Visitors can
+register interest in one or more versions.
 
 ## Local checks
 
@@ -28,11 +30,17 @@ script calls `preventDefault()` and sends one `fetch` POST with
 `Content-Type: application/json`, `mode: 'cors'` and `credentials: 'omit'`:
 
 ```json
-{"email":"you@example.com","consent":true,"consent_version":"early-access-v1","website":""}
+{"email":"you@example.com","consent":true,"consent_version":"early-access-v2","website":"","platforms":["macos","windows","linux"]}
 ```
 
 These are the field names of the `vylnar-api early-access` handler
 (`internal/earlyaccess/signup.go`). `website` is the honeypot and must be empty.
+Consent v2 covers the email address and chosen platform interests. The form sends
+an explicit array of 1–3 distinct lowercase values from `macos`, `windows`,
+and `linux`; macOS is initially selected, and the visitor can deselect it or
+choose multiple versions. Legacy v1 requests omit `platforms` and default to
+macOS; do not send v2 before the backend platform-interest migration and
+contract are deployed.
 The endpoint is `action` and `data-url` on the form. It defaults to
 `https://api.vylnar.app/v1/early-access` and is configurable at build time with
 `PUBLIC_EARLY_ACCESS_URL` (Docker build argument of the same name): an absolute
@@ -40,15 +48,16 @@ HTTPS URL with the exact path `/v1/early-access`, or `http://127.0.0.1` for loca
 integration. Never put secrets in this value.
 
 Only 202 confirms receipt, including duplicates. The status line (`role="status"`)
-shows friendly messages for 400 (check email and consent), 403 (request not
+shows friendly messages for 400 (check email, platforms and consent), 403 (request not
 accepted from this page), 413 (request too large), 415 (unexpected format),
 429 (too many requests) and 503 (temporarily unavailable; the API uses it for
 storage failures). Network and timeout errors cannot confirm receipt and preserve
 the input for retry; a 202 resets it. A rejected CORS request may not expose an
 HTTP status to the browser. While sending, the inputs and button are disabled.
 
-Deploying the form needs the Vylnar API deployed at api.vylnar.app first and the
-privacy, retention and deletion policies approved (vylnar-api
+Deploying the new form needs the compatible v2 Vylnar API and its
+platform-interest migration deployed at api.vylnar.app first, with the privacy,
+retention and deletion policies approved (vylnar-api
 `docs/early-access.md`). The release guard in pyrlyn/infra#173 requires every
 enabled form to target `https://api.vylnar.app/v1/early-access` through `action`
 and `data-url`, and blocks the landing until the API responds. In a full release

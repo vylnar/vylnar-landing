@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sendEarlyAccess, signupResult } from '../src/lib/signup.ts'
+import { earlyAccessPayload, sendEarlyAccess, signupResult } from '../src/lib/signup.ts'
 
 const endpoint = 'https://api.vylnar.app/v1/early-access'
-const payload = { email: 'fixture@example.test', consent: true, consent_version: 'early-access-v1', website: '' }
+const payload = { email: 'fixture@example.test', consent: true, consent_version: 'early-access-v2', website: '', platforms: ['windows', 'linux'] }
+
+test('platform interests use consent v2, preserve exact choices, and reject invalid sets', () => {
+  assert.deepEqual(earlyAccessPayload(payload.email, true, '', ['windows', 'linux']), payload)
+  for (const platforms of [['macos'], ['windows'], ['linux'], ['macos', 'windows'], ['macos', 'linux'], ['macos', 'windows', 'linux']]) {
+    assert.deepEqual(earlyAccessPayload(payload.email, true, '', platforms).platforms, platforms)
+  }
+  assert.deepEqual(earlyAccessPayload(payload.email, true, '', ['linux', 'windows']).platforms, ['windows', 'linux'])
+  for (const invalid of [[], ['MACOS'], ['other'], ['linux', 'linux'], ['windows', 'other']]) {
+    assert.throws(() => earlyAccessPayload(payload.email, true, '', invalid), /Invalid platform selection/)
+  }
+})
 
 test('only the API 202 status confirms receipt, errors reflect the actual contract', () => {
   assert.equal(signupResult(202).confirmed, true)

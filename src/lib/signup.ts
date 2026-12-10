@@ -1,9 +1,20 @@
+export const earlyAccessPlatforms = ['macos', 'windows', 'linux'] as const
+export type EarlyAccessPlatform = typeof earlyAccessPlatforms[number]
+
 // Only a 202 confirms receipt. A lost response can leave receipt unknown; retry is safe for duplicates.
 export interface EarlyAccessPayload {
   email: string
   consent: boolean
-  consent_version: string
+  consent_version: 'early-access-v2'
   website: string
+  platforms: EarlyAccessPlatform[]
+}
+
+export function earlyAccessPayload(email: string, consent: boolean, website: string, platforms: readonly string[]): EarlyAccessPayload {
+  const selected = earlyAccessPlatforms.filter(platform => platforms.includes(platform))
+  // Fail closed for an empty selection or unexpected values; do not silently widen a request.
+  if (selected.length === 0 || selected.length !== platforms.length) throw Error('Invalid platform selection')
+  return { email, consent, consent_version: 'early-access-v2', website, platforms: selected }
 }
 
 export interface SignupResult {
@@ -17,7 +28,7 @@ const failed = (message: string, focusEmail = false): SignupResult => ({ confirm
 export function signupResult(status: number): SignupResult {
   switch (status) {
     case 202: return { confirmed: true, message: 'Thank you. Your early access request was received.' }
-    case 400: return failed('Check your email address and consent, then try again.', true)
+    case 400: return failed('Check your email address, selected platforms and consent, then try again.', true)
     case 403: return failed('We couldn’t accept your request from this page. Please try again from vylnar.app.')
     case 413: return failed('The request is too large. Check your email address and try again.', true)
     case 415: return failed('We couldn’t send your request. Please reload the page and try again.')
