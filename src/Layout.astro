@@ -32,11 +32,7 @@ const pageTitle = `${title} · Vylnar`
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <script is:inline>
-    let mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-    try { mode = localStorage.getItem('appearance') || mode } catch {}
-    document.documentElement.dataset.theme = mode === 'dark' ? 'dark' : 'light'
-  </script>
+  <script is:inline src="/theme.js"></script>
   <!-- Analytics is intentionally not rendered until separate privacy/consent approval. -->
 </head>
 <body>

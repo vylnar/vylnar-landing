@@ -112,6 +112,14 @@ Both images use nginxinc/nginx-unprivileged:1.30.6-alpine pinned by digest
 port 8080, have a HEALTHCHECK on GET /healthz and send the headers in
 docker/static/security-headers.conf on every response.
 
+Every page also carries a Content Security Policy as a `<meta http-equiv>` tag that Astro generates at
+build time (`security.csp` in astro.config.mjs): `default-src 'self'`, scripts only from this origin or
+by SHA-256 hash of Astro's own inline scripts, `connect-src` limited to this origin and the early access
+API origin. Third-party scripts, analytics loaders included, cannot run without a reviewed change to that
+policy. Do not add `is:inline` scripts with a body (Astro does not hash them); put such code in `public/`
+as a same-origin file, like `public/theme.js`. tests/csp.test.mjs checks the policy and that every
+inline script is hashed, and the browser test fails on any CSP violation.
+
 ```sh
 docker build -t vylnar-preview .
 docker build -f docker/static/Dockerfile --build-context conf=docker/static -t vylnar-static build/site

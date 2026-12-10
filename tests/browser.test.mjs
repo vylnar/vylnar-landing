@@ -25,8 +25,11 @@ test('production preview', async t => {
       await t.test(colorScheme + ' at ' + width, async () => {
         const context = await browser.newContext({ baseURL, viewport:{width,height}, colorScheme })
         const page = await context.newPage()
+        const violations = []
+        page.on('console', message => { if (/Content Security Policy/i.test(message.text())) violations.push(message.text()) })
         await page.goto('/', { waitUntil:'networkidle' })
         assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme)
+        assert.deepEqual(violations, [], 'the page CSP blocked one of its own resources')
         await page.screenshot({ path:screenshots+'/'+colorScheme+'-'+width+'.png', fullPage:true })
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         assert.equal(await page.getByRole('link', {name:/download/i}).count(), 0)
