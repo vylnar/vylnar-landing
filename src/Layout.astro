@@ -2,6 +2,7 @@
 import '@fontsource-variable/inter/index.css'
 import { Sun, Moon, Menu, ArrowUpRight } from '@lucide/astro'
 import './site.css'
+import { signupEnabled } from './signup'
 import { analyticsEnabled, analyticsScript } from './lib/head-scripts'
 interface Props { title: string; description: string }
 const { title, description } = Astro.props
@@ -29,7 +30,7 @@ const docs = Astro.url.pathname.startsWith('/docs')
     <nav id="nav" aria-label="Main">
       <a href="/#features">Features</a><a href="/#design">Design</a>
       <a href="/docs/" aria-current={docs ? 'page' : undefined}>Docs</a>
-      <a href="/#early-access">Coming Soon</a>
+      <a href={signupEnabled ? "/#early-access" : "/#coming-soon"}>Coming Soon</a>
     </nav>
     <div class="tools">
       <div class="theme" role="group" aria-label="Appearance">
@@ -42,7 +43,7 @@ const docs = Astro.url.pathname.startsWith('/docs')
   <main id="main"><slot/></main>
   <footer><a class="brand" href="/"><i></i>VYLNAR</a>
     <a href="/docs/">Docs</a><a href="/docs/privacy/">Privacy</a>
-    <a href="/#early-access">Get Early Access <ArrowUpRight size={16}/></a>
+    {signupEnabled && <a href="/#early-access">Get Early Access <ArrowUpRight size={16}/></a>}
   </footer>
   <script>
     const root = document.documentElement

@@ -15,11 +15,12 @@ ARG PNPM_VERSION=12.15.0
 RUN npm install --global --no-fund --no-audit pnpm@$PNPM_VERSION
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
+ARG PUBLIC_EARLY_ACCESS_ENABLED=false
 COPY src ./src
 COPY public ./public
 COPY astro.config.mjs tsconfig.json ./
 # Optional signup endpoint override baked into the page. Unset, the build uses the
-# default in src/pages/index.astro. Never a secret.
+# default in src/EarlyAccess.astro. Never a secret.
 ARG PUBLIC_EARLY_ACCESS_URL
 # Analytics IDs of the separate Vylnar GA4 property and PostHog project (public, never secrets).
 # Empty by default: analytics stays off and there is no fallback to the Pyrlyn IDs.

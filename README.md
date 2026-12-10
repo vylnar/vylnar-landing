@@ -5,6 +5,17 @@ Light and dark use the supplied D artwork in public/. The workspace, app tiles
 and feature thumbnails are illustrative HTML and SVG. They do not control a Mac.
 The pre-release page contains no active downloads, price or release date.
 
+## Collection switch
+
+Builds default to Coming Soon with Docs and no signup form. Only the exact
+build-time value `PUBLIC_EARLY_ACCESS_ENABLED=true` enables registration.
+Setting a URL alone never enables it. For the opt-in image pass
+`--build-arg PUBLIC_EARLY_ACCESS_ENABLED=true`. Keep the default artifact for
+rollback. Close the edge route first, then serve the default artifact and
+purge caches. A static build switch cannot disable previously loaded clients.
+Tests exercise a separate opt-in preview in build/signup-preview and leave
+build/site unchanged. Run CI with the switch unset.
+
 ## Local checks
 
 From landings/vylnar, install the pinned Node and pnpm with mise install.
@@ -17,9 +28,11 @@ in both themes. Use mise run preview for manual review on port 4321.
 
 ## Early access
 
-The `#early-access` section has the early access signup form restored from before
-pyrlyn/landings#36. The hero and footer "Get Early Access" links scroll to the
-section and focus the email field.
+With signup enabled, the hero and footer links scroll to the form and focus the email field.
+For local integration, build with PUBLIC_EARLY_ACCESS_ENABLED=true and
+PUBLIC_EARLY_ACCESS_URL=http://127.0.0.1:8788/v1/early-access and preview
+at http://127.0.0.1:4321. Use an isolated test endpoint that allows this
+origin and synthetic addresses under example.test only.
 
 The form never submits natively: it has no `method` (so a native submit would be
 a GET, and the inputs have no `name`), the submit button is disabled until the
@@ -37,7 +50,9 @@ The endpoint is `action` and `data-url` on the form. It defaults to
 `https://api.vylnar.app/v1/early-access` and is configurable at build time with
 `PUBLIC_EARLY_ACCESS_URL` (Docker build argument of the same name): an absolute
 HTTPS URL with the exact path `/v1/early-access`, or `http://127.0.0.1` for local
-integration. Never put secrets in this value.
+integration. The isolated direct TLS profile in pyrlyn/infra#170 also supports
+an explicit `/v1/early-access` override. The shared production proxy rejects
+this relative path. Never put secrets in this value.
 
 Only 202 confirms receipt, including duplicates. The status line (`role="status"`)
 shows friendly messages for 400 (check email and consent), 403 (request not

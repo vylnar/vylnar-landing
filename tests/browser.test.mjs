@@ -1,13 +1,50 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { preview } from 'astro'
+import { build, preview } from 'astro'
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import AxeBuilder from '@axe-core/playwright'
 
 const screenshots = 'build/screenshots'
+const outDir = './build/signup-preview'
+test('default build has no active registration on the landing or Docs', async t => {
+  const server = await preview({ server: { host: '127.0.0.1', port: 14320 } })
+  t.after(() => server.stop())
+  const browser = await chromium.launch({ channel: 'chrome' })
+  t.after(() => browser.close())
+  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:' + server.port })
+  const page = await context.newPage()
+  page.setDefaultTimeout(6000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  for (const path of ['/', '/docs/', '/docs/privacy/']) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    assert.equal(await page.locator('input[type=email], #early-access, a[href*="#early-access"]').count(), 0)
+    assert.doesNotMatch(await page.content(), /Get Early Access|early-access-v1|\/v1\/early-access/)
+    await page.locator('nav a[href="/#coming-soon"]').click()
+    await page.locator('#coming-soon').waitFor()
+    await page.waitForFunction(() => document.activeElement?.id === 'coming-soon')
+  }
+  for (const [width, height] of [[390,844],[1511,1041]]) {
+    await page.setViewportSize({ width, height })
+    for (const colorScheme of ['light','dark']) {
+      await page.emulateMedia({ colorScheme })
+      await page.goto('/', { waitUntil: 'networkidle' })
+      assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
+      assert.deepEqual(results.violations.map(v => [v.id, v.nodes.map(n => n.target)]), [])
+    }
+  }
+  assert.deepEqual(errors, [])
+  await page.locator('.intro .primary').click()
+  await page.getByRole('searchbox').waitFor()
+})
 test('production preview', async t => {
-  const server = await preview({ server: { host: '127.0.0.1', port: 14321 } })
+  process.env.PUBLIC_EARLY_ACCESS_ENABLED = 'true'
+  delete process.env.PUBLIC_EARLY_ACCESS_URL
+  await build({ outDir })
+  const server = await preview({ outDir, server: { host: '127.0.0.1', port: 14321 } })
   t.after(() => server.stop())
   const baseURL = 'http://127.0.0.1:' + server.port
   const browser = await chromium.launch({ channel: 'chrome' })
