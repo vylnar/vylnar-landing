@@ -73,12 +73,22 @@ test('production preview', async t => {
       await page.waitForFunction(() => location.hash === '#early-access')
       assert.equal(await page.evaluate(() => document.activeElement.id), 'email')
     }
+    await page.goto('/docs/')
+    await page.locator('footer a[href="/#early-access"]').click()
+    await page.waitForFunction(() => location.pathname === '/' && location.hash === '#early-access' && document.activeElement?.id === 'email')
     // Without JavaScript the submit button stays disabled, so no native submit can happen.
-    const noScript = await browser.newContext({ baseURL, javaScriptEnabled: false })
+    const noScript = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
     const plain = await noScript.newPage()
     await plain.goto('/')
     assert.equal(await plain.locator('#early-access form button[type=submit]').isDisabled(), true)
     assert.match(await plain.locator('#early-access noscript').textContent(), /Enable JavaScript/)
+    assert.equal(await plain.locator('nav').isVisible(), true)
+    assert.equal(await plain.getByRole('button', { name: 'Menu' }).isVisible(), false)
+    assert.equal(await plain.locator('.samples button').first().isDisabled(), true)
+    await plain.locator('nav').getByRole('link', { name: 'Docs' }).click()
+    assert.match(plain.url(), /docs\//)
+    assert.equal(await plain.getByRole('searchbox').isDisabled(), true)
+    assert.ok(await plain.locator('.cards a').first().isVisible())
     await noScript.close()
     await page.close()
   })
@@ -87,7 +97,7 @@ test('production preview', async t => {
     const posts = []
     let release
     let pending
-    const statuses = [202, 400, 403, 415, 429, 503, 500]
+    const statuses = [202, 400, 403, 413, 415, 429, 503, 500]
     // Cross-origin JSON POST: answer the CORS preflight and expose the response to the page.
     const cors = { 'access-control-allow-origin': baseURL, 'access-control-allow-methods': 'POST',
       'access-control-allow-headers': 'Content-Type' }
@@ -108,8 +118,8 @@ test('production preview', async t => {
     const status = page.locator('#early-access [role=status]')
     assert.equal(await status.getAttribute('aria-live'), 'polite')
     const messages = [
-      /was received/, /Check your email/, /couldn’t accept your request/, /reload the page/,
-      /Too many/, /Early access is not open yet/, /couldn’t send/,
+      /was received/, /Check your email/, /couldn’t accept your request/, /request is too large/, /reload the page/,
+      /Too many/, /temporarily unavailable/, /couldn’t confirm/,
     ]
     for (const [index, message] of messages.entries()) {
       // Hold this attempt's response until the loading state has been checked.
@@ -135,12 +145,62 @@ test('production preview', async t => {
     assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
     await page.close()
   })
+  await t.test('a network rejection does not confirm signup or discard the input', async () => {
+    const page = await browser.newPage({ baseURL })
+    await page.route('**/v1/early-access', route => route.abort())
+    await page.goto('/')
+    await page.locator('#email').fill('test@example.test')
+    await page.locator('#consent').check()
+    await page.locator('#early-access form button[type=submit]').click()
+    await page.locator('#early-access [role=status]').getByText(/couldn’t confirm/).waitFor()
+    assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
+    assert.equal(await page.locator('#consent').isChecked(), true)
+    assert.equal(await page.locator('#early-access form button[type=submit]').isDisabled(), false)
+    await page.close()
+  })
+  await t.test('skip link, metadata, favicon routes and canonical sitemap', async () => {
+    const page = await browser.newPage({ baseURL })
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Skip to content' }).focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'main')
+    for (const path of ['/', '/docs/', '/docs/launcher/', '/docs/privacy/']) {
+      await page.goto(path)
+      const canonical = 'https://vylnar.app' + path
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), canonical)
+      assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), canonical)
+      assert.ok(await page.locator('meta[property="og:title"]').getAttribute('content'))
+      assert.ok(await page.locator('meta[property="og:description"]').getAttribute('content'))
+    }
+    for (const name of ['favicon.ico', 'favicon.svg', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon-48x48.png', 'apple-touch-icon.png']) {
+      const icon = await page.request.get('/' + name)
+      assert.equal(icon.status(), 200, name)
+      assert.ok((await icon.body()).length > 0)
+    }
+    const robots = await page.request.get('/robots.txt')
+    assert.equal(robots.status(), 200)
+    assert.match(await robots.text(), /Sitemap: https:\/\/vylnar\.app\/sitemap\.xml/)
+    const sitemap = await page.request.get('/sitemap.xml')
+    assert.equal(sitemap.status(), 200)
+    const xml = await sitemap.text()
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
+    await page.goto('/docs/')
+    const guides = await page.locator('.docs .cards a').evaluateAll(links => links.map(link => new URL(link.href).pathname))
+    assert.deepEqual(urls.sort(), ['/', '/docs/', ...guides].map(path => 'https://vylnar.app' + path).sort())
+    await page.close()
+  })
   await t.test('docs search and theme persist', async () => {
     const page = await browser.newPage({ baseURL })
     await page.goto('/')
     await page.getByRole('button',{name:'Dark theme'}).click()
     await page.locator('nav').getByText('Docs').click()
-    await page.getByRole('searchbox').fill('launcher')
+    const results = page.locator('.docs-search-status')
+    const search = page.getByRole('searchbox')
+    await search.fill('zzzz-no-matching-guide')
+    await results.getByText('No matching guides.').waitFor()
+    assert.equal(await results.getAttribute('aria-live'), 'polite')
+    await search.fill('launcher')
+    await results.getByText(/1 guide|[2-9] guides/).waitFor()
     await page.locator('.cards a').filter({hasText:'Launcher'}).first().click()
     assert.match(page.url(),/docs\/launcher\//)
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')

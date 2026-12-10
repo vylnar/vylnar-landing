@@ -2,10 +2,12 @@
 import '@fontsource-variable/inter/index.css'
 import { Sun, Moon, Menu, ArrowUpRight } from '@lucide/astro'
 import './site.css'
-import { analyticsEnabled, analyticsScript } from './lib/head-scripts'
 interface Props { title: string; description: string }
 const { title, description } = Astro.props
 const docs = Astro.url.pathname.startsWith('/docs')
+const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/'
+const canonical = new URL(pathname, Astro.site ?? 'https://vylnar.app').href
+const pageTitle = `${title} · Vylnar`
 ---
 <!doctype html>
 <html lang="en">
@@ -14,13 +16,28 @@ const docs = Astro.url.pathname.startsWith('/docs')
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content={description} />
   <meta name="referrer" content="no-referrer" />
-  <title>{title} · Vylnar</title>
+  <title>{pageTitle}</title>
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Vylnar" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={pageTitle} />
+  <meta name="twitter:description" content={description} />
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <script is:inline>
     let mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
     try { mode = localStorage.getItem('appearance') || mode } catch {}
     document.documentElement.dataset.theme = mode === 'dark' ? 'dark' : 'light'
   </script>
-  {analyticsEnabled() && <script is:inline set:html={analyticsScript()} />}
+  <!-- Analytics is intentionally not rendered until separate privacy/consent approval. -->
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -28,7 +45,7 @@ const docs = Astro.url.pathname.startsWith('/docs')
     <a class="brand" href="/" aria-label="Vylnar home"><i></i>VYLNAR</a>
     <nav id="nav" aria-label="Main">
       <a href="/#features">Features</a><a href="/#design">Design</a>
-      <a href="/docs/" aria-current={docs ? 'page' : undefined}>Docs</a>
+      <a href="/docs/" aria-current={pathname === '/docs/' ? 'page' : docs ? 'location' : undefined}>Docs</a>
       <a href="/#early-access">Coming Soon</a>
     </nav>
     <div class="tools">
@@ -39,7 +56,7 @@ const docs = Astro.url.pathname.startsWith('/docs')
       <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><Menu/></button>
     </div>
   </header>
-  <main id="main"><slot/></main>
+  <main id="main" tabindex="-1"><slot/></main>
   <footer><a class="brand" href="/"><i></i>VYLNAR</a>
     <a href="/docs/">Docs</a><a href="/docs/privacy/">Privacy</a>
     <a href="/#early-access">Get Early Access <ArrowUpRight size={16}/></a>
@@ -49,11 +66,14 @@ const docs = Astro.url.pathname.startsWith('/docs')
     const modes = document.querySelectorAll<HTMLButtonElement>('[data-mode]')
     const sync = () => modes.forEach(b => b.setAttribute('aria-pressed', String(root.dataset.theme === b.dataset.mode)))
     sync()
-    modes.forEach(b => b.addEventListener('click', () => {
-      root.dataset.theme = b.dataset.mode
-      sync()
-      try { localStorage.setItem('appearance', root.dataset.theme!) } catch {}
-    }))
+    modes.forEach(b => {
+      b.addEventListener('click', () => {
+        root.dataset.theme = b.dataset.mode
+        sync()
+        try { localStorage.setItem('appearance', root.dataset.theme!) } catch {}
+      })
+      b.disabled = false
+    })
     const menu = document.querySelector<HTMLButtonElement>('.menu')!
     const nav = document.querySelector('nav')!
     function toggle(open: boolean) {
@@ -74,6 +94,8 @@ const docs = Astro.url.pathname.startsWith('/docs')
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && nav.classList.contains('open')) { toggle(false); menu.focus() }
     })
+    // Keep navigation visible until the interactive disclosure is ready.
+    root.dataset.menuReady = 'true'
   </script>
 </body>
 </html>

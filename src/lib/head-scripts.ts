@@ -1,4 +1,4 @@
-// Inline <head> analytics bootstrap, ported from landings/pyrlyn/src/lib/head-scripts.ts (same GA4
+// Dormant analytics bootstrap (not imported by the landing until separate consent/privacy approval), ported from landings/pyrlyn/src/lib/head-scripts.ts (same GA4
 // gtag queue and PostHog stub, libraries load after window load + idle). Vylnar differences:
 // PostHog masks all text and element attributes, keeps pageviews and never records sessions, so
 // the early access email is not captured. The snippet does not patch fetch or XMLHttpRequest.

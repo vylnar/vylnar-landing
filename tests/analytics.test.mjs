@@ -67,20 +67,11 @@ test('default build contains no analytics and none of the Pyrlyn IDs', async () 
   assert.ok(!text.includes('posthog.init('), 'PostHog bootstrap without a PostHog key')
 })
 
-test('build with Vylnar IDs renders the deferred GA4 + PostHog bootstrap', async () => {
+test('even configured Vylnar IDs cannot render active analytics before separate approval', async () => {
   const outDir = './build/analytics-test'
-  await buildWith(outDir, { GA_MEASUREMENT_ID: VYLNAR_GA_ID, POSTHOG_KEY: VYLNAR_POSTHOG_KEY })
+  await buildWith(outDir, { GA_MEASUREMENT_ID: VYLNAR_GA_ID, POSTHOG_KEY: VYLNAR_POSTHOG_KEY, PERF_DEFER_ANALYTICS: '0' })
   const text = await builtText(outDir)
-  assert.ok(text.includes(`const gaId = "${VYLNAR_GA_ID}";`))
-  assert.ok(text.includes(`const phKey = "${VYLNAR_POSTHOG_KEY}";`))
-  assert.ok(text.includes('const lazy = true;'))
-  assert.ok(text.includes('googletagmanager.com/gtag/js?id='))
-  assert.ok(text.includes('mask_all_text:!0'))
-  assert.ok(text.includes('disable_session_recording:!0'))
-  assert.ok(!text.includes(PYRLYN_GA_ID))
-  assert.ok(!text.includes(PYRLYN_POSTHOG_KEY))
-  for (const page of ['index.html', 'docs/index.html']) {
-    const html = await readFile(join(outDir, page), 'utf8')
-    assert.equal(html.split('posthog.init(').length - 1, 1, page)
+  for (const value of [VYLNAR_GA_ID, VYLNAR_POSTHOG_KEY, PYRLYN_GA_ID, PYRLYN_POSTHOG_KEY, 'googletagmanager.com', 'posthog.init(']) {
+    assert.ok(!text.includes(value), 'active analytics in pre-consent build: ' + value)
   }
 })
