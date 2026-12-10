@@ -24,8 +24,10 @@ test('production preview', async t => {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         assert.equal(await page.getByRole('link', {name:/download/i}).count(), 0)
         assert.ok(await page.getByRole('group', { name: 'Which versions are you interested in?' }).isVisible())
-        assert.ok(await page.getByRole('checkbox', { name: /Windows Coming soon/ }).isVisible())
-        assert.ok(await page.getByRole('checkbox', { name: /Linux Coming soon/ }).isVisible())
+        assert.ok(await page.getByRole('checkbox', { name: 'Windows' }).isVisible())
+        assert.match(await page.getByRole('list', { name: 'Platform availability' }).textContent(), /Windows\s*Coming soon/)
+        assert.ok(await page.getByRole('checkbox', { name: 'Linux' }).isVisible())
+        assert.match(await page.getByRole('list', { name: 'Platform availability' }).textContent(), /Linux\s*Coming soon/)
         assert.ok(await page.locator('#platform-macos').isChecked())
         if (width === 390) {
           await page.getByRole('button',{name:'Menu'}).press('Enter')

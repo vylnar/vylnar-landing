@@ -41,6 +41,19 @@ and `linux`; macOS is initially selected, and the visitor can deselect it or
 choose multiple versions. Legacy v1 requests omit `platforms` and default to
 macOS; do not send v2 before the backend platform-interest migration and
 contract are deployed.
+
+Platform availability is independent (`src/lib/platforms.ts`). All versions
+remain Coming Soon in the committed configuration. After an independently
+approved macOS release, set only macOS to `released`: macOS stays visible as a
+status card but is no longer a waitlist selection; Windows and Linux remain
+available independently. Neither is preselected when macOS is no longer
+eligible. This is not a download/release publication mechanism. If all versions
+become released, the build fails until a new CTA and rollout policy are approved.
+
+The editable section design handoff is in `docs/design/platform-waitlist/`.
+The post-macOS-release variant is a design reference only, not current release
+availability.
+
 The endpoint is `action` and `data-url` on the form. It defaults to
 `https://api.vylnar.app/v1/early-access` and is configurable at build time with
 `PUBLIC_EARLY_ACCESS_URL` (Docker build argument of the same name): an absolute

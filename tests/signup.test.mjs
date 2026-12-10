@@ -1,9 +1,22 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { earlyAccessPayload, sendEarlyAccess, signupResult } from '../src/lib/signup.ts'
+import { availabilityLabel, platformEditions, waitlistState } from '../src/lib/platforms.ts'
 
 const endpoint = 'https://api.vylnar.app/v1/early-access'
 const payload = { email: 'fixture@example.test', consent: true, consent_version: 'early-access-v2', website: '', platforms: ['windows', 'linux'] }
+
+test('Mac release changes only Mac status; Windows and Linux waitlist remains independent', () => {
+  const current = waitlistState()
+  assert.deepEqual(current.eligible.map(edition => edition.id), ['macos', 'windows', 'linux'])
+  assert.equal(current.defaultPlatform, 'macos')
+  assert.ok(platformEditions.every(edition => edition.availability === 'coming-soon'))
+  const afterMacRelease = platformEditions.map(edition => edition.id === 'macos' ? { ...edition, availability: 'released' } : edition)
+  assert.equal(availabilityLabel(afterMacRelease[0]), 'Released')
+  assert.deepEqual(waitlistState(afterMacRelease).eligible.map(edition => edition.id), ['windows', 'linux'])
+  assert.equal(waitlistState(afterMacRelease).defaultPlatform, undefined)
+  assert.ok(afterMacRelease.slice(1).every(edition => availabilityLabel(edition) === 'Coming soon'))
+})
 
 test('platform interests use consent v2, preserve exact choices, and reject invalid sets', () => {
   assert.deepEqual(earlyAccessPayload(payload.email, true, '', ['windows', 'linux']), payload)

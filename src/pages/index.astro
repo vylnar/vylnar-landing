@@ -3,7 +3,12 @@ import Layout from '../Layout.astro'
 import Thumbnail from '../Thumbnail.astro'
 import Workspace from '../Workspace.astro'
 import { guides } from '../guides'
+import { availabilityLabel, platformEditions, waitlistState } from '../lib/platforms'
 import { ArrowRight, ChevronRight, Mail } from '@lucide/astro'
+const { eligible, defaultPlatform } = waitlistState()
+const macReleased = platformEditions.some(edition => edition.id === 'macos' && edition.availability === 'released')
+// The section is a waitlist: stop the build rather than render an empty form when all versions are released.
+if (eligible.length === 0) throw Error('No planned versions for the early access form')
 // Baked into the page at build time. Never a secret.
 const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.app/v1/early-access'
 {
@@ -12,12 +17,12 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
     !(url.protocol === 'https:' || (url.protocol === 'http:' && url.hostname === '127.0.0.1'))) throw Error('Invalid registration endpoint')
 }
 ---
-<Layout title="Coming Soon" description="A modular workspace for Mac, with Windows and Linux planned. Explore Vylnar and request early access.">
+<Layout title={macReleased ? "Workspace for macOS" : "Coming Soon"} description={macReleased ? "Vylnar for macOS is released, with Windows and Linux planned. Request early access to upcoming versions." : "A modular workspace for Mac, with Windows and Linux planned. Explore Vylnar and request early access."}>
   <section class="hero">
     <div class="intro">
-      <span class="eyebrow">Coming Soon</span>
+      <span class="eyebrow">{macReleased ? 'Available on macOS' : 'Coming Soon'}</span>
       <h1>Make your<br/>Mac <em>yours.</em></h1>
-      <p>Launch apps, arrange windows and switch between workspaces. Vylnar brings it all together in a native Mac experience. macOS comes first; Windows and Linux are planned.</p>
+      <p>Launch apps, arrange windows and switch between workspaces. Vylnar brings it all together in a native Mac experience. {macReleased ? 'Windows and Linux are planned.' : 'macOS comes first; Windows and Linux are planned.'}</p>
       <div class="buttons"><a class="primary" href="#early-access"><Mail size={20}/>Get Early Access</a>
         <a class="glass" href="#features">Explore features <ChevronRight size={18}/></a></div>
     </div>
@@ -37,7 +42,10 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
   </section>
   <section id="early-access" class="glass split" tabindex="-1">
     <div><span class="eyebrow">Coming Soon</span><h2 id="early-access-title">Get Early Access</h2>
-      <p>macOS comes first. Windows and Linux are coming soon, with no release dates announced. Choose the versions you want early access to. No account or payment required.</p>
+      <p>{macReleased ? 'Vylnar for macOS is released.' : 'macOS comes first.'} Windows and Linux are coming soon, with no release dates announced. Choose the upcoming versions you want early access to. No account or payment required.</p>
+      <ul class="platform-statuses" role="list" aria-label="Platform availability">
+        {platformEditions.map(edition => <li class="platform-status"><strong>{edition.name}</strong><span>{availabilityLabel(edition)}</span></li>)}
+      </ul>
     </div>
     <form action={endpoint} data-url={endpoint} aria-labelledby="early-access-title">
       <label for="email">Email address</label>
@@ -45,9 +53,7 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
       <fieldset class="platforms" aria-describedby="platforms-help">
         <legend>Which versions are you interested in?</legend>
         <p id="platforms-help">Select one or more platforms.</p>
-        <label><input type="checkbox" id="platform-macos" value="macos" data-platform checked /><span>macOS <small>Coming soon · first</small></span></label>
-        <label><input type="checkbox" id="platform-windows" value="windows" data-platform /><span>Windows <small>Coming soon</small></span></label>
-        <label><input type="checkbox" id="platform-linux" value="linux" data-platform /><span>Linux <small>Coming soon</small></span></label>
+        {eligible.map(edition => <label><input type="checkbox" id={'platform-' + edition.id} value={edition.id} data-platform checked={defaultPlatform === edition.id} /><span>{edition.name}</span></label>)}
       </fieldset>
       <input class="trap" tabindex="-1" aria-hidden="true" autocomplete="off" id="website" aria-label="Leave empty" />
       <label class="consent"><input required type="checkbox" id="consent" />I agree to Vylnar storing and processing my email and selected platforms to manage my early access request.</label>
@@ -65,7 +71,7 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
     const platformFields = Array.from(form.querySelectorAll<HTMLInputElement>('input[data-platform]'))
     const selectedPlatforms = () => platformFields.filter(input => input.checked).map(input => input.value)
     function validatePlatforms() {
-      field('platform-macos').setCustomValidity(selectedPlatforms().length ? '' : 'Select at least one platform.')
+      platformFields[0]!.setCustomValidity(selectedPlatforms().length ? '' : 'Select at least one platform.')
     }
     platformFields.forEach(input => input.addEventListener('change', validatePlatforms))
     validatePlatforms()

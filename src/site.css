@@ -115,12 +115,14 @@ kbd {margin-left:auto}
 #early-access {padding:clamp(24px,5vw,76px);margin-bottom:70px}
 input[type=email],input[type=search] {display:block;width:100%;border:1px solid var(--copy);border-radius:12px;background:var(--field);padding:13px;margin:8px 0 18px}
 input::placeholder {color:var(--copy);opacity:.9}
+.platform-statuses {list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px}
+.platform-status {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 16px;border:1px solid var(--rim);border-radius:12px;background:var(--field)}
+.platform-status span {font-size:13px;font-weight:650;color:var(--accent)}
 .platforms {border:1px solid var(--copy);border-radius:12px;margin:0 0 18px;padding:10px 12px 12px;min-width:0;background:var(--field)}
 .platforms legend {font-weight:600;padding:0 4px}
 #early-access .platforms p {font-size:14px;margin:0 0 8px}
 .platforms label {display:flex;align-items:center;gap:10px;min-height:44px;padding:4px;border-radius:8px;cursor:pointer}
 .platforms label:hover {background:var(--inner)}
-.platforms small {display:block;color:var(--copy);font-size:13px}
 .consent {display:flex;gap:12px;font-size:15px;cursor:pointer}
 input[type=checkbox] {flex:none;width:20px;height:20px;margin:2px 0;accent-color:var(--accent)}
 form .buttons {margin-top:20px}
