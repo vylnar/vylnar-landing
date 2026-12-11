@@ -57,7 +57,7 @@ become released, the build fails until a new CTA and rollout policy are approved
 
 The original editable section handoff is in `docs/design/platform-waitlist/`.
 The approved R2 full landing handoff, canonical copy and source crosswalk are
-in `docs/design/landing-r2.md` and `docs/design/landing-r2-content.json`.
+in `docs/design/landing-r2.md` and `src/data/landing-r2-content.json`.
 The post-macOS-release variant is a design reference only, not current release
 availability.
 

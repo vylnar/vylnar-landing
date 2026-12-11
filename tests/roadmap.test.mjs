@@ -1,15 +1,29 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile, readdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join, normalize } from 'node:path'
 import { preview } from 'astro'
 import { chromium } from 'playwright-core'
 
-const source = JSON.parse(await readFile('docs/design/landing-r2-content.json', 'utf8'))
+const source = JSON.parse(await readFile('src/data/landing-r2-content.json', 'utf8'))
 const catalog = source
 const modules = catalog.groups.flatMap(group => group.concepts)
 const features = modules.flatMap(module => module.features)
 const expectedIDs = features.map(feature => feature.id)
+
+test('the canonical roadmap import lives in the Docker build source tree', async () => {
+  const componentPath = 'src/components/Roadmap.astro'
+  const component = await readFile(componentPath, 'utf8')
+  const imported = component.match(/import roadmap from ['"]([^'"]+)['"]/)
+  assert.ok(imported, 'the component imports the canonical catalog')
+  const catalogPath = normalize(join(dirname(componentPath), imported[1]))
+  assert.equal(catalogPath, 'src/data/landing-r2-content.json')
+  assert.deepEqual(JSON.parse(await readFile(catalogPath, 'utf8')), source)
+  const dockerfile = await readFile('Dockerfile', 'utf8')
+  const ignore = await readFile('.dockerignore', 'utf8')
+  assert.match(dockerfile, /^COPY src \.\/src$/m)
+  assert.ok(!ignore.split(/\r?\n/).some(line => /^(?:\/)?src(?:\/?$|\/data(?:\/?$|\/))/.test(line)))
+})
 
 test('roadmap exposes exactly the approved public content without internal traceability', async () => {
   assert.equal(catalog.groups.length, 7)

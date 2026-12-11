@@ -20,4 +20,4 @@ Match the approved desktop and mobile Figma frames with a single semantic Astro 
 
 ## Verification
 
-Local typecheck and build passed. All 56 tests passed, with no failures or skips. Hosted PR checks and reviewer confirmation are outstanding.
+Local typecheck and build passed. All 57 tests passed, with no failures or skips. The local multi-stage Docker build passed. Hosted PR checks and reviewer confirmation are outstanding.
