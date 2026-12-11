@@ -1,0 +1,3370 @@
+{
+  "schemaVersion": "1.0",
+  "purpose": "Marketing content inventory for visual mockups only. Do not publish or alter Figma/code without owner approval.",
+  "publicStatus": {
+    "headline": "A workspace in development",
+    "copy": "These are planned capabilities and design concepts. Availability, platform support and release timing may change as features are tested. No downloads are available yet.",
+    "badge": "Planned",
+    "researchBadge": "Under exploration",
+    "platformNotice": "macOS is the first planned version. Windows and Linux remain Coming Soon; the concepts shown describe the macOS design direction, not guaranteed parity."
+  },
+  "hero": {
+    "eyebrow": "Coming Soon · by Pyrlyn",
+    "title": "Make your desktop yours.",
+    "description": "One modular workspace for the way you launch, organize, focus and create. macOS comes first; Windows and Linux are planned.",
+    "primaryCta": "Get early access",
+    "secondaryCta": "Explore the roadmap",
+    "note": "No account or payment required.",
+    "waitlist": {
+      "title": "Get early access",
+      "description": "Choose the upcoming versions you want to hear about. No release dates have been announced.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "platformLegend": "Which versions are you interested in?",
+      "platformHint": "Select one or more platforms.",
+      "platforms": [
+        {
+          "id": "macos",
+          "name": "macOS",
+          "status": "Coming soon · first",
+          "defaultChecked": true
+        },
+        {
+          "id": "windows",
+          "name": "Windows",
+          "status": "Coming soon",
+          "defaultChecked": false
+        },
+        {
+          "id": "linux",
+          "name": "Linux",
+          "status": "Coming soon",
+          "defaultChecked": false
+        }
+      ],
+      "consent": "I agree to Vylnar storing and processing my email and selected platforms to manage my early access request.",
+      "privacyLabel": "Privacy",
+      "privacyHref": "/docs/privacy/",
+      "submit": "Get early access",
+      "validation": "Select at least one platform.",
+      "states": {
+        "checking": "Verifying your request…",
+        "sending": "Sending your request…",
+        "success": "Thank you. Your early access request was received.",
+        "invalid": "Check your email address, selected platforms and consent, then try again.",
+        "expired": "The security check expired. Please try again.",
+        "invalidChallenge": "We couldn’t verify your request. Please reload the page and try again.",
+        "rateLimit": "Too many requests. Try again in a minute.",
+        "unavailable": "Early access is temporarily unavailable. Please try again later.",
+        "timeout": "The request timed out. We couldn’t confirm receipt. Please try again.",
+        "unknown": "We couldn’t confirm your request. Please try again.",
+        "noScript": "Enable JavaScript to send your request."
+      },
+      "interaction": "Hero CTA immediately opens an inline panel or accessible focused modal adjacent to the hero; focuses visible email input, supports Escape and restores CTA focus. Do not force a page-long scroll. Footer CTA opens the same flow. Keep platform selection and email on error; only HTTP 202 confirms receipt. Existing server challenge and consent remain intact; visuals represent an accessible in-progress state, not a new CAPTCHA."
+    }
+  },
+  "pricing": {
+    "headline": "Start with the essentials. Make it personal with Pro.",
+    "free": "Core tools are intended to stay Free; up to three Workspaces, local spelling and grammar, local undo/redo and software updates.",
+    "pro": "Planned Pro features: AI assistance and rewriting/translation, unlimited Workspaces, custom Dock icons and appearance, profile import/export, cloud sync and extended profile history.",
+    "footnote": "Specific plan pricing and additional entitlements will be announced when confirmed. No subscription is offered on this page."
+  },
+  "footer": {
+    "credit": "Vylnar, by Pyrlyn",
+    "creditCopy": "Designed and developed by Pyrlyn.",
+    "creditHref": "https://pyrlyn.dev/",
+    "note": "The roadmap describes planned and research concepts. Request early access to hear about future versions.",
+    "cta": "Get early access"
+  },
+  "groups": [
+    {
+      "id": "desktop",
+      "title": "Launch, arrange and switch",
+      "description": "Get to the right window or project faster.",
+      "concepts": [
+        {
+          "id": "C18",
+          "title": "Launch and act instantly",
+          "benefit": "Stay at your keyboard.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C18-F01",
+              "title": "Universal launcher",
+              "benefit": "Find an app, file or action from one keyboard-first entry point.",
+              "details": "Fuzzy ranking, app/file/command search, recents, quick links and system actions.",
+              "status": "Planned"
+            },
+            {
+              "id": "C18-F02",
+              "title": "App Grid",
+              "benefit": "Browse and organize installed apps visually.",
+              "details": "Folders, profile categories, frequent/recent/new groups, sort, page/list, search and drag to Dock.",
+              "status": "Planned"
+            },
+            {
+              "id": "C18-F03",
+              "title": "Quick actions",
+              "benefit": "Reduce repeated clicks for common actions.",
+              "details": "Context and radial menus, app/file/URL shortcuts, snippets and per-app presets.",
+              "status": "Planned"
+            },
+            {
+              "id": "C18-F04",
+              "title": "Useful built-ins",
+              "benefit": "Answer a small question without opening another app.",
+              "details": "Calculator, unit/currency/time-zone conversion, emoji, color picker and file search.",
+              "status": "Planned"
+            },
+            {
+              "id": "C18-F05",
+              "title": "Optional search providers",
+              "benefit": "Explore search for more of your own work with explicit access.",
+              "details": "App commands, browser tabs/bookmarks/history, folder jumps, calendar, media and approved extension lenses.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              66,
+              70
+            ],
+            "roadmapLines": [
+              61,
+              65,
+              66
+            ],
+            "designStates": [
+              {
+                "state": "C18.01",
+                "name": "Universal launcher"
+              },
+              {
+                "state": "C18.02",
+                "name": "Selected-context actions"
+              },
+              {
+                "state": "C18.03",
+                "name": "App Grid"
+              },
+              {
+                "state": "C18.04",
+                "name": "Launcher preferences"
+              },
+              {
+                "state": "C18.05",
+                "name": "App Grid layout profiles"
+              },
+              {
+                "state": "C18.06",
+                "name": "Calculator query"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-16259",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/30"
+            ]
+          }
+        },
+        {
+          "id": "C19",
+          "title": "Arrange windows and switch projects",
+          "benefit": "Start work where you left off.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C19-F01",
+              "title": "Window snapping",
+              "benefit": "Arrange windows into useful layouts without dragging each edge.",
+              "details": "Halves/quarters, snap overlay, manual/custom named zones, resize, grid and undo, monitor awareness.",
+              "status": "Planned"
+            },
+            {
+              "id": "C19-F02",
+              "title": "Stacks, tabs and tiling",
+              "benefit": "Explore ways to organize overlapping windows and related tasks.",
+              "details": "Swap/cycle, per-display/Space mapping, automatic tiling, grouped tabs, optional app rules.",
+              "status": "Research"
+            },
+            {
+              "id": "C19-F03",
+              "title": "App and window switcher",
+              "benefit": "Find the exact window you need instead of cycling blindly.",
+              "details": "App/display/Space filters, fuzzy search, grouped sidebar, numbered or thumbnail views with consent.",
+              "status": "Planned"
+            },
+            {
+              "id": "C19-F04",
+              "title": "Workspaces",
+              "benefit": "Save named app/window/display setups for different projects.",
+              "details": "Manual switch, scene restore preview, optional supported automatic profiles, no unsolicited closing.",
+              "status": "Planned",
+              "entitlement": "Free: up to 3 / Pro: unlimited"
+            },
+            {
+              "id": "C19-F05",
+              "title": "Workspace actions",
+              "benefit": "Have the right tools ready for each project.",
+              "details": "Selected app/project/URL/browser profiles and Shortcuts, recoverable login actions and approved app restart with crash-loop guard.",
+              "status": "Planned"
+            },
+            {
+              "id": "C19-F06",
+              "title": "Floating window view",
+              "benefit": "Keep a selected window region visible while working elsewhere.",
+              "details": "Consent-based picture-in-picture, zoom/pan, pane and refresh controls; API feasibility.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              34,
+              37,
+              43,
+              62,
+              103
+            ],
+            "roadmapLines": [
+              55,
+              56,
+              58,
+              59,
+              60,
+              61,
+              74
+            ],
+            "designStates": [
+              {
+                "state": "C19-01",
+                "name": "Workspace library"
+              },
+              {
+                "state": "C19-02",
+                "name": "Zone editor"
+              },
+              {
+                "state": "C19-03",
+                "name": "Window switcher"
+              },
+              {
+                "state": "C19-04",
+                "name": "Restore preview"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-16928",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/31"
+            ]
+          }
+        },
+        {
+          "id": "C20",
+          "title": "Make the Dock work your way",
+          "benefit": "Your apps and tools in the right place.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C20-F01",
+              "title": "Independent Docks",
+              "benefit": "Keep work apps, folders or useful controls arranged across screens.",
+              "details": "Companion-first, one application instance, per-display/edge layouts, minimize/collapse, reconnect restore; optional replacement feasibility.",
+              "status": "Planned"
+            },
+            {
+              "id": "C20-F02",
+              "title": "Dock launch and window controls",
+              "benefit": "See what's launching and act on windows where you already click.",
+              "details": "Launch bounce, running indicators, name tooltip, notification badges when supported, preview with scoped capture and accessible window actions.",
+              "status": "Planned"
+            },
+            {
+              "id": "C20-F03",
+              "title": "Dock organization",
+              "benefit": "Find your apps, folders and actions in an arrangement that fits.",
+              "details": "Pins and reorder, groups/stacks, files/links/spacers, Shelf, widget actions and taskbar modes, context menus and reviewed lifecycle actions.",
+              "status": "Planned"
+            },
+            {
+              "id": "C20-F04",
+              "title": "Size, spacing and overflow",
+              "benefit": "Fit more icons without making a Dock unusable.",
+              "details": "Per-Dock geometry, magnification, margin, auto-hide, shrink/scroll arrows and safe minimum/maximum.",
+              "status": "Planned"
+            },
+            {
+              "id": "C20-F05",
+              "title": "Custom app icons",
+              "benefit": "Give Dock items a consistent identity across light and dark themes.",
+              "details": "Per-item supported icon import, separate appearance variants, reset to system icon.",
+              "status": "Planned",
+              "entitlement": "Pro"
+            },
+            {
+              "id": "C20-F06",
+              "title": "Glass personalization",
+              "benefit": "Make each Dock fit a different workspace.",
+              "details": "Matte/transparent glass, tint, gradient, opacity and appearance profile settings.",
+              "status": "Planned",
+              "entitlement": "Pro"
+            },
+            {
+              "id": "C20-F07",
+              "title": "Profile portability and cloud library",
+              "benefit": "Keep a preferred setup ready on another computer without overwriting it blindly.",
+              "details": "Reviewed versioned JSON import/export, cloud sync, choose apply or copy, device-specific profiles; no credentials.",
+              "status": "Planned",
+              "entitlement": "Pro"
+            },
+            {
+              "id": "C20-F08",
+              "title": "Undo and profile history",
+              "benefit": "Recover a previous setup without starting over.",
+              "details": "Local undo/redo; advanced history with timestamps/diffs, restore as new version; retained settings on downgrade.",
+              "status": "Planned",
+              "entitlement": "Local undo/redo Free; extended history Pro"
+            },
+            {
+              "id": "C20-F09",
+              "title": "Optional Dock atmosphere",
+              "benefit": "Set the mood with gentle animated weather or light.",
+              "details": "Off by default, per-Dock effect and intensity, accessibility and energy controls.",
+              "status": "Planned"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              49,
+              55,
+              103,
+              124
+            ],
+            "roadmapLines": [
+              55,
+              56,
+              57
+            ],
+            "designStates": [
+              {
+                "state": "C20-01",
+                "name": "Independent Docks"
+              },
+              {
+                "state": "C20-02",
+                "name": "Geometry & overflow"
+              },
+              {
+                "state": "C20-03",
+                "name": "Personalization"
+              },
+              {
+                "state": "C20-04",
+                "name": "Custom app icons"
+              },
+              {
+                "state": "C20-05",
+                "name": "Weather effects"
+              },
+              {
+                "state": "C20-06",
+                "name": "Profile library"
+              },
+              {
+                "state": "C20-07",
+                "name": "Import profile review"
+              },
+              {
+                "state": "C20-08",
+                "name": "Profile history"
+              },
+              {
+                "state": "C20-09",
+                "name": "Review restore"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-17392",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/31"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "title": "Find, organize and move files",
+      "description": "Keep selected files, history and transfers in reach.",
+      "concepts": [
+        {
+          "id": "C01",
+          "title": "Manage files faster",
+          "benefit": "Two generous panes, not two separate windows.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C01-F01",
+              "title": "Dual-pane browsing",
+              "benefit": "Move through two locations side by side without juggling Finder windows.",
+              "details": "Independent tabs and paths; full, compact and thumbnail views; sorting, multi-select, drag and drop.",
+              "status": "Planned"
+            },
+            {
+              "id": "C01-F02",
+              "title": "Favorite paths and saved layouts",
+              "benefit": "Return to frequently used folders and projects in seconds.",
+              "details": "History, favorite paths, saved workspaces and address completion.",
+              "status": "Planned"
+            },
+            {
+              "id": "C01-F03",
+              "title": "Tags and quick selection",
+              "benefit": "Find related files and select a batch without clicking each row.",
+              "details": "Tag editing/filtering, quick include/exclude selection and saved rename templates.",
+              "status": "Planned"
+            },
+            {
+              "id": "C01-F04",
+              "title": "Compare and synchronize folders",
+              "benefit": "See what changed before making copies or syncing.",
+              "details": "Paired browsing, one/two-direction comparison, checksum verification, reviewed file conflict policy.",
+              "status": "Planned"
+            },
+            {
+              "id": "C01-F05",
+              "title": "Preview, inspect and compare",
+              "benefit": "Check the right file before opening or transferring it.",
+              "details": "Optional inspector, Quick Look, media/document and JSON/CSV/Markdown views, hashes, file comparison and supported archives.",
+              "status": "Planned"
+            },
+            {
+              "id": "C01-F06",
+              "title": "File operations and recovery",
+              "benefit": "Stay in control of large moves, renames and copies.",
+              "details": "Progress, pause/cancel, queue, journal, reviewed replacement and undo where possible.",
+              "status": "Planned"
+            },
+            {
+              "id": "C01-F07",
+              "title": "Developer-friendly file tools",
+              "benefit": "Open a project in your editor or terminal without leaving its folder.",
+              "details": "Explicitly invoked approved command-line tools, editor, Git status and authorized Git actions.",
+              "status": "Planned"
+            },
+            {
+              "id": "C01-F08",
+              "title": "Native file integration",
+              "benefit": "Keep everyday files reachable from other tools.",
+              "details": "Keyboard control, hidden files, open-with, share, supported Finder integration and iCloud access, default viewer feasibility.",
+              "status": "Research"
+            },
+            {
+              "id": "C01-F09",
+              "title": "App removal review",
+              "benefit": "Understand which files an uninstall would remove before deciding.",
+              "details": "Preview leftovers and scope; confirm, recover where supported.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              26,
+              56,
+              72,
+              78,
+              84
+            ],
+            "roadmapLines": [
+              67
+            ],
+            "designStates": [
+              {
+                "state": "C01-01",
+                "name": "Files · Dual-pane browser",
+                "coverage": [
+                  "Dual panes",
+                  "tabs",
+                  "path",
+                  "view modes",
+                  "hidden files",
+                  "favorites",
+                  "tags",
+                  "quick open",
+                  "drag/drop",
+                  "remote editing"
+                ]
+              },
+              {
+                "state": "C01-02",
+                "name": "Files · Compare & sync",
+                "coverage": [
+                  "sync browsing",
+                  "compare",
+                  "checksum",
+                  "copy/move",
+                  "conflict policy"
+                ]
+              },
+              {
+                "state": "C01-03",
+                "name": "Files · Optional inspector / activity",
+                "coverage": [
+                  "Quick Look",
+                  "inspector",
+                  "hash",
+                  "terminal/editor",
+                  "tags",
+                  "queue",
+                  "pause/cancel",
+                  "history"
+                ]
+              },
+              {
+                "state": "C01-04",
+                "name": "Files · Quick Open / Select",
+                "coverage": [
+                  "search",
+                  "quick select",
+                  "terminal/editor invocation",
+                  "favorite paths",
+                  "fuzzy navigation"
+                ]
+              },
+              {
+                "state": "C01-05",
+                "name": "Settings · Files",
+                "coverage": [
+                  "display modes",
+                  "hidden files",
+                  "commands",
+                  "conflict policies",
+                  "shortcuts and recovery"
+                ]
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-6388",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/19"
+            ]
+          }
+        },
+        {
+          "id": "C02",
+          "title": "Find and reuse what you need",
+          "benefit": "Less searching, more doing.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C02-F01",
+              "title": "File search",
+              "benefit": "Find a file by name, type, tag or content from a compact keyboard-first palette.",
+              "details": "System search first, optional scoped local indexing, external volumes, fuzzy/exact filters, Quick Look.",
+              "status": "Planned"
+            },
+            {
+              "id": "C02-F02",
+              "title": "Clipboard history",
+              "benefit": "Recall useful text, images and links without copying them again.",
+              "details": "Search, pin, tags, type filters, paste sequence, merge/split and transformations.",
+              "status": "Planned"
+            },
+            {
+              "id": "C02-F03",
+              "title": "OCR and sensitive-content review",
+              "benefit": "Turn selected images into usable text and review sensitive parts before sharing.",
+              "details": "Local OCR where supported, screenshot annotation/redaction preview, color picker and text/JSON formatting.",
+              "status": "Planned"
+            },
+            {
+              "id": "C02-F04",
+              "title": "Search privacy controls",
+              "benefit": "Control which sources are searchable and how long history stays.",
+              "details": "Separate Settings: opt-in scope, exclusions, pause, clear, retention, protected input excluded.",
+              "status": "Planned"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              30,
+              69,
+              101
+            ],
+            "roadmapLines": [
+              64
+            ],
+            "designStates": [
+              {
+                "state": "C02-01",
+                "name": "File Search · Minimal palette",
+                "coverage": [
+                  "fuzzy/exact search",
+                  "scope",
+                  "OCR",
+                  "file results",
+                  "keyboard"
+                ]
+              },
+              {
+                "state": "C02-02",
+                "name": "File Search · Context preview",
+                "coverage": [
+                  "Quick Look",
+                  "selected preview",
+                  "reveal/open",
+                  "external volumes"
+                ]
+              },
+              {
+                "state": "C02-03",
+                "name": "Clipboard · History & preview",
+                "coverage": [
+                  "clipboard history",
+                  "pin",
+                  "paste sequence",
+                  "OCR",
+                  "redaction",
+                  "format",
+                  "notes"
+                ]
+              },
+              {
+                "state": "C02-04",
+                "name": "Settings · Search and Clipboard",
+                "coverage": [
+                  "source exclusions",
+                  "index choices",
+                  "retention",
+                  "OCR",
+                  "pause"
+                ]
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-7641",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/19",
+              "https://github.com/vylnar/vylnar-spec/issues/30"
+            ]
+          }
+        },
+        {
+          "id": "C03",
+          "title": "Work with remote files",
+          "benefit": "Your local and remote locations in one workspace.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C03-F01",
+              "title": "Remote connections",
+              "benefit": "Browse authorized server and cloud folders alongside local files.",
+              "details": "SFTP/WebDAV, other provider integrations subject to compatibility; connection manager, remote favorites and protected credentials.",
+              "status": "Planned"
+            },
+            {
+              "id": "C03-F02",
+              "title": "Transfers and sync",
+              "benefit": "Move authorized files between locations and see exactly what is happening.",
+              "details": "Multiple connections, reviewed transfer targets, queue, progress, priority, logs, pause/retry and bandwidth limits.",
+              "status": "Planned"
+            },
+            {
+              "id": "C03-F03",
+              "title": "Remote editing",
+              "benefit": "Edit a file with your preferred editor without repeated download and upload steps.",
+              "details": "Authorized target, save and conflict review; explicit configuration.",
+              "status": "Planned"
+            },
+            {
+              "id": "C03-F04",
+              "title": "Offline and cloud work",
+              "benefit": "Access selected files when a connection drops, without silently discarding local work.",
+              "details": "Mounted provider locations, on-demand hydration, offline pinning, verified upload before eviction and recovery.",
+              "status": "Research"
+            },
+            {
+              "id": "C03-F05",
+              "title": "Device and provider compatibility",
+              "benefit": "Keep additional storage and devices within reach when supported.",
+              "details": "S3/B2, Google Drive, OneDrive, Dropbox, SMB/AFP/NFS, MTP and additional authorized providers; FSKit/File Provider feasibility and security constraints.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              116
+            ],
+            "roadmapLines": [
+              67
+            ],
+            "designStates": [
+              {
+                "state": "C03-01",
+                "name": "Remote Files · Shared browser",
+                "coverage": [
+                  "remote provider",
+                  "remote edit",
+                  "tabs",
+                  "local/remote paths",
+                  "sync"
+                ]
+              },
+              {
+                "state": "C03-02",
+                "name": "Remote Files · Connect",
+                "coverage": [
+                  "SFTP",
+                  "WebDAV",
+                  "secure credentials",
+                  "approved cloud provider",
+                  "FSKit/File Provider research"
+                ]
+              },
+              {
+                "state": "C03-03",
+                "name": "Transfers · Separate activity",
+                "coverage": [
+                  "transfer",
+                  "bandwidth/queue",
+                  "verify upload",
+                  "offline hydration",
+                  "progress"
+                ]
+              },
+              {
+                "state": "C03-04",
+                "name": "Transfers · Conflict resolution",
+                "coverage": [
+                  "conflicts",
+                  "safe overwrite",
+                  "no silent transfer or eviction",
+                  "keep both"
+                ]
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-8120",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/19"
+            ]
+          }
+        },
+        {
+          "id": "C22",
+          "title": "Keep downloads and media organized",
+          "benefit": "Handle small file tasks without losing originals.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C22-F01",
+              "title": "Download inbox",
+              "benefit": "Find recent downloads and sort them into the right place.",
+              "details": "Destination guidance, previews, reminders, swipe/sort and reviewed undo.",
+              "status": "Planned"
+            },
+            {
+              "id": "C22-F02",
+              "title": "File Shelf",
+              "benefit": "Collect files, links, images and text while switching apps and spaces.",
+              "details": "Temporary or project/edge shelves, pin, drop, Quick Look, search and supported watched folder opt-in.",
+              "status": "Planned"
+            },
+            {
+              "id": "C22-F03",
+              "title": "Media editor",
+              "benefit": "Prepare files for a target size or format before sharing.",
+              "details": "Crop/resize, image/video/audio/PDF compression and conversion, explicit batch operation, preserve originals.",
+              "status": "Planned"
+            },
+            {
+              "id": "C22-F04",
+              "title": "Transfer and media queue",
+              "benefit": "See which task is running and stop or retry it when needed.",
+              "details": "Progress, cancellation, reviewed output destinations and error handling.",
+              "status": "Planned"
+            },
+            {
+              "id": "C22-F05",
+              "title": "Archive extraction review",
+              "benefit": "Inspect a package before extracting it to the chosen location.",
+              "details": "Browse archive, safe path checks, conflict review and original preservation.",
+              "status": "Planned"
+            },
+            {
+              "id": "C22-F06",
+              "title": "Optional media rules",
+              "benefit": "Explore opt-in workflows for selected folders and clipboard sources.",
+              "details": "Preview plans and explicit permission; no silent deletion, overwrite or cloud sharing.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              27,
+              46,
+              54,
+              61
+            ],
+            "roadmapLines": [
+              64,
+              65
+            ],
+            "designStates": [
+              {
+                "state": "C22-01",
+                "name": "Recent downloads"
+              },
+              {
+                "state": "C22-02",
+                "name": "Media editor"
+              },
+              {
+                "state": "C22-03",
+                "name": "Operation queue"
+              },
+              {
+                "state": "C22-04",
+                "name": "Review archive extraction"
+              },
+              {
+                "state": "C22-05",
+                "name": "Rule settings"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-11193",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/33"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "daily",
+      "title": "Focus, write and stay organized",
+      "description": "A calmer day with tools that work together.",
+      "concepts": [
+        {
+          "id": "C11",
+          "title": "Focus and build better routines",
+          "benefit": "Make time for work and recovery.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C11-F01",
+              "title": "Focus timer",
+              "benefit": "Start a focused session and see its progress without checking the clock.",
+              "details": "Pomodoro, timer, stopwatch, pause/end, shared Dock/Notch display.",
+              "status": "Planned"
+            },
+            {
+              "id": "C11-F02",
+              "title": "Break reminders",
+              "benefit": "Remember to look away, stretch, drink water or eat.",
+              "details": "Custom schedule, snooze/skip, gentle notifications with call/fullscreen defer.",
+              "status": "Planned"
+            },
+            {
+              "id": "C11-F03",
+              "title": "Deep work and dimming",
+              "benefit": "Reduce visual noise while keeping the active task visible.",
+              "details": "Optional inactive-window dimming, Focus presets, quick toggle and manual override.",
+              "status": "Planned"
+            },
+            {
+              "id": "C11-F04",
+              "title": "Ambient soundscapes",
+              "benefit": "Create a quieter work atmosphere at your chosen volume.",
+              "details": "Optional offline ambient sounds, local playback and safe pause on calls.",
+              "status": "Planned"
+            },
+            {
+              "id": "C11-F05",
+              "title": "Personalized focus routines",
+              "benefit": "Explore reminders and intentional limits that stay user-controlled.",
+              "details": "Optional supported posture cues, local break history and explicit app-limit override.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              52,
+              75,
+              96,
+              118
+            ],
+            "roadmapLines": [],
+            "designStates": [
+              {
+                "state": "C11-01",
+                "name": "Focus timer",
+                "coverage": "Focus & Time, timer, start, quiet reminders"
+              },
+              {
+                "state": "C11-02",
+                "name": "Active timer",
+                "coverage": "Active state, pause/end, one shared timer across Dock and Notch"
+              },
+              {
+                "state": "C11-03",
+                "name": "Break routines settings",
+                "coverage": "Eye, stretch, hydration, lunch, deferral; optional posture cues research"
+              },
+              {
+                "state": "C11-04",
+                "name": "Soundscapes",
+                "coverage": "Optional ambient sound controls with independent volume"
+              },
+              {
+                "state": "C11-05",
+                "name": "Focus history",
+                "coverage": "Local focus and reminder history; clear via settings"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-14933",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/25",
+              "https://github.com/vylnar/vylnar-spec/issues/32"
+            ]
+          }
+        },
+        {
+          "id": "C12",
+          "title": "Meet and present with less clutter",
+          "benefit": "Share your work, not your distractions.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C12-F01",
+              "title": "Meeting mode",
+              "benefit": "Find relevant controls and keep attention on the conversation.",
+              "details": "Quick meeting actions, supported notification pause and mic/camera status.",
+              "status": "Planned"
+            },
+            {
+              "id": "C12-F02",
+              "title": "Presentation mode",
+              "benefit": "Prepare a calm desktop before showing your screen.",
+              "details": "Neutral wallpaper, selected personal windows and Vylnar panels hidden only by user choice; privacy indicators remain visible.",
+              "status": "Planned"
+            },
+            {
+              "id": "C12-F03",
+              "title": "Reversible presets",
+              "benefit": "Return to the desktop you had before the meeting.",
+              "details": "Recovery journal, explicit restore, preserve manual changes and restart recovery.",
+              "status": "Planned"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              39,
+              110
+            ],
+            "roadmapLines": [],
+            "designStates": [
+              {
+                "state": "C12-01",
+                "name": "Meeting preflight",
+                "coverage": "Explicit selection, scope, notifications, owned panels, wallpaper, optional audio"
+              },
+              {
+                "state": "C12-02",
+                "name": "Before / after preview",
+                "coverage": "Preview presentation, visible privacy indicators, no applying without consent"
+              },
+              {
+                "state": "C12-03",
+                "name": "Active session and restore",
+                "coverage": "Restore journal, state, manual changes, restart recovery"
+              },
+              {
+                "state": "C12-04",
+                "name": "Meeting preferences",
+                "coverage": "Profiles, calendar permission, dimming, recovery and policy"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-15392",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/25"
+            ]
+          }
+        },
+        {
+          "id": "C14",
+          "title": "Write with confidence",
+          "benefit": "Make every sentence easier to read.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C14-F01",
+              "title": "Local spelling and grammar",
+              "benefit": "Catch spelling, punctuation and grammar issues without switching apps.",
+              "details": "Inline corrections, optional selected-text review, language and per-app preferences.",
+              "status": "Planned",
+              "entitlement": "Free"
+            },
+            {
+              "id": "C14-F02",
+              "title": "AI rewrite and translation",
+              "benefit": "Explore alternatives or translate a selection while retaining the final decision.",
+              "details": "Selected text rewrite, explanation, translation, review before applying.",
+              "status": "Planned",
+              "entitlement": "Pro"
+            },
+            {
+              "id": "C14-F03",
+              "title": "Autocomplete and snippets",
+              "benefit": "Reduce repetitive typing without taking away control.",
+              "details": "Optional local ghost completion, word/sentence acceptance, emoji, snippets, templates and variables.",
+              "status": "Planned"
+            },
+            {
+              "id": "C14-F04",
+              "title": "Writing privacy and preferences",
+              "benefit": "Choose where suggestions appear and how they behave.",
+              "details": "Exclude protected fields/apps, no typing logs, local dictionary, manual/auto modes and editable prompts.",
+              "status": "Planned"
+            },
+            {
+              "id": "C14-F05",
+              "title": "Read aloud",
+              "benefit": "Review a draft by listening rather than scanning it.",
+              "details": "On-demand selected text playback where supported.",
+              "status": "Planned"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              19,
+              59,
+              100
+            ],
+            "roadmapLines": [],
+            "designStates": [
+              {
+                "state": "C14.01",
+                "name": "Inline correction"
+              },
+              {
+                "state": "C14.02",
+                "name": "Selected text rewrite review"
+              },
+              {
+                "state": "C14.03",
+                "name": "Writing preferences"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-12846",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/27"
+            ]
+          }
+        },
+        {
+          "id": "C15",
+          "title": "Speak instead of typing",
+          "benefit": "Capture ideas and turn them into text.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C15-F01",
+              "title": "Dictation",
+              "benefit": "Turn a thought into editable text without typing it.",
+              "details": "Visible push-to-talk; optional hands-free, on-device model choice and cancel.",
+              "status": "Planned"
+            },
+            {
+              "id": "C15-F02",
+              "title": "Formatting and personal vocabulary",
+              "benefit": "Make transcripts easier to use with fewer manual corrections.",
+              "details": "Multilingual formatting/punctuation, dictionary and per-app tone; verbatim editor/terminal text insertion only.",
+              "status": "Planned"
+            },
+            {
+              "id": "C15-F03",
+              "title": "Transcript library",
+              "benefit": "Review and reuse selected recordings or imported media.",
+              "details": "Editable audio/video transcripts; TXT, Markdown, SRT and VTT export where supported.",
+              "status": "Planned"
+            },
+            {
+              "id": "C15-F04",
+              "title": "Recording controls",
+              "benefit": "Stay aware and in charge of what is captured.",
+              "details": "Visible recording, approved context, protected fields excluded, retention/clear, audio deletion default.",
+              "status": "Planned"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              94
+            ],
+            "roadmapLines": [
+              65
+            ],
+            "designStates": [
+              {
+                "state": "C15.01",
+                "name": "Live recording"
+              },
+              {
+                "state": "C15.02",
+                "name": "Editable transcript"
+              },
+              {
+                "state": "C15.03",
+                "name": "Recording settings"
+              },
+              {
+                "state": "C15.04",
+                "name": "Transcript library"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-13060",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/27"
+            ]
+          }
+        },
+        {
+          "id": "C21",
+          "title": "Keep plans, ideas and people together",
+          "benefit": "Less switching between small everyday tools.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C21-F01",
+              "title": "Agenda and calendar",
+              "benefit": "See upcoming events, reminders and tasks in one focused view.",
+              "details": "Permission-based on-demand calendar, day list, notes and supported quick join.",
+              "status": "Planned"
+            },
+            {
+              "id": "C21-F02",
+              "title": "Quick notes",
+              "benefit": "Capture an idea without interrupting your current app.",
+              "details": "Local notes, tags, templates, search, reviewed exports.",
+              "status": "Planned"
+            },
+            {
+              "id": "C21-F03",
+              "title": "Snippets",
+              "benefit": "Reuse text you frequently type without re-creating it each time.",
+              "details": "Saved snippets, search, optional expansion and reviewed paste actions.",
+              "status": "Planned"
+            },
+            {
+              "id": "C21-F04",
+              "title": "Contacts and birthdays",
+              "benefit": "Find relevant people and plan follow-ups from a single place.",
+              "details": "Opt-in contact cards, tags, smart filters and birthday view; duplicate preview and explicit merge review only.",
+              "status": "Research"
+            },
+            {
+              "id": "C21-F05",
+              "title": "Shared Shelf and widgets",
+              "benefit": "Bring useful notes and reminders into the surfaces you already use.",
+              "details": "Resizable/detachable panel, shared provider and user-selected data permissions.",
+              "status": "Planned"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              81,
+              82
+            ],
+            "roadmapLines": [
+              64,
+              66
+            ],
+            "designStates": [
+              {
+                "state": "C21-01",
+                "name": "Agenda day view"
+              },
+              {
+                "state": "C21-02",
+                "name": "Notes editor"
+              },
+              {
+                "state": "C21-03",
+                "name": "Snippets list"
+              },
+              {
+                "state": "C21-04",
+                "name": "Integration settings"
+              },
+              {
+                "state": "C21-05",
+                "name": "Review duplicate contacts"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-10642",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/32"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "title": "Know what your computer is doing",
+      "description": "Find the source of a slowdown or interruption.",
+      "concepts": [
+        {
+          "id": "C04",
+          "title": "Understand your Mac's health",
+          "benefit": "See what is consuming resources and why.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C04-F01",
+              "title": "Live resource overview",
+              "benefit": "Spot pressure at a glance and open a detailed view when needed.",
+              "details": "Current metrics and mini charts for CPU, GPU, memory, storage, network and energy.",
+              "status": "Planned"
+            },
+            {
+              "id": "C04-F02",
+              "title": "CPU and GPU detail",
+              "benefit": "Identify the apps or helper processes responsible for a spike.",
+              "details": "CPU P/E cores and GPU, app/group totals, peaks, history; Neural Engine availability where supported.",
+              "status": "Planned"
+            },
+            {
+              "id": "C04-F03",
+              "title": "Memory pressure and process inventory",
+              "benefit": "Distinguish useful cached memory from genuine pressure before closing anything.",
+              "details": "Memory breakdown, app groups, startup inventory, threshold alerts; no forced purge by default.",
+              "status": "Planned"
+            },
+            {
+              "id": "C04-F04",
+              "title": "Storage and energy detail",
+              "benefit": "See storage I/O and which tasks contribute to energy usage.",
+              "details": "Disk I/O, thermal/fans, batteries, sleep inhibitors; unavailable sensors clearly labeled.",
+              "status": "Planned"
+            },
+            {
+              "id": "C04-F05",
+              "title": "History and export",
+              "benefit": "Compare today’s activity with earlier sessions and retain the trends you need.",
+              "details": "Time series, retention, threshold notification and CSV export; authenticated local read-only interface research.",
+              "status": "Planned"
+            },
+            {
+              "id": "C04-F06",
+              "title": "Measured performance insights",
+              "benefit": "Review explanations and recommendations rather than unsupported automatic tuning.",
+              "details": "Optional benchmark and memory/fan/scheduling research; read-only first, capability and safety checks.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              17,
+              21,
+              22,
+              57,
+              88,
+              90,
+              92
+            ],
+            "roadmapLines": [],
+            "designStates": [
+              {
+                "state": "C04-01",
+                "name": "Health · Overview with resource mini-charts",
+                "coverage": [
+                  "system health",
+                  "CPU/GPU",
+                  "memory",
+                  "storage",
+                  "energy",
+                  "network",
+                  "mini charts",
+                  "SMART",
+                  "sleep inhibitors"
+                ]
+              },
+              {
+                "state": "C04-02",
+                "name": "Health · CPU & GPU detail",
+                "coverage": [
+                  "CPU/GPU/Neural Engine",
+                  "temperature",
+                  "process aggregation",
+                  "threads",
+                  "read-only diagnostics"
+                ]
+              },
+              {
+                "state": "C04-03",
+                "name": "Health · Memory detail",
+                "coverage": [
+                  "memory pressure",
+                  "process usage",
+                  "memory categories",
+                  "no forced purge"
+                ]
+              },
+              {
+                "state": "C04-04",
+                "name": "Health · Storage detail",
+                "coverage": [
+                  "disk I/O",
+                  "SSD SMART",
+                  "TRIM",
+                  "capacity",
+                  "read-only"
+                ]
+              },
+              {
+                "state": "C04-05",
+                "name": "Health · Energy detail",
+                "coverage": [
+                  "energy history",
+                  "battery cycles",
+                  "capacity",
+                  "sleep inhibitors",
+                  "runtime estimate"
+                ]
+              },
+              {
+                "state": "C04-06",
+                "name": "Health · History & export",
+                "coverage": [
+                  "history",
+                  "peaks",
+                  "retention/export",
+                  "read-only recommendations"
+                ]
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-9017",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/20",
+              "https://github.com/vylnar/vylnar-spec/issues/24",
+              "https://github.com/vylnar/vylnar-spec/issues/35"
+            ]
+          }
+        },
+        {
+          "id": "C05",
+          "title": "Reclaim and protect storage",
+          "benefit": "Understand before you remove anything.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C05-F01",
+              "title": "Disk space analysis",
+              "benefit": "See which categories and folders take up space before cleanup.",
+              "details": "Treemap, folder growth, cache/log/app-data sizes, open files, large and possible duplicate files.",
+              "status": "Planned"
+            },
+            {
+              "id": "C05-F02",
+              "title": "Cleanup preview",
+              "benefit": "Recover space without losing projects or files you still need.",
+              "details": "Review cache and uninstall leftovers, verify sync state, approve, Trash/undo and protect active work.",
+              "status": "Planned"
+            },
+            {
+              "id": "C05-F03",
+              "title": "Drive health",
+              "benefit": "Notice signs of disk wear without changing drive settings.",
+              "details": "Read-only supported SMART, TRIM and benchmark information.",
+              "status": "Planned"
+            },
+            {
+              "id": "C05-F04",
+              "title": "Backup readiness",
+              "benefit": "Know when your last backup succeeded and how much destination space remains.",
+              "details": "Time Machine freshness/history, destination capacity, read-only security and update summaries.",
+              "status": "Planned"
+            },
+            {
+              "id": "C05-F05",
+              "title": "Versioned backup and restore",
+              "benefit": "Recover selected settings or scoped files rather than starting over.",
+              "details": "Reviewed backup folders, verified copies, dated versions, restore preview and optional connected-destination schedules.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              44,
+              112,
+              114
+            ],
+            "roadmapLines": [],
+            "designStates": [
+              {
+                "state": "C05-01",
+                "name": "Storage · Disk map",
+                "coverage": [
+                  "disk map",
+                  "large files",
+                  "duplicates",
+                  "caches/logs",
+                  "review"
+                ]
+              },
+              {
+                "state": "C05-02",
+                "name": "Storage · Review cleanup",
+                "coverage": [
+                  "preview-only cleanup",
+                  "protect active projects",
+                  "Trash",
+                  "undo",
+                  "verified local eviction"
+                ]
+              },
+              {
+                "state": "C05-03",
+                "name": "Backup · History",
+                "coverage": [
+                  "backup freshness",
+                  "destination capacity",
+                  "recovery drill",
+                  "secure status"
+                ]
+              },
+              {
+                "state": "C05-04",
+                "name": "Backup · Restore preview",
+                "coverage": [
+                  "versioned backup",
+                  "restore preview",
+                  "explicit scoped folders",
+                  "non-destructive recovery"
+                ]
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-18472",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/20"
+            ]
+          }
+        },
+        {
+          "id": "C06",
+          "title": "Diagnose network issues",
+          "benefit": "Tell a Wi-Fi problem from an internet problem.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C06-F01",
+              "title": "Connection health",
+              "benefit": "See signal quality, noise, congestion and reachability in understandable terms.",
+              "details": "Wi-Fi bands/channel, history, local connection/gateway/DNS/captive portal checks; user-invoked authorized endpoints only.",
+              "status": "Planned"
+            },
+            {
+              "id": "C06-F02",
+              "title": "Traffic history",
+              "benefit": "Understand when a connection or app is using bandwidth.",
+              "details": "Throughput, latency/jitter/loss, per-app totals and optional speed tests.",
+              "status": "Planned"
+            },
+            {
+              "id": "C06-F03",
+              "title": "Usage budgets and alerts",
+              "benefit": "Avoid surprises on a hotspot or limited connection.",
+              "details": "Daily budgets, profile awareness and local notifications.",
+              "status": "Planned"
+            },
+            {
+              "id": "C06-F04",
+              "title": "Connection notes and uptime",
+              "benefit": "Document your own network’s weak spots and service availability.",
+              "details": "Optional local signal mapping, history/CSV and uptime alerts for owned services; no payload interception.",
+              "status": "Research"
+            },
+            {
+              "id": "C06-F05",
+              "title": "App traffic limits",
+              "benefit": "Explore user-set limits for data-intensive apps without interrupting essential services.",
+              "details": "Supported Network Extension entitlements only; transparent exceptions, immediate restore and opt-in controls.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              76,
+              80,
+              104,
+              106,
+              108
+            ],
+            "roadmapLines": [],
+            "designStates": [
+              {
+                "state": "C06-01",
+                "name": "Network · Overview",
+                "coverage": [
+                  "network history",
+                  "throughput",
+                  "latency/loss",
+                  "VPN status",
+                  "own network only"
+                ]
+              },
+              {
+                "state": "C06-02",
+                "name": "Network · Connectivity check",
+                "coverage": [
+                  "connectivity",
+                  "DNS/gateway/captive portal/HTTPS",
+                  "explicit own endpoint",
+                  "no offensive scans"
+                ]
+              },
+              {
+                "state": "C06-03",
+                "name": "Network · Wi-Fi environment",
+                "coverage": [
+                  "signal/noise",
+                  "bands/channel overlap",
+                  "local Wi-Fi diagnostics",
+                  "heatmap research"
+                ]
+              },
+              {
+                "state": "C06-04",
+                "name": "Network · Data usage",
+                "coverage": [
+                  "data budgets",
+                  "per-app totals",
+                  "hotspot",
+                  "alerts"
+                ]
+              },
+              {
+                "state": "C06-05",
+                "name": "Network · Settings",
+                "coverage": [
+                  "retention",
+                  "CSV",
+                  "opt-in alerts",
+                  "owned service uptime",
+                  "public API limits research"
+                ]
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-19241",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/21"
+            ]
+          }
+        },
+        {
+          "id": "C07",
+          "title": "Control sound without hunting through menus",
+          "benefit": "Fine-tune what you hear.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C07-F01",
+              "title": "Per-app mixer",
+              "benefit": "Turn down one noisy app without changing everything else.",
+              "details": "Per-app volume, mute, meters and master level; Menu Bar and Notch surfaces.",
+              "status": "Planned"
+            },
+            {
+              "id": "C07-F02",
+              "title": "Audio devices",
+              "benefit": "Switch listening devices and inspect their battery and microphone state.",
+              "details": "Preferred input/output, supported Bluetooth and AirPods modes, media controls and HUD.",
+              "status": "Planned"
+            },
+            {
+              "id": "C07-F03",
+              "title": "Call-aware audio",
+              "benefit": "Keep meetings audible and return to your prior levels afterward.",
+              "details": "Explicit opt-in ducking and restore, visible mute/mic state.",
+              "status": "Planned"
+            },
+            {
+              "id": "C07-F04",
+              "title": "Sound profiles",
+              "benefit": "Remember appropriate levels for each device or app.",
+              "details": "Profiles, safe limits, optional shortcuts and device disconnect fallback.",
+              "status": "Planned"
+            },
+            {
+              "id": "C07-F05",
+              "title": "Advanced sound shaping",
+              "benefit": "Explore sound tailored to your listening setup.",
+              "details": "Per-app EQ, balance, compression, multi-device routing and synchronization; hardware/API feasibility pending.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              98
+            ],
+            "roadmapLines": [
+              63
+            ],
+            "designStates": [
+              {
+                "state": "C07-01",
+                "name": "Menu Bar audio popover",
+                "coverage": "Compact audio mixer, output, app volume, microphone and HUD"
+              },
+              {
+                "state": "C07-02",
+                "name": "Live audio mixer",
+                "coverage": "Per-app levels, master, status/HUD"
+              },
+              {
+                "state": "C07-03",
+                "name": "Output & input",
+                "coverage": "Connected devices, Bluetooth battery, microphone state"
+              },
+              {
+                "state": "C07-04",
+                "name": "Listening preferences",
+                "coverage": "Profiles, call behavior, DSP/routing research"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-20152",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/22",
+              "https://github.com/vylnar/vylnar-spec/issues/24"
+            ]
+          }
+        },
+        {
+          "id": "C09",
+          "title": "Manage every display",
+          "benefit": "Make switching monitors less disruptive.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C09-F01",
+              "title": "Display arrangements",
+              "benefit": "See which screen is where and restore a familiar arrangement.",
+              "details": "Topology, per-display profiles, drag arrangement, reconnect fallback.",
+              "status": "Planned"
+            },
+            {
+              "id": "C09-F02",
+              "title": "External monitor controls",
+              "benefit": "Adjust supported external monitors without reaching for hardware buttons.",
+              "details": "Brightness, contrast, volume/input, resolution, refresh, rotation, color/HiDPI profiles where supported.",
+              "status": "Planned"
+            },
+            {
+              "id": "C09-F03",
+              "title": "Display presets and comfort",
+              "benefit": "Switch from daytime work to an evening setup quickly.",
+              "details": "Schedules, synchronized levels, warmth and presets, reversible keep/revert.",
+              "status": "Planned"
+            },
+            {
+              "id": "C09-F04",
+              "title": "Advanced display features",
+              "benefit": "Explore more flexible screen configurations safely.",
+              "details": "Virtual displays, HDR/EDID, software dimming and internal display off only after hardware/API validation and fail-safe restore.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              32,
+              40,
+              42,
+              79,
+              120
+            ],
+            "roadmapLines": [],
+            "designStates": [
+              {
+                "state": "C09-01",
+                "name": "Display topology",
+                "coverage": "Drag arrangement, reconnect fallback"
+              },
+              {
+                "state": "C09-02",
+                "name": "Selected hardware controls",
+                "coverage": "Brightness, contrast, volume, warmth, resolution, refresh, rotation, profile"
+              },
+              {
+                "state": "C09-03",
+                "name": "Profiles & recovery",
+                "coverage": "Work/evening/travel presets, recovery, DDC/EDID/HDR research"
+              },
+              {
+                "state": "C09-04",
+                "name": "Reversible hardware change",
+                "coverage": "Explicit keep/revert dialog and timeout"
+              },
+              {
+                "state": "C09-05",
+                "name": "Display appearance settings",
+                "coverage": "Warmth schedule, decorative corners, blackout and virtual display feasibility"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-14071",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/24"
+            ]
+          }
+        },
+        {
+          "id": "C10",
+          "title": "Make power and devices predictable",
+          "benefit": "Know what is still running, charged or connected.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C10-F01",
+              "title": "Battery and energy",
+              "benefit": "See remaining charge, estimate and consumption history together.",
+              "details": "Battery cycles/capacity/temperature, charge alerts, runtime estimates with uncertainty.",
+              "status": "Planned"
+            },
+            {
+              "id": "C10-F02",
+              "title": "Connected devices",
+              "benefit": "Notice a low Bluetooth accessory battery before it interrupts your day.",
+              "details": "Battery status, alerts, supported connection and listening/input options.",
+              "status": "Planned"
+            },
+            {
+              "id": "C10-F03",
+              "title": "Stay awake",
+              "benefit": "Keep a selected task running for a chosen duration, then restore normal behavior.",
+              "details": "Visible countdown, manual stop, power-source context and sleep inhibitor visibility.",
+              "status": "Planned"
+            },
+            {
+              "id": "C10-F04",
+              "title": "Power policies",
+              "benefit": "Explore opt-in rules that respect active work, transfers and media.",
+              "details": "Per-app/time/power-source policies and Bluetooth proximity only where supported.",
+              "status": "Planned"
+            },
+            {
+              "id": "C10-F05",
+              "title": "Charge management",
+              "benefit": "Explore battery longevity features without unsafe overrides.",
+              "details": "Hardware-supported charge ranges/calibration/heat protections research only; no unsupported tuning.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              53,
+              60,
+              74,
+              77
+            ],
+            "roadmapLines": [
+              63
+            ],
+            "designStates": [
+              {
+                "state": "C10-01",
+                "name": "Battery and energy history",
+                "coverage": "Current battery, estimate, energy curve, cycles"
+              },
+              {
+                "state": "C10-02",
+                "name": "Energy details",
+                "coverage": "Measured and estimated energy history, top consumers"
+              },
+              {
+                "state": "C10-03",
+                "name": "Connected devices",
+                "coverage": "Bluetooth device battery, alerts and last seen"
+              },
+              {
+                "state": "C10-04",
+                "name": "Stay awake",
+                "coverage": "Visible time limit, manual stop, per-app policy"
+              },
+              {
+                "state": "C10-05",
+                "name": "Charge management settings",
+                "coverage": "Charge alerts, supported hardware and no unsafe overrides"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-14482",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/24"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "personalize",
+      "title": "Personalize every interaction",
+      "description": "Make the desktop feel like yours.",
+      "concepts": [
+        {
+          "id": "C08",
+          "title": "Make keyboard, mouse and trackpad feel right",
+          "benefit": "Less friction in every interaction.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C08-F01",
+              "title": "Keyboard sounds",
+              "benefit": "Choose the feel of a mechanical keyboard without changing your hardware.",
+              "details": "Sound packs, preview, volume, off switch and app exclusions; no typed-content recording.",
+              "status": "Planned"
+            },
+            {
+              "id": "C08-F02",
+              "title": "Mouse and trackpad profiles",
+              "benefit": "Keep scrolling and pointer behavior comfortable on each device.",
+              "details": "Direction, speed, acceleration, gestures and extra buttons with reset.",
+              "status": "Planned"
+            },
+            {
+              "id": "C08-F03",
+              "title": "Shortcut and gesture mapping",
+              "benefit": "Get to routine actions with fewer clicks.",
+              "details": "Right Command launch/focus/cycle, hotkeys, conflict detection, floating action menu and optional trackpad menu navigation.",
+              "status": "Planned"
+            },
+            {
+              "id": "C08-F04",
+              "title": "Shortcut hints and input languages",
+              "benefit": "Remember app shortcuts and switch input source when needed.",
+              "details": "Keyboard overlay, app cheatsheet, language HUD; per-app/domain opt-in, secure fields excluded.",
+              "status": "Planned"
+            },
+            {
+              "id": "C08-F05",
+              "title": "Additional input hardware",
+              "benefit": "Explore workflows with supported external control devices.",
+              "details": "Stream Deck/macro pads, MIDI and gamepad support subject to compatibility.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              31,
+              33,
+              36,
+              45,
+              47,
+              67,
+              83
+            ],
+            "roadmapLines": [
+              75
+            ],
+            "designStates": [
+              {
+                "state": "C08-01",
+                "name": "Keyboard sound preferences",
+                "coverage": "Mechanical sound packs, preview, volume, secure fields"
+              },
+              {
+                "state": "C08-02",
+                "name": "Mouse & trackpad",
+                "coverage": "Per-device pointer/scroll/acceleration and reset"
+              },
+              {
+                "state": "C08-03",
+                "name": "Shortcut mapper",
+                "coverage": "Keyboard shortcuts, gestures, extra buttons, shortcut overlay"
+              },
+              {
+                "state": "C08-04",
+                "name": "Shortcut overlay",
+                "coverage": "Read-only overlay for explicitly configured shortcuts"
+              },
+              {
+                "state": "C08-05",
+                "name": "Input privacy settings",
+                "coverage": "Input source per app, language HUD, exclusions and safe handling"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-20628",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/23"
+            ]
+          }
+        },
+        {
+          "id": "C13",
+          "title": "Make your desktop yours",
+          "benefit": "A consistent look that matches how you work.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C13-F01",
+              "title": "Luminous Glass materials",
+              "benefit": "Choose a look that feels native and readable in your environment.",
+              "details": "Light/dark, frosted or transparent glass, contrast and reduced transparency.",
+              "status": "Planned"
+            },
+            {
+              "id": "C13-F02",
+              "title": "Wallpaper library",
+              "benefit": "Keep favorite wallpapers and media together.",
+              "details": "Static/video wallpapers, playlists, per-display/workspace styles, original/licensed media.",
+              "status": "Planned"
+            },
+            {
+              "id": "C13-F03",
+              "title": "Appearance schedules",
+              "benefit": "Let your chosen theme and wallpaper follow time or environment.",
+              "details": "Custom hours, sunrise/sunset offsets, optional weather/location consent.",
+              "status": "Planned"
+            },
+            {
+              "id": "C13-F04",
+              "title": "Ambient weather and effects",
+              "benefit": "Add atmosphere without getting in the way.",
+              "details": "Optional snow, rain, thunder, sunshine or nature backgrounds; intensity controls, click-through, off by default.",
+              "status": "Planned"
+            },
+            {
+              "id": "C13-F05",
+              "title": "Accessible motion and comfort",
+              "benefit": "Keep effects comfortable on every display.",
+              "details": "Window transition preview, reduced motion, energy-conscious pause on battery/fullscreen and supported warmth.",
+              "status": "Planned"
+            },
+            {
+              "id": "C13-F06",
+              "title": "Dock appearance customization",
+              "benefit": "Tune the glass, color, transparency and gradient of your Dock.",
+              "details": "Per-Dock appearance settings with safe default and non-destructive downgrade.",
+              "status": "Planned",
+              "entitlement": "Pro"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              20,
+              50,
+              71,
+              73,
+              85,
+              122
+            ],
+            "roadmapLines": [
+              57
+            ],
+            "designStates": [
+              {
+                "state": "C13.01",
+                "name": "Material preview"
+              },
+              {
+                "state": "C13.02",
+                "name": "Wallpaper library"
+              },
+              {
+                "state": "C13.03",
+                "name": "Appearance settings"
+              },
+              {
+                "state": "C13.04",
+                "name": "Schedules & comfort"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-12413",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/26",
+              "https://github.com/vylnar/vylnar-spec/issues/31"
+            ]
+          }
+        },
+        {
+          "id": "C16",
+          "title": "See your day at a glance",
+          "benefit": "Useful information where you already look.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C16-F01",
+              "title": "Notch and live activities",
+              "benefit": "See the state of a timer, transfer, media or meeting without changing windows.",
+              "details": "Compact/expanded activity surface, optional gestures, quick actions and drag/drop.",
+              "status": "Planned"
+            },
+            {
+              "id": "C16-F02",
+              "title": "Desktop and Dock widgets",
+              "benefit": "Bring glanceable information into your workspace.",
+              "details": "Clock, calendar, tasks, countdown, battery, system metrics, media, calculator, QR and optional weather.",
+              "status": "Planned"
+            },
+            {
+              "id": "C16-F03",
+              "title": "Widget gallery and styles",
+              "benefit": "Choose widgets and arrange them around your work rather than the other way round.",
+              "details": "Sizes, stacks, placement, live preview, shared themes and accessible contrast.",
+              "status": "Planned"
+            },
+            {
+              "id": "C16-F04",
+              "title": "Menu Bar organizer",
+              "benefit": "Keep app shortcuts and important controls easy to find.",
+              "details": "Pin links/apps/projects/commands, supported grouping, search, spacing and overflow; preserve system indicators.",
+              "status": "Planned"
+            },
+            {
+              "id": "C16-F05",
+              "title": "Quick controls and HUD",
+              "benefit": "Make routine actions available wherever you work.",
+              "details": "Audio/brightness controls, media, Focus, awake timers, file drop and visible status.",
+              "status": "Planned"
+            },
+            {
+              "id": "C16-F06",
+              "title": "Native system widgets and extensions",
+              "benefit": "Explore additional glanceable surfaces beyond Vylnar itself.",
+              "details": "Supported WidgetKit desktop/Notification Center/lockscreen integration distinct from live Vylnar panels; third-party/mobile feasibility pending.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              18,
+              28,
+              29,
+              48,
+              51,
+              58,
+              63,
+              86,
+              87,
+              124
+            ],
+            "roadmapLines": [
+              73,
+              76
+            ],
+            "designStates": [
+              {
+                "state": "C16.01",
+                "name": "Live activity surfaces"
+              },
+              {
+                "state": "C16.02",
+                "name": "Widget gallery"
+              },
+              {
+                "state": "C16.03",
+                "name": "Menu Bar arrangement"
+              },
+              {
+                "state": "C16.04",
+                "name": "Shared quick controls"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-13511",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/28",
+              "https://github.com/vylnar/vylnar-spec/issues/22"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "Automate with control",
+      "description": "Reduce repeating work without giving up oversight.",
+      "concepts": [
+        {
+          "id": "C17",
+          "title": "Automate repeated work",
+          "benefit": "Turn a routine into a visible, reviewable workflow.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C17-F01",
+              "title": "Visual rule editor",
+              "benefit": "Describe a recurring workflow with triggers, conditions and actions.",
+              "details": "App/time/device/display/folder/power/context events; typed actions and validation.",
+              "status": "Planned"
+            },
+            {
+              "id": "C17-F02",
+              "title": "Dry runs and approvals",
+              "benefit": "See what a workflow would do before it changes your work.",
+              "details": "Preview, action limits, explicit approvals, logs and pause/cancel.",
+              "status": "Planned"
+            },
+            {
+              "id": "C17-F03",
+              "title": "Drop actions and quick destinations",
+              "benefit": "Send an explicitly selected file to a useful next step with fewer clicks.",
+              "details": "Action grid, copy/move/convert/share destinations and saved presets.",
+              "status": "Planned"
+            },
+            {
+              "id": "C17-F04",
+              "title": "Shortcuts and integrations",
+              "benefit": "Reuse your favorite actions across modules.",
+              "details": "Shared command registry, supported OS Shortcuts/share extensions, controlled user action.",
+              "status": "Planned"
+            },
+            {
+              "id": "C17-F05",
+              "title": "Extensions SDK",
+              "benefit": "Explore new module capabilities without giving extensions unrestricted access.",
+              "details": "Versioned supported SDK, signed/reviewed extensions, explicit capabilities, grants and revocation; no untrusted automatic execution.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              25,
+              35,
+              64,
+              68
+            ],
+            "roadmapLines": [
+              62
+            ],
+            "designStates": [
+              {
+                "state": "C17.01",
+                "name": "Workflow editor"
+              },
+              {
+                "state": "C17.02",
+                "name": "Action review"
+              },
+              {
+                "state": "C17.03",
+                "name": "Extension inventory"
+              },
+              {
+                "state": "C17.04",
+                "name": "Run history"
+              },
+              {
+                "state": "C17.05",
+                "name": "Execution preferences"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-15743",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/29"
+            ]
+          }
+        },
+        {
+          "id": "C24",
+          "title": "AI that stays under your control",
+          "benefit": "Ask for help, see the plan, choose what happens.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C24-F01",
+              "title": "Personal assistant",
+              "benefit": "Get help with selected content or a task using supported providers.",
+              "details": "Explicit entitled local/cloud provider, user-selected text/files, optional approved local knowledge; voice and context controls.",
+              "status": "Planned",
+              "entitlement": "Pro"
+            },
+            {
+              "id": "C24-F02",
+              "title": "Visible task progress",
+              "benefit": "Know which task is running and what it needs.",
+              "details": "Task progress, pause/cancel, completion and understandable status.",
+              "status": "Planned"
+            },
+            {
+              "id": "C24-F03",
+              "title": "Review proposals",
+              "benefit": "Keep consequential decisions in your hands.",
+              "details": "Approve/revise/decline a scoped action proposal before changes, sharing or external actions.",
+              "status": "Planned"
+            },
+            {
+              "id": "C24-F04",
+              "title": "Provider and context settings",
+              "benefit": "Choose what information may be used for a request.",
+              "details": "Approved sources only, local default, cloud opt-in, history/clear, safe credential storage and explicit capability grants.",
+              "status": "Planned",
+              "entitlement": "Pro"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              23,
+              24
+            ],
+            "roadmapLines": [
+              64
+            ],
+            "designStates": [
+              {
+                "state": "C24-01",
+                "name": "Task progress"
+              },
+              {
+                "state": "C24-02",
+                "name": "Review proposal"
+              },
+              {
+                "state": "C24-03",
+                "name": "Provider & context settings"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-12163",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/29",
+              "https://github.com/vylnar/vylnar-spec/issues/27"
+            ]
+          }
+        },
+        {
+          "id": "C25",
+          "title": "Keep development work visible",
+          "benefit": "See your own services and tools without hunting across terminals.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C25-F01",
+              "title": "Project and process inventory",
+              "benefit": "Find which local project or service is consuming resources.",
+              "details": "Read-only own development services, containers, Homebrew service status, app-group resource usage and local logs.",
+              "status": "Planned"
+            },
+            {
+              "id": "C25-F02",
+              "title": "Service controls",
+              "benefit": "Review supported own-service changes before starting or stopping them.",
+              "details": "User-owned services only, explicit action, validation, recovery, preserve active jobs; no security-service changes.",
+              "status": "Planned"
+            },
+            {
+              "id": "C25-F03",
+              "title": "Developer activity",
+              "benefit": "See status for explicitly approved coding sessions and long-running tasks.",
+              "details": "Opt-in resource and activity indicators, scoped local diagnostics, readable log redaction.",
+              "status": "Planned"
+            },
+            {
+              "id": "C25-F04",
+              "title": "Developer integrations",
+              "benefit": "Explore approved ways to connect relevant workflows without unrestricted background access.",
+              "details": "Shared provider/extension interfaces, local usage data only with consent, compatibility gates.",
+              "status": "Research"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              65,
+              92,
+              124
+            ],
+            "roadmapLines": [
+              76
+            ],
+            "designStates": [
+              {
+                "state": "C25-01",
+                "name": "Project inventory"
+              },
+              {
+                "state": "C25-02",
+                "name": "Service inventory"
+              },
+              {
+                "state": "C25-03",
+                "name": "Own-service restart review"
+              },
+              {
+                "state": "C25-04",
+                "name": "Activity & agent status"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-10281",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/35"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trust",
+      "title": "Keep control of your setup",
+      "description": "Choose your tools, preserve your preferences and stay current.",
+      "concepts": [
+        {
+          "id": "C23",
+          "title": "Keep settings understandable and recoverable",
+          "benefit": "Change your setup without fear of losing it.",
+          "status": "Planned – revised design concept; not released",
+          "features": [
+            {
+              "id": "C23-F01",
+              "title": "Modular settings",
+              "benefit": "Turn only the tools you want on or off.",
+              "details": "Single user-session app, independent switches, permissions and recovery.",
+              "status": "Planned"
+            },
+            {
+              "id": "C23-F02",
+              "title": "Languages and localization",
+              "benefit": "Choose a familiar language with readable interface text.",
+              "details": "String catalogs, language selection, custom translation review/import/export; optional local translation.",
+              "status": "Planned"
+            },
+            {
+              "id": "C23-F03",
+              "title": "Backup and recovery",
+              "benefit": "Review exactly what configuration a restore would change.",
+              "details": "Versioned settings, migration compatibility, backup preview, restore and rollback; no secret export.",
+              "status": "Planned"
+            },
+            {
+              "id": "C23-F04",
+              "title": "Accessibility and appearance controls",
+              "benefit": "Make Vylnar comfortable to use with your chosen system preferences.",
+              "details": "Keyboard navigation, VoiceOver, high contrast, Reduce Motion/Transparency and upright typography.",
+              "status": "Planned"
+            },
+            {
+              "id": "C23-F05",
+              "title": "Software updates",
+              "benefit": "Keep the app current without paying for an update.",
+              "details": "Planned signed Sparkle updates and Homebrew Cask for Mac, release history for every user; no public installer yet.",
+              "status": "Planned",
+              "entitlement": "Free and Pro"
+            }
+          ],
+          "traceability": {
+            "backlogLines": [
+              38
+            ],
+            "roadmapLines": [],
+            "designStates": [
+              {
+                "state": "C23-01",
+                "name": "Language settings"
+              },
+              {
+                "state": "C23-02",
+                "name": "Translation review"
+              },
+              {
+                "state": "C23-03",
+                "name": "Backup & recovery"
+              },
+              {
+                "state": "C23-04",
+                "name": "Review recovery"
+              },
+              {
+                "state": "C23-05",
+                "name": "Updates & accessibility"
+              }
+            ],
+            "figma": "https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431733641742832549&node-id=419-11698",
+            "issues": [
+              "https://github.com/vylnar/vylnar-spec/issues/34"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "traceability": {
+    "specRevision": "4043371d2c0b53b33b66ee190e4fa50e5abce5a7",
+    "backlogSHA256": "6a0d15aa99892ff50d33122b6109a9d3c6b77d697acb5f36b4e803e144eab80e",
+    "roadmapSHA256": "88f495c94b33e03b040e619d88bd183817c44dae969c20e54dcc8337aa92f4f5",
+    "figmaVersion": "2431733641742832549",
+    "reviewQueue": "https://github.com/vylnar/vylnar-spec/pull/1#issuecomment-7622025130",
+    "sourceReferences": [
+      {
+        "line": 17,
+        "name": "Usage",
+        "scope": "CPU/GPU, memory pressure, disk/network I/O, processes, battery, thermal/fans, Bluetooth battery; shared metrics providers and history",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L17",
+        "concepts": [
+          "C04"
+        ]
+      },
+      {
+        "line": 18,
+        "name": "Droppy",
+        "scope": "Compact/expanded activity panel, files/clipboard, media queue, notifications/HUD, conversion, mobile transfer research, supported lockscreen widgets only",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L18",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 19,
+        "name": "Refine",
+        "scope": "Local grammar, rewrite/explanation, translation, floating editor, prompts, read aloud; per-app exclusions and manual/auto modes",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L19",
+        "concepts": [
+          "C14"
+        ]
+      },
+      {
+        "line": 20,
+        "name": "Backdrop",
+        "scope": "Static/video wallpaper, per-display/workspace, playlists, schedules, battery/fullscreen pause, own media and supported lockscreen",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L20",
+        "concepts": [
+          "C13"
+        ]
+      },
+      {
+        "line": 21,
+        "name": "Sensei",
+        "scope": "Dashboard, SSD SMART, cycles/capacity, temperature/fans, disk analysis, leftovers and benchmark; preview-only cleanup first",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L21",
+        "concepts": [
+          "C04"
+        ]
+      },
+      {
+        "line": 22,
+        "name": "Trim Enabler",
+        "scope": "Read-only TRIM/SMART status and disk speed; official support before any changes",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L22",
+        "concepts": [
+          "C04"
+        ]
+      },
+      {
+        "line": 23,
+        "name": "FluentMac",
+        "scope": "Opt-in selected text/files/tabs, local knowledge from approved folders, provider comparison, dictation, explicit review",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L23",
+        "concepts": [
+          "C24"
+        ]
+      },
+      {
+        "line": 24,
+        "name": "Motive",
+        "scope": "Task progress, pause/cancel, approval and completion center, scoped capabilities",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L24",
+        "concepts": [
+          "C24"
+        ]
+      },
+      {
+        "line": 25,
+        "name": "Dropzone",
+        "scope": "File drop action grid, copy/move/convert/share, named destinations, presets, Share Extension, watch-folder rules, CLI",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L25",
+        "concepts": [
+          "C17"
+        ]
+      },
+      {
+        "line": 26,
+        "name": "QSpace",
+        "scope": "Multipane, address autocomplete, terminal/editor, templates, hashes, batch rename preview, archives and approved remote providers",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L26",
+        "concepts": [
+          "C01"
+        ]
+      },
+      {
+        "line": 27,
+        "name": "Clop",
+        "scope": "Compression, crop/resize, format conversion (image/video/audio/PDF), target size, batch, preserve originals, folder/clipboard opt-in",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L27",
+        "concepts": [
+          "C22"
+        ]
+      },
+      {
+        "line": 28,
+        "name": "SuperIsland",
+        "scope": "Compact/expanded, meetings, quick join, volume/brightness HUD, file drop and native extension model",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L28",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 29,
+        "name": "Bartender",
+        "scope": "Hide/group/search, overflow panel, profiles, spacing/conditional items; API feasibility and restore; keep system indicators",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L29",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 30,
+        "name": "Cling",
+        "scope": "System search first; scoped fuzzy/exact search, own index, previews, external volumes, exclusions, supported picker integration",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L30",
+        "concepts": [
+          "C02"
+        ]
+      },
+      {
+        "line": 31,
+        "name": "rcmd",
+        "scope": "Right Command+letter launch/focus/cycle, key hints, workspace shortcuts; later approved app-provided search lenses",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L31",
+        "concepts": [
+          "C08"
+        ]
+      },
+      {
+        "line": 32,
+        "name": "Lunar",
+        "scope": "Supported DDC brightness/contrast/volume/input, sync, presets, schedule/sensors and recovery",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L32",
+        "concepts": [
+          "C09"
+        ]
+      },
+      {
+        "line": 33,
+        "name": "Keylume",
+        "scope": "Shortcut cheatsheet, virtual keyboard/layout and demo-only shortcut display, protected input excluded",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L33",
+        "concepts": [
+          "C08"
+        ]
+      },
+      {
+        "line": 34,
+        "name": "Pipiri",
+        "scope": "Consent-based PiP window/region, zoom/pan, multiple panes, refresh controls and change notification",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L34",
+        "concepts": [
+          "C19"
+        ]
+      },
+      {
+        "line": 35,
+        "name": "Crank",
+        "scope": "Event-condition-action, context, time/display/power/app/device/folder triggers, limits, logs, typed actions, explicit approval",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L35",
+        "concepts": [
+          "C17"
+        ]
+      },
+      {
+        "line": 36,
+        "name": "BarGlider",
+        "scope": "Optional trackpad navigation of menu bar",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L36",
+        "concepts": [
+          "C08"
+        ]
+      },
+      {
+        "line": 37,
+        "name": "StartupFolder",
+        "scope": "Approved login apps/URLs/Shortcuts, visible configuration, restart own opted-in apps with crash-loop guard",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L37",
+        "concepts": [
+          "C19"
+        ]
+      },
+      {
+        "line": 38,
+        "name": "Limba",
+        "scope": "String Catalog, language switch, custom translations/import/export, changed-string review, optional local translation",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L38",
+        "concepts": [
+          "C23"
+        ]
+      },
+      {
+        "line": 39,
+        "name": "ZoomHider",
+        "scope": "Hide/recover Vela-owned distracting panels when presenting; preserve system privacy indicators",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L39",
+        "concepts": [
+          "C12"
+        ]
+      },
+      {
+        "line": 40,
+        "name": "GammaDimmer",
+        "scope": "Research software dimming, conflict detection and safe recovery",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L40",
+        "concepts": [
+          "C09"
+        ]
+      },
+      {
+        "line": 42,
+        "name": "BetterDisplay",
+        "scope": "HiDPI, resolution/rotation/refresh, color profiles, topology/grouping; virtual displays, EDID/HDR only after compatibility validation",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L42",
+        "concepts": [
+          "C09"
+        ]
+      },
+      {
+        "line": 43,
+        "name": "Wins",
+        "scope": "Snap Island, overview, second-click minimize, focus/hide other windows, display moves",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L43",
+        "concepts": [
+          "C19"
+        ]
+      },
+      {
+        "line": 44,
+        "name": "Mole",
+        "scope": "Treemap, folder growth, app/cache/log inventory, developer cache awareness; preview, explicit approval, undo, protect active work",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L44",
+        "concepts": [
+          "C05"
+        ]
+      },
+      {
+        "line": 45,
+        "name": "LinearMouse",
+        "scope": "Per-device/app profiles, direction, speed/acceleration, button map, restore defaults",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L45",
+        "concepts": [
+          "C08"
+        ]
+      },
+      {
+        "line": 46,
+        "name": "Yoink",
+        "scope": "Transient drag shelf for files/URLs/images/text, previews, pins, multi-Space support",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L46",
+        "concepts": [
+          "C22"
+        ]
+      },
+      {
+        "line": 47,
+        "name": "Lang Switcher",
+        "scope": "Per-app input source and hotkeys; opt-in local processing, no text logs or secure-field capture",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L47",
+        "concepts": [
+          "C08"
+        ]
+      },
+      {
+        "line": 48,
+        "name": "ExtraBar",
+        "scope": "Pin apps/links/projects/Shortcuts/commands via shared registry",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L48",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 49,
+        "name": "CoolDock",
+        "scope": "Companion dock, optional replacement after feasibility, folders/widgets, multi-display, float, presets/backups",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L49",
+        "concepts": [
+          "C20"
+        ]
+      },
+      {
+        "line": 50,
+        "name": "Kapoof",
+        "scope": "Optional window transition effects and sounds, preview, Reduce Motion",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L50",
+        "concepts": [
+          "C13"
+        ]
+      },
+      {
+        "line": 51,
+        "name": "NotchNook",
+        "scope": "Pill/expanded modes, gestures, teleprompter, supported controls and optional camera preview",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L51",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 52,
+        "name": "LookAway",
+        "scope": "Eye/posture/break reminders, snooze, timers, pause during calls/fullscreen/presentation",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L52",
+        "concepts": [
+          "C11"
+        ]
+      },
+      {
+        "line": 53,
+        "name": "Juicy",
+        "scope": "Charge alerts, energy history, cycles/temperature/capacity, device batteries, charge limits subject to support",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L53",
+        "concepts": [
+          "C10"
+        ]
+      },
+      {
+        "line": 54,
+        "name": "Dockside",
+        "scope": "Edge/project shelves, watched folders, recents, screenshot/downloads, gesture, search and widget surfaces",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L54",
+        "concepts": [
+          "C22"
+        ]
+      },
+      {
+        "line": 55,
+        "name": "ExtraDock",
+        "scope": "Independent docks per display/edge, size/behavior, collapse to button, disconnect/reconnect restore",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L55",
+        "concepts": [
+          "C20"
+        ]
+      },
+      {
+        "line": 56,
+        "name": "Bloom",
+        "scope": "Workspace layouts, synced panes, tags, inspector, operation journal/undo, treemap, queue/templates",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L56",
+        "concepts": [
+          "C01"
+        ]
+      },
+      {
+        "line": 57,
+        "name": "iStatistica Pro",
+        "scope": "CPU/GPU, memory breakdown, disk I/O, network history, threshold alerts, CSV; optional authenticated read-only local interface off by default",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L57",
+        "concepts": [
+          "C04"
+        ]
+      },
+      {
+        "line": 58,
+        "name": "Lockera",
+        "scope": "Native WidgetKit calendar/notes/tasks/calculator/countdown/QR/storage, supported system widgets, mobile later",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L58",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 59,
+        "name": "Cotabby",
+        "scope": "Local ghost completion, word acceptance, emoji/snippets/autocorrect, per-app opt-in, protected fields excluded",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L59",
+        "concepts": [
+          "C14"
+        ]
+      },
+      {
+        "line": 60,
+        "name": "AlDente",
+        "scope": "Charge range/heat protection/calibration feasibility only; monitoring first, no unsafe hardware overrides",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L60",
+        "concepts": [
+          "C10"
+        ]
+      },
+      {
+        "line": 61,
+        "name": "Leftovers",
+        "scope": "Recent downloads, destinations, reminders, swipe sort, previews/undo, validated archive extraction, opt-in folder automation",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L61",
+        "concepts": [
+          "C22"
+        ]
+      },
+      {
+        "line": 62,
+        "name": "SpaceJump",
+        "scope": "Named/color/icon Spaces, quick switch, notes, per-space layouts/apps, mapping subject to OS APIs",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L62",
+        "concepts": [
+          "C19"
+        ]
+      },
+      {
+        "line": 63,
+        "name": "Alcove",
+        "scope": "Smooth compact/expanded transitions, swipe and HUD, reduced motion",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L63",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 64,
+        "name": "Alfred",
+        "scope": "Universal Actions, ranking/keywords, file buffer, query history, visual workflow nodes/conditions, extension UI",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L64",
+        "concepts": [
+          "C17"
+        ]
+      },
+      {
+        "line": 65,
+        "name": "LaunchControl",
+        "scope": "Read-only launchd inventory/status, config validation/logs; own user services only, explicit controls/recovery, no security service changes",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L65",
+        "concepts": [
+          "C25"
+        ]
+      },
+      {
+        "line": 66,
+        "name": "LaunchOS",
+        "scope": "Grid/folders/search, reorder, paging/list, shortcuts/gesture, drag to Dock, import feasibility",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L66",
+        "concepts": [
+          "C18"
+        ]
+      },
+      {
+        "line": 67,
+        "name": "LinguaX",
+        "scope": "Smooth scrolling, per-app mouse/gesture, push-to-talk, opt-in per-app/domain layout, no typing logs",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L67",
+        "concepts": [
+          "C08"
+        ]
+      },
+      {
+        "line": 68,
+        "name": "One Switch",
+        "scope": "Theme, Focus, awake, Bluetooth audio, desktop icons, hidden files, display; shared visible switches",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L68",
+        "concepts": [
+          "C17"
+        ]
+      },
+      {
+        "line": 69,
+        "name": "ClipBook",
+        "scope": "History, types/tags/pins/search, paste sequence, merge/split/transforms, OCR, excluded apps, retention and pause",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L69",
+        "concepts": [
+          "C02"
+        ]
+      },
+      {
+        "line": 70,
+        "name": "Launchie",
+        "scope": "Profile categories, frequent/recent/new, layout backup/import",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L70",
+        "concepts": [
+          "C18"
+        ]
+      },
+      {
+        "line": 71,
+        "name": "lo.cafe",
+        "scope": "Magic Dock visual references, decorative rain optional",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L71",
+        "concepts": [
+          "C13"
+        ]
+      },
+      {
+        "line": 72,
+        "name": "Empiric Commander",
+        "scope": "Folder diff/sync with checksum verification, JSON/CSV/Markdown preview, terminal, transfer queue; optional Pyrlyn integrations, scoped credentials",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L72",
+        "concepts": [
+          "C01"
+        ]
+      },
+      {
+        "line": 73,
+        "name": "TopNotch",
+        "scope": "Decorative dark top and rounded corners per display, no indicator hiding",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L73",
+        "concepts": [
+          "C13"
+        ]
+      },
+      {
+        "line": 74,
+        "name": "TurtleBar",
+        "scope": "Runtime estimate, deadline sufficiency, low-power impact, honest uncertainty and user override",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L74",
+        "concepts": [
+          "C10"
+        ]
+      },
+      {
+        "line": 75,
+        "name": "HazeOver",
+        "scope": "Dim inactive windows by theme/display, temporary disable on drag; deduplicate repeated reference",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L75",
+        "concepts": [
+          "C11"
+        ]
+      },
+      {
+        "line": 76,
+        "name": "PeakHour",
+        "scope": "Throughput, latency/jitter/loss, connection history/alerts, own connection diagnostic, opt-in speed tests",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L76",
+        "concepts": [
+          "C06"
+        ]
+      },
+      {
+        "line": 77,
+        "name": "AirBuddy",
+        "scope": "AirPods/Bluetooth battery, connect, listening mode/input selection where supported, HUD/widgets",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L77",
+        "concepts": [
+          "C10"
+        ]
+      },
+      {
+        "line": 78,
+        "name": "Path Finder",
+        "scope": "Configurable inspector/preview/terminal/drop stack panels, reusable layouts",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L78",
+        "concepts": [
+          "C01"
+        ]
+      },
+      {
+        "line": 79,
+        "name": "DisplayBuddy",
+        "scope": "Presets for brightness, contrast, volume/input, arrangement, context/display triggers",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L79",
+        "concepts": [
+          "C09"
+        ]
+      },
+      {
+        "line": 80,
+        "name": "WiFi Explorer",
+        "scope": "Signal/noise/channel overlap/bands, own Wi-Fi diagnostics and history/CSV; no traffic interception",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L80",
+        "concepts": [
+          "C06"
+        ]
+      },
+      {
+        "line": 81,
+        "name": "Unclutter",
+        "scope": "Top-edge panel combining existing notes/files/clipboard, resizable and detachable",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L81",
+        "concepts": [
+          "C21"
+        ]
+      },
+      {
+        "line": 82,
+        "name": "BusyContacts",
+        "scope": "Permission-based contacts/calendar integration, cards, tags, smart filters, merge preview, birthdays",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L82",
+        "concepts": [
+          "C21"
+        ]
+      },
+      {
+        "line": 83,
+        "name": "KeyStruck",
+        "scope": "Display shortcut action name, theme/position/pause/exclusions, active-app cheatsheet, no protected inputs",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L83",
+        "concepts": [
+          "C08"
+        ]
+      },
+      {
+        "line": 84,
+        "name": "Folder Preview Pro",
+        "scope": "Quick Look folder/archive contents, thumbnails, nested navigation, open/copy selected entries, supported Finder extension",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L84",
+        "concepts": [
+          "C01"
+        ]
+      },
+      {
+        "line": 85,
+        "name": "Solace",
+        "scope": "Theme schedule, sunrise/sunset offsets, custom hours, wallpaper per mode/display, weather opt-in with location privacy, warmth where supported",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L85",
+        "concepts": [
+          "C13"
+        ]
+      },
+      {
+        "line": 86,
+        "name": "Null Widgets",
+        "scope": "Coordinated typography, accents and materials, gallery/live preview, sizes, shared theme and wallpapers, interactive widgets",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L86",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 87,
+        "name": "Lumen Widgets",
+        "scope": "Wallpaper-adaptive glass palette per location, typography, contrast/glow controls, global presets, interactive widgets",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L87",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 88,
+        "name": "Shiny",
+        "scope": "Memory pressure/alerts, startup inventory, investigate measurable benefits of memory reclaim before implementing; no forced purge by default",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L88",
+        "concepts": [
+          "C04"
+        ]
+      },
+      {
+        "line": 90,
+        "name": "Brello",
+        "scope": "Unified read-only health check across CPU, P/E cores, memory pressure, thermals, disk wear, battery, sleep inhibitors, backups, update and security status; group processes by app/agent, explain findings and suggested actions, history, file categories and duplicate review; explicit confirmation and reversible cleanup; scheduling/QoS only for supported own workloads after measurement, never interfere with active jobs or OS protections",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L90",
+        "concepts": [
+          "C04"
+        ]
+      },
+      {
+        "line": 92,
+        "name": "Vitals",
+        "scope": "Per-app aggregation of helper processes, CPU/GPU/Neural Engine, energy and I/O, history/peaks and retention/CSV, menu-bar metric graph with alerts, local process/project inventory, own dev servers and containers, Homebrew services and listening-port visibility for local diagnostics, coding-agent session resource use and opt-in authorized usage data, per-app audio mixer, disk open-file status; read-only assistant integration off by default, explicitly approved app lifecycle actions; fan controls subject to supported hardware and safe restoration, read-only first",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L92",
+        "concepts": [
+          "C04",
+          "C25"
+        ]
+      },
+      {
+        "line": 94,
+        "name": "Flit",
+        "scope": "Offline push-to-talk and opt-in hands-free dictation, cancel and visible recording state, local model selection and multilingual accuracy/latency tests, formatting and punctuation, per-app tones and verbatim terminal/editor mode (insert text only, never execute), approved personal dictionary, optional selected context excluding protected fields, spoken snippets, audio/video transcription with TXT/Markdown/SRT/VTT export, local history with retention and audio deleted by default",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L94",
+        "concepts": [
+          "C15"
+        ]
+      },
+      {
+        "line": 96,
+        "name": "Levers",
+        "scope": "Supported menu-bar shelves, spacing, search and quick controls; reversible modes for calls, presentations and deep work with persisted recovery journal, preserve manual changes and system privacy indicators; timer/stopwatch/Pomodoro, breaks and ambient sounds, Finder settings via supported controls, launcher palette and Shortcuts integration; explicit approval for consequential actions",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L96",
+        "concepts": [
+          "C11"
+        ]
+      },
+      {
+        "line": 98,
+        "name": "SoundBar",
+        "scope": "Native per-app volume/mute and meters, saved per-device/app levels, media controls, preferred output/input switching, microphone mute and visible status, opt-in call ducking/restore, menu-bar/Notch shared mixer; later per-app EQ/balance, safe gain limits, night compression, multi-device routing/sync and trackpad/corner/shortcut controls subject to public API feasibility; process audio locally in memory without storage or capture of microphone content",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L98",
+        "concepts": [
+          "C07"
+        ]
+      },
+      {
+        "line": 100,
+        "name": "TabPug",
+        "scope": "Local autocomplete with word/sentence acceptance, opt-in selected context, contacts with permission, emoji, push-to-talk, text expansion with date/time variables, offline model selection; no typing logs, protected fields excluded",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L100",
+        "concepts": [
+          "C14"
+        ]
+      },
+      {
+        "line": 101,
+        "name": "PasteFlow",
+        "scope": "Keyboard-first history palette, local text/link/image/screenshot search, OCR, annotation and sensitive-content redaction preview before sharing, color picker, JSON/text formatting, optional calendar integration with permission; local retention and excluded sensitive sources",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L101",
+        "concepts": [
+          "C02"
+        ]
+      },
+      {
+        "line": 103,
+        "name": "TaskBay",
+        "scope": "Optional taskbar layout with individual window buttons or app grouping, consent-based previews, pinned shortcuts, workspace selector, multi-display and adjustable rows/height, shared system tray/media/calendar/battery widgets",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L103",
+        "concepts": [
+          "C19",
+          "C20"
+        ]
+      },
+      {
+        "line": 104,
+        "name": "LanFi",
+        "scope": "Own Wi-Fi quality score, signal/noise and congestion explanation, channel recommendations, DNS/gateway/captive portal/HTTPS connectivity and latency diagnostics; opt-in signal heatmap of own space, local history and notes; passive/authorized defensive checks only",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L104",
+        "concepts": [
+          "C06"
+        ]
+      },
+      {
+        "line": 106,
+        "name": "Netutilus",
+        "scope": "User-invoked connectivity checks, ping/traceroute and DNS lookup for authorized endpoints, speed/throughput tests, understandable Wi-Fi/router/provider diagnosis, optional uptime alerts for owned services, local VPN state and public IP with opt-in lookup; no exploit tooling or autonomous offensive scans",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L106",
+        "concepts": [
+          "C06"
+        ]
+      },
+      {
+        "line": 108,
+        "name": "SaveMode",
+        "scope": "Per-app traffic totals and menu-bar metrics, daily data budgets, hotspot-aware profiles and alerts; later explicit user-defined app network limits through supported Network Extension entitlement, visible status, exceptions and immediate restore, never disrupt security services or intercept payloads",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L108",
+        "concepts": [
+          "C06"
+        ]
+      },
+      {
+        "line": 110,
+        "name": "Curtain",
+        "scope": "User-invoked presentation privacy preset: neutral wallpaper, hide personal desktop clutter and selected chat windows, temporarily pause notifications through supported Focus controls; record prior state, restore after use or restart, preserve system capture/privacy indicators",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L110",
+        "concepts": [
+          "C12"
+        ]
+      },
+      {
+        "line": 112,
+        "name": "SweepyMac",
+        "scope": "Reviewable cache/log/app-data inventory, large/duplicate files, disk map, uninstall leftovers, optional supported iCloud local-copy eviction after checking sync state, defensive health review; clear itemized sizes, default read-only, explicit approval, Trash/undo, protect active projects and user files",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L112",
+        "concepts": [
+          "C05"
+        ]
+      },
+      {
+        "line": 114,
+        "name": "ProtectMyMac",
+        "scope": "Read-only Time Machine freshness, destination capacity and backup history, restore drill with disposable test file; optional user-approved scoped local/external backup folders, versioned dated copies or ZIP, verified copy/restore, schedule only when destination connected, no silent deletions; macOS security status and recommendations without changing protections",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L114",
+        "concepts": [
+          "C05"
+        ]
+      },
+      {
+        "line": 116,
+        "name": "DriveMyMac",
+        "scope": "Optional native FSKit or File Provider integration subject to macOS/API support; per-provider mounted volumes, on-demand hydration, offline pinning and transfer status in Notch, explicit authorized provider accounts and Keychain credentials, verified upload before eviction, conflict handling and reversible recovery; no silent cloud transfers or local deletion",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L116",
+        "concepts": [
+          "C03"
+        ]
+      },
+      {
+        "line": 118,
+        "name": "Breather",
+        "scope": "Configurable eye/stretch/hydration/lunch reminders, gentle banner or optional fullscreen pause, postpone/skip, work hours, defer during calls, screen sharing and video; optional supported AirPods posture cues and local break history, app limits with explicit opt-in and easy override",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L118",
+        "concepts": [
+          "C11"
+        ]
+      },
+      {
+        "line": 120,
+        "name": "Blackout",
+        "scope": "Optional internal-display off with external monitor connected and lid open, supported API and hardware compatibility validation, preserve keyboard/trackpad and native privacy controls, explicit enable, fail-safe restore on disconnect/restart/error and immediate manual recovery",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L120",
+        "concepts": [
+          "C09"
+        ]
+      },
+      {
+        "line": 122,
+        "name": "Cocon",
+        "scope": "Optional click-through animated nature effects behind windows, paired offline ambient soundscapes, per-display scene and volume, quick toggle, focus profiles, battery/fullscreen pause, Reduce Motion and measured energy budget; original or licensed media only",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L122",
+        "concepts": [
+          "C13"
+        ]
+      },
+      {
+        "line": 124,
+        "name": "Nubo",
+        "scope": "Suggested app category folders with preview, exclusions and undo; focus open apps by group without quitting, folder/app shortcuts, reusable widget and custom action surfaces, opt-in coding-agent and long-task status in menu bar",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/BACKLOG.md#L124",
+        "concepts": [
+          "C16",
+          "C20",
+          "C25"
+        ]
+      }
+    ],
+    "roadmapReferences": [
+      {
+        "line": 55,
+        "name": "DockDoor Pro",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L55",
+        "concepts": [
+          "C19",
+          "C20"
+        ]
+      },
+      {
+        "line": 56,
+        "name": "DockFlow",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L56",
+        "concepts": [
+          "C19",
+          "C20"
+        ]
+      },
+      {
+        "line": 57,
+        "name": "DockFix",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L57",
+        "concepts": [
+          "C13",
+          "C20"
+        ]
+      },
+      {
+        "line": 58,
+        "name": "MacsyZones",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L58",
+        "concepts": [
+          "C19"
+        ]
+      },
+      {
+        "line": 59,
+        "name": "StackWM",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L59",
+        "concepts": [
+          "C19"
+        ]
+      },
+      {
+        "line": 60,
+        "name": "Tangrid",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L60",
+        "concepts": [
+          "C19"
+        ]
+      },
+      {
+        "line": 61,
+        "name": "DashPane",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L61",
+        "concepts": [
+          "C18",
+          "C19"
+        ]
+      },
+      {
+        "line": 62,
+        "name": "Radial",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L62",
+        "concepts": [
+          "C17"
+        ]
+      },
+      {
+        "line": 63,
+        "name": "MacRest",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L63",
+        "concepts": [
+          "C07",
+          "C10"
+        ]
+      },
+      {
+        "line": 64,
+        "name": "Cai",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L64",
+        "concepts": [
+          "C02",
+          "C21",
+          "C22",
+          "C24"
+        ]
+      },
+      {
+        "line": 65,
+        "name": "SuperCmd",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L65",
+        "concepts": [
+          "C15",
+          "C18",
+          "C22"
+        ]
+      },
+      {
+        "line": 66,
+        "name": "Wox",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L66",
+        "concepts": [
+          "C18",
+          "C21"
+        ]
+      },
+      {
+        "line": 67,
+        "name": "Commander One",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L67",
+        "concepts": [
+          "C01",
+          "C03"
+        ]
+      },
+      {
+        "line": 73,
+        "name": "WidgetWall",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L73",
+        "concepts": [
+          "C16"
+        ]
+      },
+      {
+        "line": 74,
+        "name": "QuitAll",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L74",
+        "concepts": [
+          "C19"
+        ]
+      },
+      {
+        "line": 75,
+        "name": "BetterTouchTool",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L75",
+        "concepts": [
+          "C08"
+        ]
+      },
+      {
+        "line": 76,
+        "name": "MacNotch",
+        "url": "https://github.com/vylnar/vylnar-spec/blob/4043371d2c0b53b33b66ee190e4fa50e5abce5a7/docs/ROADMAP.md#L76",
+        "concepts": [
+          "C16",
+          "C25"
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "line": 41,
+        "reason": "System recording/camera/microphone privacy indicators must be preserved; excluded by source contract."
+      }
+    ],
+    "internalOnly": "Never render these source references, competitor names, repository links, or internal design states as public landing markup. Publish marketing fields only after approval."
+  },
+  "coverage": {
+    "concepts": 25,
+    "featureBenefitEntries": 131,
+    "focusedDesignStates": 117,
+    "themeWindows": 234,
+    "eligibleBacklogReferences": 90,
+    "roadmapReferences": 17,
+    "excludedReferences": 1,
+    "groups": 7
+  }
+}

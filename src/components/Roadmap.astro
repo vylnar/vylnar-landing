@@ -1,0 +1,58 @@
+---
+import roadmap from '../data/landing-r2-content.json'
+import PreviewBand from './PreviewBand.astro'
+import { Folder, Search, Activity, HardDrive, Wifi, Volume2, Keyboard, Monitor, Zap, CircleDot, Video, Contrast, PenLine, Mic, PanelsTopLeft, Workflow, LayoutGrid, Dock, CalendarDays, Play, Languages, Brain, CodeXml } from '@lucide/astro'
+const icons = {
+  C01:Folder,C02:Search,C03:Folder,C04:Activity,C05:HardDrive,C06:Wifi,C07:Volume2,C08:Keyboard,
+  C09:Monitor,C10:Zap,C11:CircleDot,C12:Video,C13:Contrast,C14:PenLine,C15:Mic,C16:PanelsTopLeft,
+  C17:Workflow,C18:Search,C19:LayoutGrid,C20:Dock,C21:CalendarDays,C22:Play,C23:Languages,C24:Brain,C25:CodeXml,
+}
+const groupNames: Record<string,string> = {
+  desktop:'Desktop',files:'Files',daily:'Daily routines',system:'System',personalize:'Personalize',
+  automation:'Automation',trust:'Control & privacy',
+}
+const subdivisions: Record<string,string> = {
+  daily:'Daily routines & system tools', personalize:'Personalization & workflow', trust:'Control, design & plans',
+}
+---
+<section id="features" class="roadmap" aria-labelledby="roadmap-heading" tabindex="-1">
+  <div class="catalogue-intro">
+    <span class="eyebrow">Product roadmap</span>
+    <h2 id="roadmap-heading">One workspace. Many ways to work.</h2>
+    <p>Explore planned capabilities by what you want to accomplish. Research items are subject to platform feasibility and are not commitments to ship.</p>
+    <nav class="roadmap-nav" aria-label="Roadmap groups">
+      {roadmap.groups.map(g => <a href={'#group-'+g.id}>{groupNames[g.id]}</a>)}
+    </nav>
+  </div>
+  {roadmap.groups.map((group,index) => {
+    const columns = group.id === 'files' ? 2 : group.id === 'trust' ? 1 : 3
+    return <>
+      {subdivisions[group.id] && <div class="catalogue-continued"><div><span class="eyebrow">Product roadmap · continued</span><h3>{subdivisions[group.id]}</h3></div><p>Concepts and research · not released</p></div>}
+      <section class="roadmap-group" id={'group-'+group.id} aria-labelledby={'group-heading-'+group.id} data-roadmap-group={group.id}>
+        <div class="roadmap-group-head">
+          <div><span class="eyebrow">{String(index+1).padStart(2,'0')} / {groupNames[group.id]}</span><h2 id={'group-heading-'+group.id}>{group.title}</h2></div>
+          <div><p>{group.description}</p><span class="roadmap-status">Roadmap · not released</span></div>
+        </div>
+        {group.id !== 'trust' && <PreviewBand group={group.id}/>}
+        <div class="roadmap-modules" data-columns={columns}>
+          {group.concepts.map((concept,i) => {
+            const Icon = icons[concept.id as keyof typeof icons]
+            const full = columns === 1 || (i === group.concepts.length-1 && group.concepts.length % columns === 1)
+            const half = columns===3 && group.concepts.length%columns===2 && i>=group.concepts.length-2
+            return <article class:list={['roadmap-module',{ 'module-wide': full,'module-half':half }]} id={'module-'+concept.id} data-module-id={concept.id}>
+              <div class="module-heading"><span class="module-icon"><Icon size={27} aria-hidden="true"/></span>
+                <div><h3>{concept.title}</h3><p>{concept.benefit}</p></div>
+              </div>
+              <ul class="feature-list">
+                {concept.features.map(feature => <li id={feature.id} data-feature-id={feature.id} data-feature-status={feature.status}>
+                  <h4>{feature.title}</h4><p>{feature.benefit}</p>
+                  {(feature.status==='Research' || ('entitlement' in feature && feature.entitlement)) && <span class="feature-badge">{[feature.status==='Research' ? 'Research' : '', 'entitlement' in feature ? feature.entitlement : ''].filter(Boolean).join(' · ')}</span>}
+                </li>)}
+              </ul>
+            </article>
+          })}
+        </div>
+      </section>
+    </>
+  })}
+</section>

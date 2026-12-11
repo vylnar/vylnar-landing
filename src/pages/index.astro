@@ -1,11 +1,12 @@
 ---
 import Layout from '../Layout.astro'
-import Thumbnail from '../Thumbnail.astro'
 import Workspace from '../Workspace.astro'
-import { guides } from '../guides'
+import Roadmap from '../components/Roadmap.astro'
+import '../landing.css'
 import { availabilityLabel, platformEditions, waitlistState } from '../lib/platforms'
-import { ArrowRight, ChevronRight, Mail } from '@lucide/astro'
+import { ArrowRight, Mail, Check, Laptop, LayoutGrid, Monitor, Settings, Contrast } from '@lucide/astro'
 const { eligible, defaultPlatform } = waitlistState()
+const platformIcons = { macos: Laptop, windows: LayoutGrid, linux: Monitor }
 const macReleased = platformEditions.some(edition => edition.id === 'macos' && edition.availability === 'released')
 // The section is a waitlist: stop the build rather than render an empty form when all versions are released.
 if (eligible.length === 0) throw Error('No planned versions for the early access form')
@@ -20,47 +21,70 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
 <Layout title={macReleased ? "Workspace for macOS" : "Coming Soon"} description={macReleased ? "Vylnar for macOS is released, with Windows and Linux planned. Request early access to upcoming versions." : "A modular workspace for Mac, with Windows and Linux planned. Explore Vylnar and request early access."}>
   <section class="hero">
     <div class="intro">
-      <span class="eyebrow">{macReleased ? 'Available on macOS' : 'Coming Soon'}</span>
-      <h1>Make your<br/>Mac <em>yours.</em></h1>
-      <p>Launch apps, arrange windows and switch between workspaces. Vylnar brings it all together in a native Mac experience. {macReleased ? 'Windows and Linux are planned.' : 'macOS comes first; Windows and Linux are planned.'}</p>
-      <div class="buttons"><a class="primary" href="#early-access"><Mail size={20}/>Get Early Access</a>
-        <a class="glass" href="#features">Explore features <ChevronRight size={18}/></a></div>
+      <span class="hero-badge">{macReleased ? 'Available on macOS' : 'Coming soon · macOS first'}</span>
+      <h1>Make your<br/><span>desktop yours.</span></h1>
+      <div class="free-promise"><Check size={23}/><div><strong>Basic is free forever.</strong><p>Essential features always free. Optional paid Pro.</p></div></div>
+      <p class="hero-description">One modular workspace for the way you launch, organize, focus and create. {macReleased ? 'Windows and Linux are planned.' : 'macOS comes first; Windows and Linux are planned.'}</p>
+      <a class="roadmap-link" href="#features">Explore the roadmap <ArrowRight size={19}/></a>
+      <section id="early-access" class="glass hero-waitlist" tabindex="-1">
+        <h2 id="early-access-title"><Mail size={23}/><a href="#early-access" class="form-title-cta">Get Early Access</a></h2>
+        <p>No account or payment required.</p>
+        <form action={endpoint} data-url={endpoint} aria-labelledby="early-access-title">
+          <label for="email">Email address</label>
+          <input required type="email" id="email" autocomplete="email" maxlength="254" placeholder="you@example.com" />
+          <fieldset class="platforms" aria-describedby="platforms-help">
+            <legend>Which versions are you interested in?</legend>
+            <p id="platforms-help">Select one or more platforms.</p>
+            <ul class="platform-statuses" role="list" aria-label="Platform availability">
+              {platformEditions.map(edition => {
+                const Icon = platformIcons[edition.id]
+                return <li class="platform-status" data-platform-status={edition.availability}>
+                  {eligible.some(item=>item.id===edition.id) ? <label>
+                    <input type="checkbox" id={'platform-' + edition.id} value={edition.id} data-platform checked={defaultPlatform === edition.id} aria-label={edition.name}/>
+                    <span><strong><Icon size={14}/>{edition.name}</strong><small>{edition.id==='macos' ? 'First' : availabilityLabel(edition)}</small></span>
+                  </label> : <span class="released-edition"><strong><Icon size={14}/>{edition.name}</strong><small>{availabilityLabel(edition)}</small></span>}
+                </li>
+              })}
+            </ul>
+          </fieldset>
+          <input class="trap" tabindex="-1" aria-hidden="true" autocomplete="off" id="website" aria-label="Leave empty" />
+          <label class="consent"><input required type="checkbox" id="consent" />I agree to Vylnar storing and processing my email and selected platforms to manage my early access request.</label>
+          <button class="primary signup-submit" type="submit" disabled>Get early access <ArrowRight size={21}/></button>
+          <div class="waitlist-meta"><a href="/docs/privacy/">Privacy ↗</a><small>Verification on submit</small></div>
+          <p role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+          <noscript>Enable JavaScript to send your request.</noscript>
+        </form>
+      </section>
     </div>
     <Workspace/>
+    <div class="hero-note"><span>{macReleased ? 'Vylnar for macOS is released.' : 'macOS comes first.'} Windows and Linux are planned.</span><span>No release date has been announced.</span></div>
   </section>
-  <section class="cards" id="features" aria-label="Features" tabindex="-1">
-    {guides.slice(0,5).map(({icon:Icon,title,text,slug}) => <a class="glass" href={'/docs/'+slug+'/'}>
-      <Icon/><h2>{title}</h2><p>{text}</p><Thumbnail slug={slug}/><ArrowRight size={19}/>
-    </a>)}
-  </section>
-  <section id="design" class="split" tabindex="-1">
-    <div><span class="eyebrow">Design</span><h2>Your desktop, reimagined.</h2>
-      <p>Start with the Launcher. Add the Dock, a clock or a workspace for each project. Choose your layout and glass finish independently.</p>
-      <a href="/docs/settings/">Explore the modules →</a>
+  <Roadmap/>
+  <section id="design" class="design-section editorial-section" tabindex="-1" aria-labelledby="design-title">
+    <div class="design-copy"><span class="eyebrow">Design</span><h2 id="design-title">A native workspace,<br/>not a maze of controls.</h2>
+      <p>Choose the modules that fit the way you work. Luminous Glass gives the product a consistent identity, with independent appearance settings and readable surfaces.</p>
+      <p class="design-parity">Light and Dark follow the same structure, controls and features. Only the appearance changes.</p>
     </div>
-    <div class="samples">{['light','dark'].map(theme => <button class="glass" data-mode={theme} disabled><span>{theme === 'light' ? 'Light' : 'Dark'}</span></button>)}</div>
-  </section>
-  <section id="early-access" class="glass split" tabindex="-1">
-    <div><span class="eyebrow">Coming Soon</span><h2 id="early-access-title">Get Early Access</h2>
-      <p>{macReleased ? 'Vylnar for macOS is released.' : 'macOS comes first.'} Windows and Linux are coming soon, with no release dates announced. Choose the upcoming versions you want early access to. No account or payment required.</p>
-      <ul class="platform-statuses" role="list" aria-label="Platform availability">
-        {platformEditions.map(edition => <li class="platform-status"><strong>{edition.name}</strong><span>{availabilityLabel(edition)}</span></li>)}
-      </ul>
+    <div class="design-samples">
+      <div class="material-samples" aria-label="Appearance examples">
+        {['Frosted glass','Clear glass'].map((name,i)=><figure class:list={['material-demo',{clear:i===1}]}><div class="mock-glass"><strong><Settings size={24}/>{name}</strong><div class="material-control">Window appearance <span></span></div><small>Preview · not a rendered application</small></div></figure>)}
+      </div>
+      <p>Luminous Glass · restrained, legible, configurable</p>
+      <div class="samples" aria-label="Preview appearance">
+        <button class="glass" data-mode="light" disabled>Light</button><button class="glass" data-mode="dark" disabled>Dark</button>
+      </div>
     </div>
-    <form action={endpoint} data-url={endpoint} aria-labelledby="early-access-title">
-      <label for="email">Email address</label>
-      <input required type="email" id="email" autocomplete="email" maxlength="254" placeholder="you@example.com" />
-      <fieldset class="platforms" aria-describedby="platforms-help">
-        <legend>Which versions are you interested in?</legend>
-        <p id="platforms-help">Select one or more platforms.</p>
-        {eligible.map(edition => <label><input type="checkbox" id={'platform-' + edition.id} value={edition.id} data-platform checked={defaultPlatform === edition.id} /><span>{edition.name}</span></label>)}
-      </fieldset>
-      <input class="trap" tabindex="-1" aria-hidden="true" autocomplete="off" id="website" aria-label="Leave empty" />
-      <label class="consent"><input required type="checkbox" id="consent" />I agree to Vylnar storing and processing my email and selected platforms to manage my early access request.</label>
-      <div class="buttons"><button class="primary" type="submit" disabled>Get Early Access <ArrowRight size={18}/></button><a href="/docs/privacy/">Privacy</a></div>
-      <p role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
-      <noscript>Enable JavaScript to send your request.</noscript>
-    </form>
+  </section>
+  <section id="plans" class="plans-section editorial-section" aria-labelledby="plans-title">
+    <span class="eyebrow">Basic &amp; Pro · planned</span><h2 id="plans-title">Basic is free forever. Pro is optional.</h2>
+    <div class="plan-options">
+      <div class="glass plan"><h3><Check size={30}/>Basic · Free forever</h3><p>Essential features always stay free: up to three Workspaces, local spelling and grammar, local undo/redo and software updates.</p></div>
+      <div class="glass plan"><h3><Contrast size={30}/>Pro · Optional paid plan</h3><p>Planned Pro features: AI assistance and rewriting/translation, unlimited Workspaces, custom Dock icons and appearance, profile import/export, cloud sync and extended profile history.</p></div>
+    </div>
+    <p class="plan-note">Specific plan pricing and additional entitlements will be announced when confirmed. No subscription is offered on this page.</p>
+  </section>
+  <section class="closing-cta editorial-section"><div><span class="eyebrow">Early access</span><h2>Be first to hear what’s next.</h2><p>{macReleased ? 'Vylnar for macOS is released.' : 'macOS comes first.'} Windows and Linux are planned. Get notified about upcoming versions; choose the platforms that matter to you.</p></div>
+    <a class="primary" href="#early-access">Get early access <ArrowRight size={20}/></a>
   </section>
   <script>
     import { earlyAccessPayload, sendEarlyAccess } from '../lib/signup'
@@ -79,10 +103,13 @@ const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.
     // The submit button ships disabled so that, without JavaScript, the form cannot fall back to a native
     // submit. The form has no method, so a native submit would be a GET that never sends the email anywhere.
 
-    // The hero and footer links, including a transition from Docs, focus the email field.
+    // The one hero form is visible from the initial render, including without JavaScript.
+    // Only move the viewport when the email field is actually outside it (e.g. the footer).
     function focusEarlyAccess() {
-      document.getElementById('early-access')!.scrollIntoView()
-      field('email').focus({ preventScroll: true })
+      const email = field('email')
+      const box = email.getBoundingClientRect()
+      if (box.top < 0 || box.bottom > window.innerHeight) email.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+      email.focus({ preventScroll: true })
     }
     // Initial fragment navigation may focus the section after deferred modules run.
     // Wait for page load and the browser's navigation task before focusing the email.

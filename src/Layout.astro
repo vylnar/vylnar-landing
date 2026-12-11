@@ -1,8 +1,8 @@
 ---
 import '@fontsource-variable/inter/index.css'
-import { Sun, Moon, Menu, ArrowUpRight } from '@lucide/astro'
+import { Sun, Moon, Menu, ArrowUpRight, ArrowRight } from '@lucide/astro'
 import './site.css'
-import PyrlynCredit from './components/PyrlynCredit.astro'
+import Brand from './components/Brand.astro'
 interface Props { title: string; description: string }
 const { title, description } = Astro.props
 const docs = Astro.url.pathname.startsWith('/docs')
@@ -39,31 +39,28 @@ const pageTitle = `${title} · Vylnar`
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header>
-    <div class="brand-group">
-      <a class="brand" href="/" aria-label="Vylnar home"><i></i>VYLNAR</a>
-      <PyrlynCredit />
-    </div>
+    <Brand/>
     <nav id="nav" aria-label="Main">
       <a href="/#features">Features</a><a href="/#design">Design</a>
       <a href="/docs/" aria-current={pathname === '/docs/' ? 'page' : docs ? 'location' : undefined}>Docs</a>
-      <a href="/#early-access">Coming Soon</a>
+      <a class="mobile-cta" href="/#early-access">Get Early Access</a>
     </nav>
     <div class="tools">
       <div class="theme" role="group" aria-label="Appearance">
         <button aria-label="Light theme" data-mode="light"><Sun size={19}/></button>
         <button aria-label="Dark theme" data-mode="dark"><Moon size={18}/></button>
       </div>
+      <a class="primary header-cta" href="/#early-access">Get Early Access <ArrowRight size={20}/></a>
       <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><Menu/></button>
     </div>
   </header>
   <main id="main" tabindex="-1"><slot/></main>
   <footer>
-    <div class="brand-group">
-      <a class="brand" href="/"><i></i>VYLNAR</a>
-      <PyrlynCredit />
+    <div class="footer-brand"><Brand/><p>Designed and developed by Pyrlyn.</p></div>
+    <div class="footer-links">
+      <nav aria-label="Footer"><a href="/#features">Features</a><a href="/#design">Design</a><a href="/docs/">Docs</a><a href="/docs/privacy/">Privacy</a><a href="/#early-access">Get Early Access <ArrowUpRight size={16}/></a></nav>
+      <p>The roadmap describes planned and research concepts. Request early access to hear about future versions.</p>
     </div>
-    <a href="/docs/">Docs</a><a href="/docs/privacy/">Privacy</a>
-    <a href="/#early-access">Get Early Access <ArrowUpRight size={16}/></a>
   </footer>
   <script>
     const root = document.documentElement
@@ -79,7 +76,7 @@ const pageTitle = `${title} · Vylnar`
       b.disabled = false
     })
     const menu = document.querySelector<HTMLButtonElement>('.menu')!
-    const nav = document.querySelector('nav')!
+    const nav = document.querySelector<HTMLElement>('#nav')!
     function toggle(open: boolean) {
       menu.setAttribute('aria-expanded', String(open))
       nav.classList.toggle('open', open)
@@ -94,7 +91,7 @@ const pageTitle = `${title} · Vylnar`
     document.addEventListener('click', event => {
       if (event.target instanceof Node && !menu.contains(event.target) && !nav.contains(event.target)) toggle(false)
     })
-    matchMedia('(max-width: 760px)').addEventListener('change', () => toggle(false))
+    matchMedia('(max-width: 950px)').addEventListener('change', () => toggle(false))
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && nav.classList.contains('open')) { toggle(false); menu.focus() }
     })
@@ -103,16 +100,3 @@ const pageTitle = `${title} · Vylnar`
   </script>
 </body>
 </html>
-
-<style>
-  .brand-group {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    flex: none;
-  }
-  footer .brand-group { margin-right: auto; }
-  @media (max-width:760px) {
-    footer .brand-group { width: 100%; }
-  }
-</style>

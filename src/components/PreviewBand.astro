@@ -1,0 +1,89 @@
+---
+import { Search, Folder, PanelTop, ClipboardList, FileText, Settings, LayoutGrid, Activity, Zap, ArrowRight, CircleDot, Workflow, Lock, PenLine } from '@lucide/astro'
+import MockWindow from './MockWindow.astro'
+interface Props { group: string }
+const { group } = Astro.props
+const commonApps = [
+  {Icon:Folder,name:'Files',color:'blue'}, {Icon:PanelTop,name:'Windows',color:'cyan'}, {Icon:ClipboardList,name:'Clipboard',color:'purple'}, {Icon:FileText,name:'Notes',color:'gold'}, {Icon:Settings,name:'Settings',color:'slate'},
+]
+const dockApps = [
+  {Icon:Folder,color:'blue'}, {Icon:Search,color:'indigo'}, {Icon:PanelTop,color:'cyan'}, {Icon:LayoutGrid,color:'purple'}, {Icon:ClipboardList,color:'violet'}, {Icon:Activity,color:'teal'}, {Icon:FileText,color:'gold'}, {Icon:Settings,color:'slate'},
+]
+const labels: Record<string,string> = {
+  desktop:'Launcher, Dock and window zones', files:'Dual-pane file browser and file search', daily:'Focus session and local writing suggestions',
+  system:'System Health overview and storage analysis', personalize:'Dock appearance and desktop widgets', automation:'Automation Studio and an explicit review step',
+}
+const metrics = [
+  {name:'CPU',value:'12%',path:'M0 25 L35 15 70 20 105 3 140 13 175 8 210 23 245 15',color:'accent'},
+  {name:'GPU',value:'13%',path:'M0 22 L35 16 70 20 105 10 140 4 175 23 210 16 245 13',color:'research'},
+  {name:'Memory',value:'9.3 GB',path:'M0 14 L35 12 70 10 105 15 140 5 175 7 210 5 245 9',color:'ok'},
+  {name:'Energy',value:'89%',path:'M0 12 L35 15 70 19 105 14 140 10 175 11 210 8 245 4',color:'accent'},
+]
+---
+<figure class:list={['preview-band','mock-glass','band-'+group]} aria-label={'Concept preview: '+labels[group]}>
+  <figcaption>Product concept · visual study</figcaption>
+  <div class="band-content" aria-hidden="true">
+    {group==='desktop' && <>
+      <div class="band-launcher">
+        <MockWindow title="Launcher">
+          <div class="mock-input"><Search size={20}/> Design proposal <kbd>⌘ K</kbd></div>
+          <div class="band-apps">{commonApps.map(({Icon,name,color}) => <span><span class={'app-icon '+color}><Icon size={20}/></span><small>{name}</small></span>)}</div>
+        </MockWindow>
+        <div class="band-dock">{dockApps.map(({Icon,color}) => <span class={'app-icon '+color}><Icon size={20}/></span>)}</div>
+      </div>
+      <MockWindow title="Window zones" class="band-secondary">
+        <strong>Development workspace</strong>
+        <div class="zones"><span class="zone-selected">Editor</span><span>Preview</span><span>Terminal</span></div>
+      </MockWindow>
+    </>}
+    {group==='files' && <>
+      <MockWindow title="Files · Two panes">
+        <div class="mock-files">
+          {[{name:'Projects',items:['Product Design','Source','README.md']},{name:'Archive',items:['Exports','Reference','Notes.md']}].map(({name,items}) => <div>
+            <div class="mock-input"><Folder size={17}/><strong>{name}</strong></div>
+            {items.map((item,i) => <div class="mock-file-row">{i===2 ? <FileText size={15}/> : <Folder size={15}/>} {item}</div>)}
+          </div>)}
+        </div>
+      </MockWindow>
+      <MockWindow title="File Search" class="band-secondary">
+        <div class="mock-input"><Search size={20}/> proposal</div>
+        <div class="mock-result"><FileText size={22}/><span><strong>Design proposal.pdf</strong><small>Projects / Design</small></span></div>
+      </MockWindow>
+    </>}
+    {group==='daily' && <>
+      <div class="mock-focus mock-pane"><strong>Focus session</strong><div class="focus-layout"><div class="focus-timer">18:42</div><div><strong>Development</strong><small>Next: 5 min break</small><span class="mock-button">Pause</span></div></div></div>
+      <MockWindow title="Writing Assistant" class="band-secondary">
+        <small>Selected text</small>
+        <div class="mock-input">The changes <u>is</u> ready for review.</div>
+        <div class="mock-result"><PenLine size={24}/><span>Local suggestion: “The changes are ready for review.”<small>Accept / Dismiss</small></span></div>
+      </MockWindow>
+    </>}
+    {group==='system' && <>
+      <MockWindow title="System Health">
+        {metrics.map(({name,value,path,color}) => <div class="mock-metric"><strong>{name}</strong><svg class={'metric-'+color} viewBox="0 0 245 28" fill="none"><path d={path} stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><strong>{value}</strong></div>)}
+      </MockWindow>
+      <MockWindow title="Storage" class="band-secondary"><strong class="storage-available">86 GB available</strong>
+        <div class="storage-bars"><span>Apps</span><span>Projects</span><span>Media</span></div>
+        <small>Review files before any cleanup</small>
+      </MockWindow>
+    </>}
+    {group==='personalize' && <>
+      <div class="mock-stage">
+        <div class="mock-glass settings-preview"><strong>Dock appearance</strong>
+          {[{name:'Icon size',value:'48 pt',percent:47},{name:'Spacing',value:'8 pt',percent:29},{name:'Opacity',value:'72%',percent:72}].map(({name,value,percent}) => <div class="mock-slider"><span>{name}</span><span class="slider-track"><span class={'level-'+percent}></span></span><small>{value}</small></div>)}
+        </div>
+      </div>
+      <div class="mock-stage band-secondary widget-stage">
+        <div class="widget-row"><div class="mock-glass"><small>Today</small><strong>11:30</strong></div><div class="mock-glass"><strong><Zap size={24}/> 82%</strong><small>Connected device</small></div></div>
+        <div class="band-dock">{dockApps.slice(0,6).map(({Icon,color}) => <span class={'app-icon '+color}><Icon size={17}/></span>)}</div>
+      </div>
+    </>}
+    {group==='automation' && <>
+      <MockWindow title="Automation Studio">
+        <div class="rule-flow">{[{Icon:Folder,title:'Trigger',detail:'File added'},{Icon:CircleDot,title:'Condition',detail:'Selected folder'},{Icon:Workflow,title:'Action',detail:'Prepare preview'}].map(({Icon,title,detail},i)=><><div class="rule-node"><strong><Icon size={23}/>{title}</strong><small>{detail}</small></div>{i<2&&<ArrowRight size={22}/>}</>)}</div>
+        <small>Draft · disabled until reviewed</small>
+      </MockWindow>
+      <div class="mock-pane band-secondary review-preview"><strong><Lock size={25}/> Review required</strong><p>Preview proposed changes before enabling this workflow.</p><div><span class="mock-button">Cancel</span><span class="mock-button mock-primary">Review</span></div></div>
+    </>}
+  </div>
+</figure>
