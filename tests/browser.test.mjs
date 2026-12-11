@@ -33,6 +33,12 @@ test('production preview', async t => {
         await page.screenshot({ path:screenshots+'/'+colorScheme+'-'+width+'.png', fullPage:true })
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         assert.equal(await page.getByRole('link', {name:/download/i}).count(), 0)
+        assert.ok(await page.getByRole('group', { name: 'Which versions are you interested in?' }).isVisible())
+        assert.ok(await page.getByRole('checkbox', { name: 'Windows' }).isVisible())
+        assert.match(await page.getByRole('list', { name: 'Platform availability' }).textContent(), /Windows\s*Coming soon/)
+        assert.ok(await page.getByRole('checkbox', { name: 'Linux' }).isVisible())
+        assert.match(await page.getByRole('list', { name: 'Platform availability' }).textContent(), /Linux\s*Coming soon/)
+        assert.ok(await page.locator('#platform-macos').isChecked())
         if (width === 390) {
           await page.getByRole('button',{name:'Menu'}).press('Enter')
           assert.equal(await page.locator('nav').isVisible(), true)
@@ -134,6 +140,10 @@ test('production preview', async t => {
     await page.locator('#consent').press('Space')
     const submit = page.locator('#early-access form button[type=submit]')
     const status = page.locator('#early-access [role=status]')
+    await page.locator('#platform-macos').uncheck()
+    await submit.click()
+    assert.equal(challenges.length, 0, 'no challenge before a platform is selected')
+    assert.equal(await page.locator('#platform-macos').evaluate(input => input.validationMessage), 'Select at least one platform.')
     assert.equal(await status.getAttribute('aria-live'), 'polite')
     const messages = [
       /was received/, /Check your email/, /couldn’t accept your request/, /request is too large/, /reload the page/,
@@ -144,14 +154,22 @@ test('production preview', async t => {
       pending = new Promise(resolve => { release = resolve })
       await page.locator('#email').fill('test@example.test')
       await page.locator('#consent').check()
+      await page.locator('#platform-macos').uncheck()
+      await page.locator('#platform-windows').check()
+      await page.locator('#platform-linux').check()
       await submit.press('Enter')
       await status.getByText('Sending your request…').waitFor()
       assert.ok(await submit.isDisabled())
       assert.ok(await page.locator('#email').isDisabled())
+      assert.ok(await page.locator('#platform-windows').isDisabled())
+      assert.ok(await page.locator('#platform-linux').isDisabled())
       release()
       await status.getByText(message).waitFor()
       assert.equal(posts.length, index + 1)
       assert.ok(!(await submit.isDisabled()))
+      assert.equal(await page.locator('#platform-macos').isChecked(), index === 0)
+      assert.equal(await page.locator('#platform-windows').isChecked(), index !== 0)
+      assert.equal(await page.locator('#platform-linux').isChecked(), index !== 0)
     }
     assert.equal(challenges.length, messages.length, 'one challenge per attempt')
     for (const challenge of challenges) {
@@ -164,7 +182,7 @@ test('production preview', async t => {
       assert.equal(post.url, endpoint)
       assert.equal(post.method, 'POST')
       assert.equal(post.type, 'application/json')
-      assert.deepEqual(post.body, {email:'test@example.test',consent:true,consent_version:'early-access-v1',website:'',
+      assert.deepEqual(post.body, {email:'test@example.test',consent:true,consent_version:'early-access-v2',website:'',platforms:['windows','linux'],
         pow:{algorithm:'SHA-256',challenge:solved.challenge,number:12,salt:solved.salt,signature:solved.signature}})
     }
     // The last attempt failed, so the entered values stay for a retry; a 202 resets them.
@@ -234,11 +252,15 @@ test('production preview', async t => {
     await page.route(/\/v1\/early-access/, route => route.abort())
     await page.goto('/')
     await page.locator('#email').fill('test@example.test')
+    await page.locator('#platform-macos').uncheck()
+    await page.locator('#platform-linux').check()
     await page.locator('#consent').check()
     await page.locator('#early-access form button[type=submit]').click()
     await page.locator('#early-access [role=status]').getByText(/couldn’t confirm/).waitFor()
     assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
     assert.equal(await page.locator('#consent').isChecked(), true)
+    assert.equal(await page.locator('#platform-macos').isChecked(), false)
+    assert.equal(await page.locator('#platform-linux').isChecked(), true)
     assert.equal(await page.locator('#early-access form button[type=submit]').isDisabled(), false)
     await page.close()
   })
