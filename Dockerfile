@@ -17,6 +17,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 ARG PUBLIC_EARLY_ACCESS_ENABLED=false
 COPY src ./src
+COPY scripts ./scripts
 COPY public ./public
 COPY astro.config.mjs tsconfig.json ./
 # Optional signup endpoint override baked into the page. Unset, the build uses the

@@ -2,11 +2,14 @@
 import '@fontsource-variable/inter/index.css'
 import { Sun, Moon, Menu, ArrowUpRight } from '@lucide/astro'
 import './site.css'
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import { skyAssets } from './sky'
 import { signupEnabled } from './signup'
 import { analyticsEnabled, analyticsScript } from './lib/head-scripts'
 interface Props { title: string; description: string }
 const { title, description } = Astro.props
 const docs = Astro.url.pathname.startsWith('/docs')
+const sky = await skyAssets()
 ---
 <!doctype html>
 <html lang="en">
@@ -16,6 +19,11 @@ const docs = Astro.url.pathname.startsWith('/docs')
   <meta name="description" content={description} />
   <meta name="referrer" content="no-referrer" />
   <title>{title} · Vylnar</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin />
+  <link rel="preload" as="image" type="image/avif" href={sky.darkSky.avif} media="(prefers-color-scheme: dark)" />
+  <link rel="preload" as="image" type="image/avif" href={sky.lightSky.avif} media="not all and (prefers-color-scheme: dark)" />
+  <style is:inline set:html={sky.css}></style>
   <script is:inline>
     let mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
     try { mode = localStorage.getItem('appearance') || mode } catch {}

@@ -1,7 +1,7 @@
 # Vylnar Aurora
 
 Standalone static Astro landing with a separate searchable Docs catalog.
-Light and dark use the supplied D artwork in public/. The workspace, app tiles
+Light and dark use the supplied D artwork in src/assets/ (lossless PNG sources, never shipped; see Performance). The workspace, app tiles
 and feature thumbnails are illustrative HTML and SVG. They do not control a Mac.
 The pre-release page contains no active downloads, price or release date.
 
@@ -25,6 +25,25 @@ start a temporary loopback preview, intercept signup with synthetic data,
 exercise keyboard and retry behavior and check navigation. They save desktop
 and mobile screenshots in build/screenshots and run axe on 1511 and 390 px
 in both themes. Use mise run preview for manual review on port 4321.
+
+## Performance
+
+Everything is decided at build time; the page is identical to the unoptimized one (mean pixel difference 0.2 of 255).
+
+- The sky artwork is encoded to AVIF and WebP by Astro's image service (src/sky.ts, quality 80) and referenced
+  through CSS `image-set()`. The hero sky and the Design-section sample tiles use separate files (full size and a
+  640 px crop). The sources in src/assets/ are not copied to build/site, so no raster PNG ships.
+- Every file in `_assets/` has a content hash in its name. The CSS is inlined into each page
+  (`build.inlineStylesheets: 'always'`), so there is no render-blocking stylesheet. All 7 Inter subsets declare
+  `font-display: swap`, the Latin one is preloaded, and nothing is loaded from a third-party origin.
+- `scripts/precompress.mjs` (part of `pnpm run build`) writes a `.gz` sibling for each HTML, CSS, JS and SVG file.
+- docker/static/default.conf serves those with `gzip_static`, keeps `open_file_cache`, and sets
+  `Cache-Control: public, max-age=31536000, immutable` for `/_assets/`, one day for other static files and
+  `no-cache` (ETag revalidation) for HTML. Brotli is applied by Cloudflare: the base image has no brotli module.
+- tests/performance.test.mjs fails the build when a raster image appears, an image or font exceeds its budget, a
+  stylesheet blocks rendering, a third-party origin is referenced or a `.gz` sibling is missing or wrong.
+
+To change the artwork, replace the PNG in src/assets/ and rebuild.
 
 ## Early access
 
