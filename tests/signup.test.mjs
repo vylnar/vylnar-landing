@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { solveChallenge } from '../src/lib/pow.ts'
-import { sendEarlyAccess, signupResult } from '../src/lib/signup.ts'
+import { earlyAccessPayload, sendEarlyAccess, signupResult } from '../src/lib/signup.ts'
+
+import { availabilityLabel, platformEditions, waitlistState } from '../src/lib/platforms.ts'
 
 const endpoint = 'https://api.vylnar.app/v1/early-access'
-const payload = { email: 'fixture@example.test', consent: true, consent_version: 'early-access-v1', website: '' }
+const payload = { email: 'fixture@example.test', consent: true, consent_version: 'early-access-v2', website: '', platforms: ['windows', 'linux'] }
 
 // A challenge as the API issues it (SHA-256 of salt + decimal number), with a small search space for tests.
 // The signature is opaque to the browser: it only has to be sent back unchanged.
@@ -31,6 +33,29 @@ function api(answers, { challenges = [] } = {}) {
   }
   return { calls, send }
 }
+
+test('Mac release changes only Mac status; Windows and Linux waitlist remains independent', () => {
+  const current = waitlistState()
+  assert.deepEqual(current.eligible.map(edition => edition.id), ['macos', 'windows', 'linux'])
+  assert.equal(current.defaultPlatform, 'macos')
+  assert.ok(platformEditions.every(edition => edition.availability === 'coming-soon'))
+  const afterMacRelease = platformEditions.map(edition => edition.id === 'macos' ? { ...edition, availability: 'released' } : edition)
+  assert.equal(availabilityLabel(afterMacRelease[0]), 'Released')
+  assert.deepEqual(waitlistState(afterMacRelease).eligible.map(edition => edition.id), ['windows', 'linux'])
+  assert.equal(waitlistState(afterMacRelease).defaultPlatform, undefined)
+  assert.ok(afterMacRelease.slice(1).every(edition => availabilityLabel(edition) === 'Coming soon'))
+})
+
+test('platform interests use consent v2, preserve exact choices, and reject invalid sets', () => {
+  assert.deepEqual(earlyAccessPayload(payload.email, true, '', ['windows', 'linux']), payload)
+  for (const platforms of [['macos'], ['windows'], ['linux'], ['macos', 'windows'], ['macos', 'linux'], ['macos', 'windows', 'linux']]) {
+    assert.deepEqual(earlyAccessPayload(payload.email, true, '', platforms).platforms, platforms)
+  }
+  assert.deepEqual(earlyAccessPayload(payload.email, true, '', ['linux', 'windows']).platforms, ['windows', 'linux'])
+  for (const invalid of [[], ['MACOS'], ['other'], ['linux', 'linux'], ['windows', 'other']]) {
+    assert.throws(() => earlyAccessPayload(payload.email, true, '', invalid), /Invalid platform selection/)
+  }
+})
 
 test('only the API 202 status confirms receipt, errors reflect the actual contract', () => {
   assert.equal(signupResult(202).confirmed, true)

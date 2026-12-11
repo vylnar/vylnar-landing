@@ -6,11 +6,21 @@
 // already used, the form fetches a fresh one and tries once more.
 import type { Challenge, Solution, Solver } from './pow.ts'
 
+export const earlyAccessPlatforms = ['macos', 'windows', 'linux'] as const
+export type EarlyAccessPlatform = typeof earlyAccessPlatforms[number]
+
 export interface EarlyAccessPayload {
   email: string
   consent: boolean
-  consent_version: string
+  consent_version: 'early-access-v2'
   website: string
+  platforms: EarlyAccessPlatform[]
+}
+
+export function earlyAccessPayload(email: string, consent: boolean, website: string, platforms: readonly string[]): EarlyAccessPayload {
+  const selected = earlyAccessPlatforms.filter(platform => platforms.includes(platform))
+  if (selected.length === 0 || selected.length !== platforms.length) throw Error('Invalid platform selection')
+  return { email, consent, consent_version: 'early-access-v2', website, platforms: selected }
 }
 
 export interface SignupResult {
@@ -40,7 +50,7 @@ export function signupResult(status: number, code = ''): SignupResult {
     case 202: return { confirmed: true, message: 'Thank you. Your early access request was received.' }
     case 400:
       if (code === 'pow_required') return failed('We couldn’t verify your request. Please reload the page and try again.')
-      return failed('Check your email address and consent, then try again.', true)
+      return failed('Check your email address, selected platforms and consent, then try again.', true)
     case 403:
       if (RETRYABLE.has(code)) return failed('The security check expired. Please try again.')
       if (code === 'pow_invalid') return failed('We couldn’t verify your request. Please reload the page and try again.')

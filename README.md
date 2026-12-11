@@ -4,6 +4,8 @@ Standalone static Astro landing with a separate searchable Docs catalog.
 Light and dark use the supplied D artwork in public/. The workspace, app tiles
 and feature thumbnails are illustrative HTML and SVG. They do not control a Mac.
 The pre-release page contains no active downloads, price or release date.
+macOS is planned first, with Windows and Linux coming soon. Visitors can
+register interest in one or more versions.
 
 ## Local checks
 
@@ -28,12 +30,31 @@ script calls `preventDefault()`, solves a proof-of-work challenge (below) and se
 `Content-Type: application/json`, `mode: 'cors'` and `credentials: 'omit'`:
 
 ```json
-{"email":"you@example.com","consent":true,"consent_version":"early-access-v1","website":"",
+{"email":"you@example.com","consent":true,"consent_version":"early-access-v2","website":"","platforms":["macos","windows","linux"],
  "pow":{"algorithm":"SHA-256","challenge":"<hex>","number":12345,"salt":"<hex>?expires=<unix>","signature":"<hex>"}}
 ```
 
 These are the field names of the `vylnar-api early-access` handler
 (`internal/earlyaccess/signup.go`). `website` is the honeypot and must be empty.
+Consent v2 covers the email address and chosen platform interests. The form sends
+an explicit array of 1–3 distinct lowercase values from `macos`, `windows`,
+and `linux`; macOS is initially selected, and the visitor can deselect it or
+choose multiple versions. Legacy v1 requests omit `platforms` and default to
+macOS; do not send v2 before the backend platform-interest migration and
+contract are deployed.
+
+Platform availability is independent (`src/lib/platforms.ts`). All versions
+remain Coming Soon in the committed configuration. After an independently
+approved macOS release, set only macOS to `released`: macOS stays visible as a
+status card but is no longer a waitlist selection; Windows and Linux remain
+available independently. Neither is preselected when macOS is no longer
+eligible. This is not a download/release publication mechanism. If all versions
+become released, the build fails until a new CTA and rollout policy are approved.
+
+The editable section design handoff is in `docs/design/platform-waitlist/`.
+The post-macOS-release variant is a design reference only, not current release
+availability.
+
 The endpoint is `action` and `data-url` on the form. It defaults to
 `https://api.vylnar.app/v1/early-access` and is configurable at build time with
 `PUBLIC_EARLY_ACCESS_URL` (Docker build argument of the same name): an absolute
@@ -54,15 +75,16 @@ The API accepts a signup only with a solved, fresh, unused proof-of-work challen
    retries once.
 
 Only 202 confirms receipt, including duplicates. The status line (`role="status"`)
-shows friendly messages for 400 (check email and consent), 403 (request not
+shows friendly messages for 400 (check email, platforms and consent), 403 (request not
 accepted from this page, or a failed or expired security check), 413 (request too large), 415 (unexpected format),
 429 (too many requests) and 503 (temporarily unavailable; the API uses it for
 storage failures). Network and timeout errors cannot confirm receipt and preserve
 the input for retry; a 202 resets it. A rejected CORS request may not expose an
 HTTP status to the browser. While sending, the inputs and button are disabled.
 
-Deploying the form needs the Vylnar API deployed at api.vylnar.app first and the
-privacy, retention and deletion policies approved (vylnar-api
+Deploying the new form needs the compatible v2 Vylnar API and its
+platform-interest migration deployed at api.vylnar.app first, with the privacy,
+retention and deletion policies approved (vylnar-api
 `docs/early-access.md`). The release guard in pyrlyn/infra#173 requires every
 enabled form to target `https://api.vylnar.app/v1/early-access` through `action`
 and `data-url`, and blocks the landing until the API responds. In a full release
