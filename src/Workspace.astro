@@ -1,24 +1,39 @@
 ---
-import { Search, Laptop, Paintbrush, Layers, House, Plus, ChevronLeft, CalendarDays, Play, Sparkles, Check, Command, Compass, StickyNote, PenTool, Mail, LayoutGrid, Folder, PanelLeft, Moon, Zap, ChartNoAxesColumnIncreasing, Settings, Trash } from '@lucide/astro'
-const apps = [Folder, Compass, StickyNote, PenTool, Command, Mail]
-const labels = ['Finder','Safari','Notes','Design','Code','Mail']
+import { Search, Folder, PanelTop, ClipboardList, FileText, Settings, LayoutGrid, Activity, CodeXml, CircleDot, Wifi, Zap, Terminal } from '@lucide/astro'
+const shortcuts = [
+  { Icon: Folder, name: 'Files', color: 'blue' }, { Icon: PanelTop, name: 'Windows', color: 'cyan' },
+  { Icon: ClipboardList, name: 'Clipboard', color: 'purple' }, { Icon: FileText, name: 'Notes', color: 'gold' },
+]
+const dock = [
+  { Icon: Folder, color: 'blue' }, { Icon: Search, color: 'indigo' }, { Icon: PanelTop, color: 'cyan' },
+  { Icon: LayoutGrid, color: 'purple' }, { Icon: ClipboardList, color: 'violet' }, { Icon: Activity, color: 'teal' },
+  { Icon: FileText, color: 'gold' }, { Icon: Settings, color: 'slate' },
+]
 ---
-<div class="scene" role="img" aria-label="Vylnar workspace concept with launcher, widgets, Dock and a proposed window layout">
-  <div class="spaces glass"><ChevronLeft/><span><Laptop/> Work</span><span><Paintbrush/> Design</span><span><Layers/> Research</span><span><House/> Personal</span><Plus/></div>
-  <div class="windows">
-    <div class="launcher glass">
-      <div class="search"><Search/> Search apps and actions… <kbd>⌘ K</kbd></div>
-      <strong>Apps</strong>
-      <div class="icons">{apps.map((Icon,i) => <span><i><Icon/></i>{labels[i]}</span>)}</div>
-      <strong><Zap/> Quick actions</strong>
-      <div class="actions"><span><Folder/> New window</span><span><PanelLeft/> Split view</span><span><Moon/> Focus</span></div>
-    </div>
-    <div class="widgets">
-      <div class="glass"><CalendarDays/><span><b>Mon, Jan 27</b>3 events today</span></div>
-      <div class="glass"><i></i><span><b>Focus</b>45:00</span><Play/></div>
-      <div class="glass"><ChartNoAxesColumnIncreasing/><span><b>Mac Health</b>Excellent</span></div>
+<figure class="hero-concept">
+  <div class="hero-scene" role="img" aria-label="Illustrative Vylnar desktop with workspace tabs, launcher, window layout, system health and independent Dock">
+    <div aria-hidden="true" class="scene-content">
+      <div class="scene-menu"><span><img src="/brand/vylnar-ribbon.svg" width="22" height="17" alt=""/> Vylnar</span><span>11:30 <Wifi size={13}/><Zap size={12}/></span></div>
+      <div class="scene-notch"></div>
+      <div class="scene-workspaces mock-glass"><span><CodeXml/> Development</span><span><CircleDot/> Focus</span><span><FileText/> Personal</span></div>
+      <div class="scene-launcher mock-glass">
+        <div class="window-title"><i></i><i></i><i></i><strong>Launcher</strong></div>
+        <div class="scene-search"><Search/>Search apps, files &amp; commands <kbd>⌘ K</kbd></div>
+        <div class="scene-caption">Recent</div>
+        <div class="scene-apps">{shortcuts.map(({Icon,name,color}) => <span><span class={'app-icon '+color}><Icon/></span>{name}</span>)}</div>
+        <div class="scene-action"><Terminal/> Open current workspace</div>
+      </div>
+      <div class="scene-zones mock-glass">
+        <div class="window-title"><i></i><i></i><i></i><strong>Window Manager</strong></div>
+        <strong class="scene-zones-title">Arrange windows</strong>
+        <div class="zones"><span class="zone-selected">Editor</span><span>Preview</span><span>Terminal</span></div>
+      </div>
+      <div class="scene-health mock-glass">
+        <div><Activity/><span><strong>System Health</strong><small>CPU 12% · Memory normal</small></span></div>
+        <svg viewBox="0 0 240 23" fill="none" class="sparkline"><path d="M0 19 L25 13 40 18 61 4 80 13 102 7 125 18 150 12 171 19 205 12 240 17" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+      <div class="scene-dock mock-glass">{dock.map(({Icon,color},i) => <span class:list={['app-icon', color, { running:i<3 }]}><Icon/></span>)}</div>
     </div>
   </div>
-  <div class="proposal glass"><strong><Sparkles/> Vylnar AI</strong><span>I can organize your windows for focused work.<br/>Review the layout before applying.</span><small>Coming soon</small><div>Cancel <b><Check/> Apply</b></div></div>
-  <div class="dock glass icons">{[...apps,LayoutGrid,Settings,Trash].map(Icon => <span><i><Icon/></i></span>)}</div>
-</div>
+  <figcaption>Concept preview · planned experiences, not a released product</figcaption>
+</figure>

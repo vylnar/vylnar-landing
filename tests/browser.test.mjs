@@ -41,12 +41,12 @@ test('production preview', async t => {
         assert.ok(await page.locator('#platform-macos').isChecked())
         if (width === 390) {
           await page.getByRole('button',{name:'Menu'}).press('Enter')
-          assert.equal(await page.locator('nav').isVisible(), true)
+          assert.equal(await page.locator('#nav').isVisible(), true)
           await page.keyboard.press('Escape')
           assert.equal(await page.getByRole('button',{name:'Menu'}).evaluate(b => b === document.activeElement), true)
           await page.getByRole('button',{name:'Menu'}).press('Enter')
-          await page.locator('nav a').last().press('Tab')
-          assert.equal(await page.locator('nav').isVisible(), false)
+          await page.locator('#nav a').last().press('Tab')
+          assert.equal(await page.locator('#nav').isVisible(), false)
         }
         if (width === 1511 || width === 390) {
           const results = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
@@ -75,7 +75,7 @@ test('production preview', async t => {
     }
   })
   const endpoint = 'https://api.vylnar.app/v1/early-access'
-  await t.test('Get Early Access links scroll to the form and focus the email field', async () => {
+  await t.test('Get Early Access links focus the one hero form without a needless page jump', async () => {
     const page = await browser.newPage({ baseURL })
     await page.goto('/')
     const form = page.locator('#early-access form')
@@ -84,10 +84,13 @@ test('production preview', async t => {
     assert.equal(await form.getAttribute('data-url'), endpoint)
     assert.equal(await form.getAttribute('method'), null)
     assert.equal(await form.locator('[name]').count(), 0)
-    for (const link of [page.locator('.intro .primary'), page.locator('footer a[href="/#early-access"]')]) {
+    for (const link of [page.locator('.header-cta'), page.locator('footer a[href="/#early-access"]')]) {
       await page.goto('/')
+      const topCTA = await link.evaluate(a => a.classList.contains('header-cta'))
+      const before = await page.evaluate(() => scrollY)
       await link.click()
       await page.waitForFunction(() => location.hash === '#early-access')
+      if (topCTA) assert.equal(await page.evaluate(() => scrollY), before, 'visible hero email needs no page scroll')
       assert.equal(await page.evaluate(() => document.activeElement.id), 'email')
     }
     await page.goto('/docs/')
@@ -99,14 +102,31 @@ test('production preview', async t => {
     await plain.goto('/')
     assert.equal(await plain.locator('#early-access form button[type=submit]').isDisabled(), true)
     assert.match(await plain.locator('#early-access noscript').textContent(), /Enable JavaScript/)
-    assert.equal(await plain.locator('nav').isVisible(), true)
+    assert.equal(await plain.locator('#nav').isVisible(), true)
     assert.equal(await plain.getByRole('button', { name: 'Menu' }).isVisible(), false)
     assert.equal(await plain.locator('.samples button').first().isDisabled(), true)
-    await plain.locator('nav').getByRole('link', { name: 'Docs' }).click()
+    await plain.locator('#nav').getByRole('link', { name: 'Docs' }).click()
     assert.match(plain.url(), /docs\//)
     assert.equal(await plain.getByRole('searchbox').isDisabled(), true)
     assert.ok(await plain.locator('.cards a').first().isVisible())
     await noScript.close()
+    for (const colorScheme of ['light','dark']) {
+      const mobile = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, colorScheme })
+      const mobilePage = await mobile.newPage()
+      await mobilePage.goto('/')
+      const email = mobilePage.locator('#email')
+      const box = await email.boundingBox()
+      assert.ok(box && box.y >= 0 && box.y+box.height <= 844, 'the email is immediately reachable on mobile')
+      const at = await mobilePage.evaluate(() => scrollY)
+      await mobilePage.locator('.form-title-cta').click()
+      assert.equal(await mobilePage.evaluate(() => document.activeElement.id), 'email')
+      assert.equal(await mobilePage.evaluate(() => scrollY), at)
+      await mobilePage.getByRole('button',{name:'Menu'}).click()
+      await mobilePage.locator('#nav').getByRole('link',{name:'Get Early Access'}).click()
+      assert.equal(await mobilePage.evaluate(() => document.activeElement.id), 'email')
+      assert.ok(!(await mobilePage.locator('#nav').isVisible()))
+      await mobile.close()
+    }
     await page.close()
   })
   await t.test('signup sends one JSON fetch; loading, success and error states', async () => {
@@ -132,7 +152,7 @@ test('production preview', async t => {
       await route.fulfill({ status: statuses[posts.length - 1], headers: cors })
     })
     await page.goto('/')
-    await page.locator('.intro .primary').click()
+    await page.locator('.header-cta').click()
     await page.keyboard.type('test@example.test')
     await page.keyboard.press('Enter')
     assert.equal(posts.length, 0, 'consent is required')
@@ -299,7 +319,7 @@ test('production preview', async t => {
     const page = await browser.newPage({ baseURL })
     await page.goto('/')
     await page.getByRole('button',{name:'Dark theme'}).click()
-    await page.locator('nav').getByText('Docs').click()
+    await page.locator('#nav').getByText('Docs').click()
     const results = page.locator('.docs-search-status')
     const search = page.getByRole('searchbox')
     await search.fill('zzzz-no-matching-guide')

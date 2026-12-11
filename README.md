@@ -1,8 +1,11 @@
 # Vylnar Aurora
 
 Standalone static Astro landing with a separate searchable Docs catalog.
-Light and dark use the supplied D artwork in public/. The workspace, app tiles
-and feature thumbnails are illustrative HTML and SVG. They do not control a Mac.
+Light and dark use the supplied D artwork in public/. The workspace and product studies are illustrative HTML and SVG. They do not
+control a Mac. The roadmap describes 131 feature-benefit entries across 25
+concepts as planned or research, not released. Both themes share the same
+component tree, structure and icon geometry. Basic is free forever; optional
+paid Pro pricing will be announced when confirmed.
 The pre-release page contains no active downloads, price or release date.
 macOS is planned first, with Windows and Linux coming soon. Visitors can
 register interest in one or more versions.
@@ -20,8 +23,9 @@ in both themes. Use mise run preview for manual review on port 4321.
 ## Early access
 
 The `#early-access` section has the early access signup form restored from before
-pyrlyn/landings#36 (the repository this landing was moved out of). The hero and footer "Get Early Access" links scroll to the
-section and focus the email field, including navigation from Docs.
+pyrlyn/landings#36 (the repository this landing was moved out of). The single form is visible directly in the hero. The header CTA and mobile
+form title focus its email field without a page jump when already visible. Footer
+and Docs links return to the same form.
 
 The form never submits natively: it has no `method` (so a native submit would be
 a GET, and the inputs have no `name`), the submit button is disabled until the
@@ -51,7 +55,9 @@ available independently. Neither is preselected when macOS is no longer
 eligible. This is not a download/release publication mechanism. If all versions
 become released, the build fails until a new CTA and rollout policy are approved.
 
-The editable section design handoff is in `docs/design/platform-waitlist/`.
+The original editable section handoff is in `docs/design/platform-waitlist/`.
+The approved R2 full landing handoff, canonical copy and source crosswalk are
+in `docs/design/landing-r2.md` and `docs/design/landing-r2-content.json`.
 The post-macOS-release variant is a design reference only, not current release
 availability.
 
