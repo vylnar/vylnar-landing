@@ -1,0 +1,29 @@
+---
+/* Parent identity only; original marks from pyrlyn/brand
+ * f78bf8a2d1bf27820e44effdabd6ca2434005003, logo/pyrlyn.
+ * Keep both variants static and use the effective site appearance. */
+---
+<a class="pyrlyn-credit" href="https://pyrlyn.dev/">
+  <img class="mark-light" src="/brand/pyrlyn-mark-on-light.svg" width="16" height="16" alt="" />
+  <img class="mark-dark" src="/brand/pyrlyn-mark-on-dark.svg" width="16" height="16" alt="" />
+  <span>by Pyrlyn</span>
+</a>
+
+<style>
+  .pyrlyn-credit {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+    min-height: 24px;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  img { flex: none; }
+  .mark-dark { display: none; }
+  :global(:root[data-theme=dark]) .mark-light { display: none; }
+  :global(:root[data-theme=dark]) .mark-dark { display: block; }
+</style>

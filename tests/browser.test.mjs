@@ -50,13 +50,14 @@ test('production preview', async t => {
       })
     }
   }
-  await t.test('all navigation and guides resolve locally', async () => {
+  await t.test('navigation and guides resolve locally; only the official developer credit is external', async () => {
     const page = await browser.newPage({ baseURL })
     const seen = new Set()
     for (const path of ['/', '/docs/']) {
       await page.goto(path)
       for (const href of await page.locator('a').evaluateAll(links => links.map(link => link.href))) {
         const url = new URL(href)
+        if (href === 'https://pyrlyn.dev/') continue // verified external developer credit; no network request
         assert.equal(url.origin, baseURL)
         if (!seen.has(href)) {
           const result = await page.request.get(href)
