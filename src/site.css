@@ -6,7 +6,7 @@
   --paper:#fff; --panel:#f6f9ff; --field:#fff; --chip:#e6eafb;
   --shadow:0 6px 0 #263c6a1a; --border:#819abd; --stage:linear-gradient(145deg,#d7e3f8,#aabedc);
   --primary:linear-gradient(155deg,#6c51cc,#392aab); --primary-ink:#fff;
-  --sky:url('/light.png'); --focus:#5234b5;
+  --sky:var(--sky-light); --focus:#5234b5;
 }
 :root[data-theme=dark] {
   color-scheme: dark;
@@ -16,7 +16,7 @@
   --paper:#121d35; --panel:#14243d; --field:#121d35; --chip:#1e3656;
   --shadow:0 6px 0 #000a1a36; --border:#657aab; --stage:linear-gradient(145deg,#15254c,#25194f);
   --primary:linear-gradient(155deg,#75f2ec,#c29df9); --primary-ink:#091331;
-  --sky:url('/dark.png'); --focus:#7df9ff;
+  --sky:var(--sky-dark); --focus:#7df9ff;
 }
 * { box-sizing:border-box }
 html { scroll-padding:24px }

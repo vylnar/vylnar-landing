@@ -59,7 +59,7 @@ test('roadmap exposes exactly the approved public content without internal trace
 })
 
 test('all 131 public benefits and theme-independent icon geometry render at every breakpoint', async t => {
-  const server = await preview({ server: { host: '127.0.0.1', port: 14333 } })
+  const server = await preview({ outDir: './build/signup-preview', server: { host: '127.0.0.1', port: 14333 } })
   t.after(() => server.stop())
   const baseURL = 'http://127.0.0.1:' + server.port
   const browser = await chromium.launch({ channel:'chrome', headless:true })

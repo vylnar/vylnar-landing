@@ -1,7 +1,7 @@
 # Vylnar Aurora
 
 Standalone static Astro landing with a separate searchable Docs catalog.
-Light and dark use the supplied D artwork in public/. The workspace and product studies are illustrative HTML and SVG. They do not
+Light and dark use the supplied D artwork in src/assets/ (lossless PNG sources, never shipped; see Performance). The workspace and product studies are illustrative HTML and SVG. They do not
 control a Mac. The roadmap describes 131 feature-benefit entries across 25
 concepts as planned or research, not released. Both themes share the same
 component tree, structure and icon geometry. Basic is free forever; optional
@@ -9,6 +9,19 @@ paid Pro pricing will be announced when confirmed.
 The pre-release page contains no active downloads, price or release date.
 macOS is planned first, with Windows and Linux coming soon. Visitors can
 register interest in one or more versions.
+
+## Collection switch
+
+Builds default to Coming Soon with Docs and no signup form. Only the exact
+build-time value `PUBLIC_EARLY_ACCESS_ENABLED=true` enables registration
+(src/lib/early-access.ts). Setting a URL alone never enables it. For the opt-in
+image pass `--build-arg PUBLIC_EARLY_ACCESS_ENABLED=true`. Keep the default
+artifact for rollback. Close the edge route first, then serve the default
+artifact and purge caches. A static build switch cannot disable previously
+loaded clients. `pnpm run test` first builds the opt-in preview into
+build/signup-preview (`pnpm run build:signup-preview`) and runs the form, roadmap
+and signup tests against it; build/site stays the default artifact, and a
+browser test checks that it has no registration. Run CI with the switch unset.
 
 ## Local checks
 
@@ -22,8 +35,9 @@ in both themes. Use mise run preview for manual review on port 4321.
 
 ## Early access
 
-The `#early-access` section has the early access signup form restored from before
-pyrlyn/landings#36 (the repository this landing was moved out of). The single form is visible directly in the hero. The header CTA and mobile
+With the switch on, the `#early-access` section (src/components/EarlyAccess.astro) has the early access signup
+form restored from before pyrlyn/landings#36 (the repository this landing was moved out of). The single form is
+visible directly in the hero. The header CTA and mobile
 form title focus its email field without a page jump when already visible. Footer
 and Docs links return to the same form.
 
@@ -65,7 +79,14 @@ The endpoint is `action` and `data-url` on the form. It defaults to
 `https://api.vylnar.app/v1/early-access` and is configurable at build time with
 `PUBLIC_EARLY_ACCESS_URL` (Docker build argument of the same name): an absolute
 HTTPS URL with the exact path `/v1/early-access`, or `http://127.0.0.1` for local
-integration. Never put secrets in this value.
+integration. The isolated direct TLS profile in pyrlyn/infra#170 also supports
+an explicit relative `/v1/early-access` override. The shared production proxy
+rejects this relative path. Never put secrets in this value.
+
+For local integration, build with PUBLIC_EARLY_ACCESS_ENABLED=true and
+PUBLIC_EARLY_ACCESS_URL=http://127.0.0.1:8788/v1/early-access and preview
+at http://127.0.0.1:4321. Use an isolated test endpoint that allows this
+origin and synthetic addresses under example.test only.
 
 ### Spam protection
 
@@ -95,6 +116,26 @@ retention and deletion policies approved (vylnar-api
 enabled form to target `https://api.vylnar.app/v1/early-access` through `action`
 and `data-url`, and blocks the landing until the API responds. In a full release
 the API is deployed before the landing.
+
+## Performance
+
+Everything is decided at build time.
+
+- The sky artwork is encoded to AVIF and WebP by Astro's image service (src/sky.ts, quality 80) and referenced
+  through CSS `image-set()` variables in one inline `<style>`, whose hash Layout.astro adds to the page CSP. The
+  sources in src/assets/ are not copied to build/site; the only raster files shipped are the fixed favicons.
+- Every file in `_assets/` has a content hash in its name. The CSS is inlined into each page
+  (`build.inlineStylesheets: 'always'`), so there is no render-blocking stylesheet. All 7 Inter subsets declare
+  `font-display: swap`, the Latin one is preloaded, and nothing is loaded from a third-party origin.
+- `scripts/precompress.mjs` (part of `pnpm run build`) writes a `.gz` sibling for each compressible file.
+- docker/static/default.conf serves those with `gzip_static`, keeps `open_file_cache`, and sets
+  `Cache-Control: public, max-age=31536000, immutable` for `/_assets/`, one day for other static files and
+  `no-cache` (ETag revalidation) for HTML. Brotli is applied by Cloudflare: the base image has no brotli module.
+- tests/performance.test.mjs fails the build when an unexpected raster image appears, an image, font or page
+  exceeds its budget, a stylesheet blocks rendering, a third-party resource is loaded or a `.gz` sibling is
+  missing or wrong.
+
+To change the artwork, replace the PNG in src/assets/ and rebuild.
 
 ## Analytics (off)
 
@@ -166,7 +207,9 @@ or email service is included.
 ## Provenance
 
 This repository was split out of `landings/vylnar/` in [pyrlyn/landings](https://github.com/pyrlyn/landings) on
-2026-12-10 with `git filter-repo --subdirectory-filter`, so the history of that directory is kept. References above to
+2026-12-10 with `git filter-repo --subdirectory-filter`, so the history of that directory is kept. On 2026-12-12 the
+two later commits made there (pyrlyn/landings#35, the collection switch, and #37, the performance pass) were merged in
+the same way and `landings/vylnar/` was removed from pyrlyn/landings. References above to
 `landings/pyrlyn` and `landings/mailune` name the sibling landings that stay in pyrlyn/landings.
 
 ## CI
