@@ -18,18 +18,19 @@ _tarball:  "vylnar-landing-${GITHUB_SHA::12}-amd64.tar.gz"
 
 workflows: "docker-build": githubactions.#Workflow & {
 	name: "docker-build"
-	// Builds the vylnar-landing image on push to main, on pull requests and by hand. The image is NOT pushed to a
-	// registry (vylnar-api publishes none either): the infra deploy loads a `docker save` archive. On push to main
-	// and on manual runs the archive is attached to the run as an artifact, so the deploy can use the image built
-	// from exactly this commit. No secret is used.
+	// Builds the vylnar-landing image on push to main and by hand; on pull requests and `/ci` runs test.yml calls it
+	// after the tests. The image is NOT pushed to a registry (vylnar-api publishes none either): the infra deploy loads
+	// a `docker save` archive. On push to main and on manual runs the archive is attached to the run as an artifact, so
+	// the deploy can use the image built from exactly this commit. No secret is used.
 	on: {
 		push: branches: ["main"]
-		pull_request:      null
+		workflow_call:     null
 		workflow_dispatch: null
 	}
 	permissions: contents: "read"
+	// In a call `github.workflow` names the caller, so the fixed prefix keeps this group apart from the caller's.
 	concurrency: {
-		group:                "${{ github.workflow }}-${{ github.ref }}"
+		group:                "docker-build-${{ github.workflow }}-${{ github.ref }}"
 		"cancel-in-progress": true
 	}
 	jobs: docker: {

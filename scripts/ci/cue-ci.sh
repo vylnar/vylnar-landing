@@ -17,7 +17,7 @@ annotate_pins() {
 readonly root="$(cd "$(dirname "$0")/../.." && pwd)"
 readonly cue_dir="$root/ci/cue"
 # <workflow name in ci/cue>:<file in .github/workflows>
-readonly workflows=(test:test.yml docker-build:docker-build.yml)
+readonly workflows=(test:test.yml docker-build:docker-build.yml ci-command:ci-command.yml)
 mode="${1:-gen}"
 
 (cd "$cue_dir" && cue vet -c .)
