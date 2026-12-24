@@ -225,8 +225,12 @@ mise run ci:check   # regenerate and fail when a workflow differs from the commi
 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
-| `test.yml` | push to `main`, pull requests, manual | `config / cue` (generated workflows match `ci/cue`) and `test` (`mise run ci`: type-check, build, browser and axe tests) |
-| `docker-build.yml` | push to `main`, pull requests, manual | Builds `vylnar-landing:<sha12>` with the production build arguments, checks it, builds the static image. On push to `main` and manual runs it uploads `vylnar-landing-<sha12>-amd64.tar.gz` (a `docker save` archive) as the `vylnar-landing-image` artifact for the infra deploy |
+| `test.yml` | push to `main`, pull requests, manual, `/ci` | `config / cue` (generated workflows match `ci/cue`) and `typecheck`, then `test` (`mise run ci`: type-check, build, browser and axe tests), then `docker-build.yml` (not on push) |
+| `ci-command.yml` | comment on a pull request | Starts `test.yml` for a `/ci`, `run ci` or `запусти ci` comment |
+| `docker-build.yml` | push to `main`, `test.yml`, manual | Builds `vylnar-landing:<sha12>` with the production build arguments, checks it, builds the static image. On push to `main` and manual runs it uploads `vylnar-landing-<sha12>-amd64.tar.gz` (a `docker save` archive) as the `vylnar-landing-image` artifact for the infra deploy |
+
+A failed job stops the rest. A pull request starts CI once, when it is opened, reopened or marked ready for review;
+drafts and later pushes start nothing. After that, someone with write access comments `/ci` to run it for the last commit.
 
 Production build arguments (public, never secrets): `GA_MEASUREMENT_ID=off`, empty `POSTHOG_KEY`,
 `PUBLIC_EARLY_ACCESS_URL=https://api.vylnar.app/v1/early-access`. No secret is used by CI and no image is pushed to a

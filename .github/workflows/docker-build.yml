@@ -6,10 +6,10 @@ name: docker-build
   push:
     branches:
       - main
-  pull_request: null
+  workflow_call: null
   workflow_dispatch: null
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: docker-build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   docker:

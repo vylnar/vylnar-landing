@@ -5,7 +5,7 @@ set -euo pipefail
 
 readonly root="$(cd "$(dirname "$0")/../.." && pwd)"
 readonly script="$root/scripts/ci/cue-ci.sh"
-readonly files=(test.yml docker-build.yml)
+readonly files=(test.yml docker-build.yml ci-command.yml)
 
 cd "$root"
 if ! git diff --quiet -- .github/workflows || ! git diff --cached --quiet -- .github/workflows; then
