@@ -33,3 +33,7 @@ stack; below 1024 the navigation moves into the menu; below 768 everything is on
 | A Coming Soon variant of the panel and the header button | The default build ships with collection off |
 | The light primary button gradient is slightly darker | White text on the design colors is below WCAG AA contrast |
 | The full roadmap and the Basic and Pro plans are on `/roadmap/` | The new landing has no such sections; both closing links lead there |
+
+## Screenshots
+
+`landing-v2/` holds captures of the implemented page at 1440 and 390 px in both themes (2026-12-28).
