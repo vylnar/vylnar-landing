@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="88" viewBox="0 0 142 88">
+  <defs>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="20.567" y1="0" x2="61.485" y2="76.301">
+      <stop stop-color="#22F4F4"/><stop offset=".55" stop-color="#00C8FF"/><stop offset="1" stop-color="#0A94FF"/>
+    </linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="121.433" y1="0" x2="80.515" y2="76.301">
+      <stop stop-color="#E27CF8"/><stop offset=".5" stop-color="#A94DFB"/><stop offset="1" stop-color="#8A35F8"/>
+    </linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="57.656" y1="72.112" x2="88.634" y2="77.068">
+      <stop stop-color="#2A5CF6"/><stop offset="1" stop-color="#7A4DFB"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#left)" d="M1.42726 7.57C-1.49274 3.03 0.157258 0 5.55726 0H18.5573C28.1573 0 38.0573 5.36 43.3173 13.39L68.5573 52L49.0573 81.7L1.42726 7.57Z"/>
+  <path fill="url(#right)" d="M140.573 7.57C143.493 3.03 141.843 0 136.443 0H123.443C113.843 0 103.943 5.36 98.6829 13.39L73.4429 52L92.9429 81.7L140.573 7.57Z"/>
+  <path fill="url(#fold)" d="M70.9998 48.28L93.2398 82L88.3998 84.9C87.1998 86.76 82.3998 88 76.3998 88H65.5998C59.5998 88 54.7998 86.76 53.5898 84.9L48.7598 82L70.9998 48.28Z"/>
+</svg>

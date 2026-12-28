@@ -1,57 +1,36 @@
 ---
 import Layout from '../Layout.astro'
-import Workspace from '../Workspace.astro'
-import Roadmap from '../components/Roadmap.astro'
-import EarlyAccess from '../components/EarlyAccess.astro'
 import '../landing.css'
+import EarlyAccess from '../components/EarlyAccess.astro'
+import ComingSoon from '../components/ComingSoon.astro'
+import SectionHeading from '../components/SectionHeading.astro'
+import CoreDiagram from '../components/CoreDiagram.astro'
+import WorkspaceScene from '../components/WorkspaceScene.astro'
+import Closing from '../components/Closing.astro'
 import { platformEditions } from '../lib/platforms'
 import { signupEnabled } from '../lib/early-access'
-import { ArrowRight, Check, Settings, Contrast } from '@lucide/astro'
 const macReleased = platformEditions.some(edition => edition.id === 'macos' && edition.availability === 'released')
 const ask = signupEnabled ? ' Request early access to upcoming versions.' : ''
 ---
 <Layout title={macReleased ? "Workspace for macOS" : "Coming Soon"} description={(macReleased ? "Vylnar for macOS is released, with Windows and Linux planned." : "A modular workspace for Mac, with Windows and Linux planned. Explore Vylnar.") + ask}>
   <section class="hero">
-    <div class="intro">
-      <span id="coming-soon" tabindex="-1" class="hero-badge">{macReleased ? 'Available on macOS' : 'Coming soon · macOS first'}</span>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art art-keyboard"></div>
+      <div class="art art-stack"></div>
+      <div class="art art-run-bar"></div>
+    </div>
+    <div class="hero-copy">
+      <span class="slash" aria-hidden="true"></span>
       <h1>Make your<br/><span>desktop yours.</span></h1>
-      <div class="free-promise"><Check size={23}/><div><strong>Basic is free forever.</strong><p>Essential features always free. Optional paid Pro.</p></div></div>
-      <p class="hero-description">One modular workspace for the way you launch, organize, focus and create. {macReleased ? 'Windows and Linux are planned.' : 'macOS comes first; Windows and Linux are planned.'}</p>
-      <a class="roadmap-link" href="#features">Explore the roadmap <ArrowRight size={19}/></a>
-      {signupEnabled ? <EarlyAccess/> : <a class="primary" href="/docs/">Open Docs <ArrowRight size={20}/></a>}
-    </div>
-    <Workspace/>
-    <div class="hero-note"><span>{macReleased ? 'Vylnar for macOS is released.' : 'macOS comes first.'} Windows and Linux are planned.</span><span>No release date has been announced.</span></div>
-  </section>
-  <Roadmap/>
-  <section id="design" class="design-section editorial-section" tabindex="-1" aria-labelledby="design-title">
-    <div class="design-copy"><span class="eyebrow">Design</span><h2 id="design-title">A native workspace,<br/>not a maze of controls.</h2>
-      <p>Choose the modules that fit the way you work. Luminous Glass gives the product a consistent identity, with independent appearance settings and readable surfaces.</p>
-      <p class="design-parity">Light and Dark follow the same structure, controls and features. Only the appearance changes.</p>
-    </div>
-    <div class="design-samples">
-      <div class="material-samples" aria-label="Appearance examples">
-        {['Frosted glass','Clear glass'].map((name,i)=><figure class:list={['material-demo',{clear:i===1}]}><div class="mock-glass"><strong><Settings size={24}/>{name}</strong><div class="material-control">Window appearance <span></span></div><small>Preview · not a rendered application</small></div></figure>)}
-      </div>
-      <p>Luminous Glass · restrained, legible, configurable</p>
-      <div class="samples" aria-label="Preview appearance">
-        <button class="glass" data-mode="light" disabled>Light</button><button class="glass" data-mode="dark" disabled>Dark</button>
-      </div>
+      <p class="lead">One modular workspace for the way you launch, organize, focus and create.</p>
+      <p class="hero-note">Basic is free forever. Optional paid Pro.</p>
     </div>
   </section>
-  <section id="plans" class="plans-section editorial-section" aria-labelledby="plans-title">
-    <span class="eyebrow">Basic &amp; Pro · planned</span><h2 id="plans-title">Basic is free forever. Pro is optional.</h2>
-    <div class="plan-options">
-      <div class="glass plan"><h3><Check size={30}/>Basic · Free forever</h3><p>Essential features always stay free: up to three Workspaces, local spelling and grammar, local undo/redo and software updates.</p></div>
-      <div class="glass plan"><h3><Contrast size={30}/>Pro · Optional paid plan</h3><p>Planned Pro features: AI assistance and rewriting/translation, unlimited Workspaces, custom Dock icons and appearance, profile import/export, cloud sync and extended profile history.</p></div>
-    </div>
-    <p class="plan-note">Specific plan pricing and additional entitlements will be announced when confirmed. No subscription is offered on this page.</p>
+  {signupEnabled ? <EarlyAccess/> : <ComingSoon/>}
+  <section class="workspace" id="workspace" aria-labelledby="workspace-title" tabindex="-1">
+    <SectionHeading id="workspace-title" title="The Vylnar workspace"/>
+    <CoreDiagram/>
+    <WorkspaceScene/>
   </section>
-  {signupEnabled
-    ? <section class="closing-cta editorial-section"><div><span class="eyebrow">Early access</span><h2>Be first to hear what’s next.</h2><p>{macReleased ? 'Vylnar for macOS is released.' : 'macOS comes first.'} Windows and Linux are planned. Get notified about upcoming versions; choose the platforms that matter to you.</p></div>
-      <a class="primary" href="#early-access">Get early access <ArrowRight size={20}/></a>
-    </section>
-    : <section class="closing-cta editorial-section"><div><span class="eyebrow">Coming soon</span><h2>Explore what’s planned.</h2><p>{macReleased ? 'Vylnar for macOS is released.' : 'macOS comes first.'} Windows and Linux are planned. The Docs describe each planned concept.</p></div>
-      <a class="primary" href="/docs/">Open Docs <ArrowRight size={20}/></a>
-    </section>}
+  <Closing/>
 </Layout>

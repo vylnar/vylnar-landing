@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro'
+import Connectors from './Connectors.astro'
+import type { IconName } from '../icons'
+const left: [string, string, IconName][] = [
+  ['Launcher', 'Apps, files & commands', 'grid'],
+  ['Dock', 'Your essential tools', 'layers'],
+  ['Automation', 'Connect and simplify', 'bolt'],
+]
+const right: [string, string, IconName][] = [
+  ['Window Management', 'Arrange, group and focus', 'window-corner'],
+  ['Files', 'Find, browse and work faster', 'folder'],
+  ['Focus', 'Reduce distractions and stay on flow', 'target'],
+]
+// Leader lines of the two Figma frames, in the 1440 × 492 box of the scene: [path, dot].
+const lines = {
+  dark: [
+    ['M302.34 64.84h38.28l76.56 71.88', 417.18, 136.72], ['M289.84 160.94h39.84l43.75 32.81', 373.43, 193.75],
+    ['M298.44 239.06h40.63l57.81 42.19', 396.88, 281.25], ['M1135.94 64.84h-43.75l-75.78 73.44', 1016.41, 138.28],
+    ['M1135.94 159.38h-35.94l-56.25 54.69h-116.41', 927.34, 214.07], ['M1135.94 241.41h-37.5l-46.1 43.75', 1052.34, 285.16],
+  ],
+  light: [
+    ['M286.72 140.63h52.34l75 74.21', 414.06, 214.84], ['M286.72 263.28h52.34l44.53 60.94', 383.59, 324.22],
+    ['M286.72 357.81h35.16l48.44 29.69', 370.32, 387.5], ['M1138.28 129.69h-24.22l-75 82.03', 1039.06, 211.72],
+    ['M1138.28 250.78h-23.44l-55.47 61.72', 1059.37, 312.5], ['M1138.28 354.69h-25.78l-39.84 31.25', 1072.66, 385.94],
+  ],
+} as const
+---
+<div class="workspace-scene">
+  <div class="art art-planes" aria-hidden="true"></div>
+  <Connectors height={492} width={1.8} radius={4.5} lines={lines}/>
+  {[left, right].map((side, i) => (
+    <ul class={`callouts callouts-${i ? 'right' : 'left'}`} role="list">
+      {side.map(([title, text, icon]) => <li><Icon name={icon}/><div><h3>{title}</h3><p>{text}</p></div></li>)}
+    </ul>
+  ))}
+</div>

@@ -1,5 +1,7 @@
 # Landing R2 — approved concept and implementation
 
+Superseded on 2026-12-28 by [Landing v2](landing-v2.md). The roadmap copy described here now lives on `/roadmap/`.
+
 The owner approved [the saved R2 Figma design](https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431743636686729263&node-id=424-21097) before implementation.
 
 - Desktop: [Light](https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431743636686729263&node-id=424-21098), [Dark](https://www.figma.com/design/QOdMzmTjPDfrdfhiTwMfNJ/Vylnar-%E2%80%94-macOS-Design?version-id=2431743636686729263&node-id=424-22941).

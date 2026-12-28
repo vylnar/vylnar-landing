@@ -1,0 +1,22 @@
+---
+// The last step of an early access request. Nothing is sent until both boxes are checked and Continue is pressed;
+// the proof-of-work check (src/lib/pow.ts) then runs before the signup itself.
+import Icon from './Icon.astro'
+import Shield from './Shield.astro'
+---
+<dialog id="verify" class="verify" aria-labelledby="verify-title" aria-describedby="verify-text">
+  <form>
+    <button type="button" class="verify-close" data-dismiss aria-label="Close"><Icon name="close"/></button>
+    <Shield/>
+    <h2 id="verify-title">Verify you’re human</h2>
+    <p id="verify-text" class="verify-text">Complete the verification to finish your early access request.</p>
+    <label class="human"><input required type="checkbox" id="human" autofocus />I am human</label>
+    <label class="consent"><input required type="checkbox" id="consent" /><span>I agree to Vylnar storing and processing my email and selected platforms to manage my early access request.</span></label>
+    <p class="verify-privacy"><a href="/docs/privacy/" target="_blank" rel="noopener">Privacy<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+    <div class="verify-actions">
+      <button type="button" class="button secondary" data-dismiss>Cancel</button>
+      <button type="submit" class="button primary" disabled>Continue</button>
+    </div>
+    <p class="verify-note"><Icon name="info"/>No submission until verification succeeds.</p>
+  </form>
+</dialog>

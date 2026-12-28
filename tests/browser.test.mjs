@@ -16,6 +16,17 @@ function powChallenge(number) {
 // build/signup-preview is the opt-in build (PUBLIC_EARLY_ACCESS_ENABLED=true), made by `pnpm run build:signup-preview`
 // before the tests; build/site is the default Coming Soon artifact and stays without registration.
 const signupPreview = './build/signup-preview'
+async function assertAccessible(page) {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  assert.deepEqual(results.violations.map(v => [v.id, v.nodes.map(n => n.target)]), [])
+}
+const dialog = page => page.getByRole('dialog', { name: 'Verify you’re human' })
+/** Completes the verification dialog that a valid form opens. */
+async function verify(page) {
+  await dialog(page).getByRole('checkbox', { name: 'I am human' }).check()
+  await page.locator('#consent').check()
+  await dialog(page).getByRole('button', { name: 'Continue' }).click()
+}
 test('default build has no active registration on the landing or Docs', async t => {
   const server = await preview({ server: { host: '127.0.0.1', port: 14320 } })
   t.after(() => server.stop())
@@ -27,11 +38,11 @@ test('default build has no active registration on the landing or Docs', async t 
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', message => { if (/Content Security Policy/i.test(message.text())) errors.push(message.text()) })
-  for (const path of ['/', '/docs/', '/docs/privacy/']) {
+  for (const path of ['/', '/roadmap/', '/docs/', '/docs/privacy/']) {
     await page.goto(path, { waitUntil: 'networkidle' })
     assert.equal(await page.locator('input[type=email], #early-access, a[href*="#early-access"]').count(), 0, path)
     assert.doesNotMatch(await page.content(), /Get Early Access|early-access-v\d|\/v1\/early-access/, path)
-    await page.locator('#nav a[href="/#coming-soon"]').click()
+    await page.locator('.header-cta').click()
     await page.locator('#coming-soon').waitFor()
     await page.waitForFunction(() => document.activeElement?.id === 'coming-soon')
   }
@@ -42,12 +53,13 @@ test('default build has no active registration on the landing or Docs', async t 
       await page.goto('/', { waitUntil: 'networkidle' })
       assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-      const results = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
-      assert.deepEqual(results.violations.map(v => [v.id, v.nodes.map(n => n.target)]), [])
+      const availability = await page.getByRole('list', { name: 'Platform availability' }).textContent()
+      assert.match(availability, /macOS\s*Coming soon.*Windows\s*Coming soon.*Linux\s*Coming soon/s)
+      await assertAccessible(page)
     }
   }
   assert.deepEqual(errors, [])
-  await page.locator('.intro .primary').click()
+  await page.locator('#coming-soon').getByRole('link', { name: 'Open Docs' }).click()
   await page.getByRole('searchbox').waitFor()
 })
 test('production preview', async t => {
@@ -57,7 +69,7 @@ test('production preview', async t => {
   const browser = await chromium.launch({ channel: 'chrome' })
   t.after(() => browser.close())
   await mkdir(screenshots, { recursive: true })
-  for (const [width, height] of [[1511,1041],[390,844],[320,700],[1024,768]]) {
+  for (const [width, height] of [[1511,1041],[390,844],[320,700],[834,1112],[1024,768]]) {
     for (const colorScheme of ['light','dark']) {
       await t.test(colorScheme + ' at ' + width, async () => {
         const context = await browser.newContext({ baseURL, viewport:{width,height}, colorScheme })
@@ -70,11 +82,10 @@ test('production preview', async t => {
         await page.screenshot({ path:screenshots+'/'+colorScheme+'-'+width+'.png', fullPage:true })
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         assert.equal(await page.getByRole('link', {name:/download/i}).count(), 0)
-        assert.ok(await page.getByRole('group', { name: 'Which versions are you interested in?' }).isVisible())
+        assert.ok(await page.getByRole('group', { name: /Platform interest/ }).isVisible())
         assert.ok(await page.getByRole('checkbox', { name: 'Windows' }).isVisible())
-        assert.match(await page.getByRole('list', { name: 'Platform availability' }).textContent(), /Windows\s*Coming soon/)
         assert.ok(await page.getByRole('checkbox', { name: 'Linux' }).isVisible())
-        assert.match(await page.getByRole('list', { name: 'Platform availability' }).textContent(), /Linux\s*Coming soon/)
+        assert.match(await page.locator('#early-access').textContent(), /macOS comes first\. Windows and Linux are planned\./)
         assert.ok(await page.locator('#platform-macos').isChecked())
         if (width === 390) {
           await page.getByRole('button',{name:'Menu'}).press('Enter')
@@ -86,8 +97,12 @@ test('production preview', async t => {
           assert.equal(await page.locator('#nav').isVisible(), false)
         }
         if (width === 1511 || width === 390) {
-          const results = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
-          assert.deepEqual(results.violations.map(v => [v.id, v.nodes.map(n => n.target)]), [])
+          await assertAccessible(page)
+          for (const path of ['/roadmap/', '/docs/', '/docs/privacy/']) {
+            await page.goto(path, { waitUntil: 'networkidle' })
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path)
+            await assertAccessible(page)
+          }
         }
         await context.close()
       })
@@ -96,7 +111,7 @@ test('production preview', async t => {
   await t.test('navigation and guides resolve locally; only the official developer credit is external', async () => {
     const page = await browser.newPage({ baseURL })
     const seen = new Set()
-    for (const path of ['/', '/docs/']) {
+    for (const path of ['/', '/roadmap/', '/docs/']) {
       await page.goto(path)
       for (const href of await page.locator('a').evaluateAll(links => links.map(link => link.href))) {
         const url = new URL(href)
@@ -112,7 +127,7 @@ test('production preview', async t => {
     }
   })
   const endpoint = 'https://api.vylnar.app/v1/early-access'
-  await t.test('Get Early Access links focus the one hero form without a needless page jump', async () => {
+  await t.test('Get Early Access links focus the one form without a needless page jump', async () => {
     const page = await browser.newPage({ baseURL })
     await page.goto('/')
     const form = page.locator('#early-access form')
@@ -121,17 +136,17 @@ test('production preview', async t => {
     assert.equal(await form.getAttribute('data-url'), endpoint)
     assert.equal(await form.getAttribute('method'), null)
     assert.equal(await form.locator('[name]').count(), 0)
-    for (const link of [page.locator('.header-cta'), page.locator('footer a[href="/#early-access"]')]) {
-      await page.goto('/')
-      const topCTA = await link.evaluate(a => a.classList.contains('header-cta'))
-      const before = await page.evaluate(() => scrollY)
-      await link.click()
-      await page.waitForFunction(() => location.hash === '#early-access')
-      if (topCTA) assert.equal(await page.evaluate(() => scrollY), before, 'visible hero email needs no page scroll')
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'email')
-    }
+    await page.locator('.header-cta').click()
+    await page.waitForFunction(() => location.hash === '#early-access')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'email')
+    // The email is on screen now, so activating the link again only moves focus.
+    const before = await page.evaluate(() => scrollY)
+    await page.locator('#platform-linux').focus()
+    await page.locator('.header-cta').dispatchEvent('click')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'email')
+    assert.equal(await page.evaluate(() => scrollY), before, 'a visible email needs no page scroll')
     await page.goto('/docs/')
-    await page.locator('footer a[href="/#early-access"]').click()
+    await page.locator('.header-cta').click()
     await page.waitForFunction(() => location.pathname === '/' && location.hash === '#early-access' && document.activeElement?.id === 'email')
     // Without JavaScript the submit button stays disabled, so no native submit can happen.
     const noScript = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
@@ -141,7 +156,7 @@ test('production preview', async t => {
     assert.match(await plain.locator('#early-access noscript').textContent(), /Enable JavaScript/)
     assert.equal(await plain.locator('#nav').isVisible(), true)
     assert.equal(await plain.getByRole('button', { name: 'Menu' }).isVisible(), false)
-    assert.equal(await plain.locator('.samples button').first().isDisabled(), true)
+    assert.equal(await plain.locator('#verify').isVisible(), false)
     await plain.locator('#nav').getByRole('link', { name: 'Docs' }).click()
     assert.match(plain.url(), /docs\//)
     assert.equal(await plain.getByRole('searchbox').isDisabled(), true)
@@ -151,13 +166,13 @@ test('production preview', async t => {
       const mobile = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, colorScheme })
       const mobilePage = await mobile.newPage()
       await mobilePage.goto('/')
-      const email = mobilePage.locator('#email')
-      const box = await email.boundingBox()
-      assert.ok(box && box.y >= 0 && box.y+box.height <= 844, 'the email is immediately reachable on mobile')
-      const at = await mobilePage.evaluate(() => scrollY)
-      await mobilePage.locator('.form-title-cta').click()
+      const cta = mobilePage.locator('.header-cta')
+      const box = await cta.boundingBox()
+      assert.ok(box && box.y >= 0 && box.y+box.height <= 844, 'early access is immediately reachable on mobile')
+      await cta.click()
       assert.equal(await mobilePage.evaluate(() => document.activeElement.id), 'email')
-      assert.equal(await mobilePage.evaluate(() => scrollY), at)
+      const email = await mobilePage.locator('#email').boundingBox()
+      assert.ok(email && email.y >= 0 && email.y+email.height <= 844)
       await mobilePage.getByRole('button',{name:'Menu'}).click()
       await mobilePage.locator('#nav').getByRole('link',{name:'Get Early Access'}).click()
       assert.equal(await mobilePage.evaluate(() => document.activeElement.id), 'email')
@@ -165,6 +180,64 @@ test('production preview', async t => {
       await mobile.close()
     }
     await page.close()
+  })
+  await t.test('nothing is requested before the verification succeeds; the dialog is a keyboard-safe modal', async () => {
+    for (const [width, height, colorScheme] of [[1440,900,'dark'],[1440,900,'light'],[390,844,'dark'],[320,700,'light']]) {
+      const context = await browser.newContext({ baseURL, viewport: { width, height }, colorScheme })
+      const page = await context.newPage()
+      const requests = []
+      await page.route(/\/v1\/early-access/, route => { requests.push(route.request().url()); return route.abort() })
+      await page.goto('/')
+      const submit = page.locator('#early-access button[type=submit]')
+      await submit.click()
+      assert.equal(await dialog(page).count(), 0, 'an invalid form does not open the dialog')
+      await page.locator('#email').fill('test@example.test')
+      await page.keyboard.press('Enter')
+      await dialog(page).waitFor()
+      const proceed = dialog(page).getByRole('button', { name: 'Continue' })
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'human')
+      assert.equal(await proceed.isDisabled(), true)
+      await assertAccessible(page)
+      assert.ok(await dialog(page).evaluate(el => el.scrollWidth <= el.clientWidth))
+      await page.keyboard.press('Space')
+      assert.equal(await proceed.isDisabled(), true, 'consent is required as well')
+      await page.locator('#consent').press('Space')
+      assert.equal(await proceed.isDisabled(), false)
+      // The page behind a modal dialog cannot take focus.
+      for (let i = 0; i < 8; i++) {
+        await page.keyboard.press('Tab')
+        assert.ok(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest('dialog')))
+      }
+      await page.keyboard.press('Escape')
+      assert.equal(await dialog(page).count(), 0)
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'email', 'focus returns to where it was')
+      for (const name of ['Cancel', 'Close']) {
+        await submit.click()
+        assert.equal(await page.locator('#human').isChecked(), false, 'every attempt is verified again')
+        assert.equal(await page.locator('#consent').isChecked(), true)
+        await dialog(page).getByRole('button', { name }).click()
+        assert.equal(await dialog(page).count(), 0)
+        assert.equal(await submit.evaluate(button => button === document.activeElement), true)
+      }
+      assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
+      assert.deepEqual(requests, [])
+      await context.close()
+    }
+  })
+  await t.test('reduced motion turns off transitions, animations and smooth scrolling', async () => {
+    const context = await browser.newContext({ baseURL, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    for (const path of ['/', '/roadmap/', '/docs/']) {
+      await page.goto(path)
+      assert.deepEqual(await page.evaluate(() => {
+        const moving = [...document.querySelectorAll('*')].filter(el => {
+          const style = getComputedStyle(el)
+          return [style.transitionDuration, style.animationDuration].some(value => value.split(',').some(part => parseFloat(part) > .01))
+        }).map(el => el.tagName + '.' + el.className)
+        return { moving, scroll: getComputedStyle(document.documentElement).scrollBehavior }
+      }), { moving: [], scroll: 'auto' }, path)
+    }
+    await context.close()
   })
   await t.test('signup sends one JSON fetch; loading, success and error states', async () => {
     const page = await browser.newPage({ baseURL })
@@ -191,14 +264,11 @@ test('production preview', async t => {
     await page.goto('/')
     await page.locator('.header-cta').click()
     await page.keyboard.type('test@example.test')
-    await page.keyboard.press('Enter')
-    assert.equal(posts.length, 0, 'consent is required')
-    assert.equal(challenges.length, 0, 'no challenge before the form is valid')
-    await page.locator('#consent').press('Space')
     const submit = page.locator('#early-access form button[type=submit]')
     const status = page.locator('#early-access [role=status]')
     await page.locator('#platform-macos').uncheck()
     await submit.click()
+    assert.equal(await dialog(page).count(), 0)
     assert.equal(challenges.length, 0, 'no challenge before a platform is selected')
     assert.equal(await page.locator('#platform-macos').evaluate(input => input.validationMessage), 'Select at least one platform.')
     assert.equal(await status.getAttribute('aria-live'), 'polite')
@@ -210,11 +280,13 @@ test('production preview', async t => {
       // Hold this attempt's response until the loading state has been checked.
       pending = new Promise(resolve => { release = resolve })
       await page.locator('#email').fill('test@example.test')
-      await page.locator('#consent').check()
       await page.locator('#platform-macos').uncheck()
       await page.locator('#platform-windows').check()
       await page.locator('#platform-linux').check()
       await submit.press('Enter')
+      await dialog(page).waitFor()
+      assert.equal(challenges.length, index, 'no challenge before the verification')
+      await verify(page)
       await status.getByText('Sending your request…').waitFor()
       assert.ok(await submit.isDisabled())
       assert.ok(await page.locator('#email').isDisabled())
@@ -270,16 +342,16 @@ test('production preview', async t => {
     const submit = page.locator('#early-access form button[type=submit]')
     const status = page.locator('#early-access [role=status]')
     await page.locator('#email').fill('test@example.test')
-    await page.locator('#consent').check()
     await submit.click()
+    await verify(page)
     await status.getByText(/was received/).waitFor()
     assert.deepEqual(posts.map(post => post.pow.number), [1, 2], 'a fresh challenge, solved again')
     // Collection switched off at the proxy: the challenge request already answers 503.
     posts.length = 0
     challengeStatus = 503
     await page.locator('#email').fill('test@example.test')
-    await page.locator('#consent').check()
     await submit.click()
+    await verify(page)
     await status.getByText(/temporarily unavailable/).waitFor()
     assert.equal(posts.length, 0)
     await page.close()
@@ -295,8 +367,8 @@ test('production preview', async t => {
     await page.route('**/v1/early-access', route => route.fulfill({ status: route.request().method() === 'OPTIONS' ? 204 : 202, headers: cors }))
     await page.goto('/')
     await page.locator('#email').fill('test@example.test')
-    await page.locator('#consent').check()
     await page.locator('#early-access form button[type=submit]').click()
+    await verify(page)
     await page.locator('#early-access [role=status]').getByText(/was received/).waitFor()
     assert.equal(workers.length, 1)
     assert.ok(workers[0].startsWith(baseURL + '/_assets/'), workers[0])
@@ -311,8 +383,8 @@ test('production preview', async t => {
     await page.locator('#email').fill('test@example.test')
     await page.locator('#platform-macos').uncheck()
     await page.locator('#platform-linux').check()
-    await page.locator('#consent').check()
     await page.locator('#early-access form button[type=submit]').click()
+    await verify(page)
     await page.locator('#early-access [role=status]').getByText(/couldn’t confirm/).waitFor()
     assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
     assert.equal(await page.locator('#consent').isChecked(), true)
@@ -327,7 +399,7 @@ test('production preview', async t => {
     await page.getByRole('link', { name: 'Skip to content' }).focus()
     await page.keyboard.press('Enter')
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'main')
-    for (const path of ['/', '/docs/', '/docs/launcher/', '/docs/privacy/']) {
+    for (const path of ['/', '/roadmap/', '/docs/', '/docs/launcher/', '/docs/privacy/']) {
       await page.goto(path)
       const canonical = 'https://vylnar.app' + path
       assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), canonical)
@@ -349,14 +421,14 @@ test('production preview', async t => {
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
     await page.goto('/docs/')
     const guides = await page.locator('.docs .cards a').evaluateAll(links => links.map(link => new URL(link.href).pathname))
-    assert.deepEqual(urls.sort(), ['/', '/docs/', ...guides].map(path => 'https://vylnar.app' + path).sort())
+    assert.deepEqual(urls.sort(), ['/', '/roadmap/', '/docs/', ...guides].map(path => 'https://vylnar.app' + path).sort())
     await page.close()
   })
   await t.test('docs search and theme persist', async () => {
     const page = await browser.newPage({ baseURL })
     await page.goto('/')
     await page.getByRole('button',{name:'Dark theme'}).click()
-    await page.locator('#nav').getByText('Docs').click()
+    await page.locator('footer').getByRole('link', { name: 'Docs' }).click()
     const results = page.locator('.docs-search-status')
     const search = page.getByRole('searchbox')
     await search.fill('zzzz-no-matching-guide')

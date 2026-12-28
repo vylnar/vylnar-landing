@@ -1,0 +1,17 @@
+---
+import Layout from '../../Layout.astro'
+import Roadmap from '../../components/Roadmap.astro'
+import '../../roadmap.css'
+import { Check, Contrast } from '@lucide/astro'
+---
+<Layout title="Roadmap" description="Explore the planned and research concepts of the Vylnar workspace, and what stays free in Basic.">
+  <Roadmap/>
+  <section id="plans" class="plans-section editorial-section" aria-labelledby="plans-title">
+    <span class="eyebrow">Basic &amp; Pro · planned</span><h2 id="plans-title">Basic is free forever. Pro is optional.</h2>
+    <div class="plan-options">
+      <div class="glass plan"><h3><Check size={30}/>Basic · Free forever</h3><p>Essential features always stay free: up to three Workspaces, local spelling and grammar, local undo/redo and software updates.</p></div>
+      <div class="glass plan"><h3><Contrast size={30}/>Pro · Optional paid plan</h3><p>Planned Pro features: AI assistance and rewriting/translation, unlimited Workspaces, custom Dock icons and appearance, profile import/export, cloud sync and extended profile history.</p></div>
+    </div>
+    <p class="plan-note">Specific plan pricing and additional entitlements will be announced when confirmed. No subscription is offered on this page.</p>
+  </section>
+</Layout>

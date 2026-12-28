@@ -15,12 +15,12 @@ const subdivisions: Record<string,string> = {
   daily:'Daily routines & system tools', personalize:'Personalization & workflow', trust:'Control, design & plans',
 }
 ---
-<section id="features" class="roadmap" aria-labelledby="roadmap-heading" tabindex="-1">
+<section class="roadmap" aria-labelledby="roadmap-heading">
   <div class="catalogue-intro">
     <span class="eyebrow">Product roadmap</span>
-    <h2 id="roadmap-heading">One workspace. Many ways to work.</h2>
+    <h1 id="roadmap-heading">One workspace. Many ways to work.</h1>
     <p>Explore planned capabilities by what you want to accomplish. Research items are subject to platform feasibility and are not commitments to ship.</p>
-    <nav class="roadmap-nav" aria-label="Roadmap groups">
+    <nav id="features" class="roadmap-nav" aria-label="Roadmap groups" tabindex="-1">
       {roadmap.groups.map(g => <a href={'#group-'+g.id}>{groupNames[g.id]}</a>)}
     </nav>
   </div>

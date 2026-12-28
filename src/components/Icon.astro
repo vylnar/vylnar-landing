@@ -1,0 +1,9 @@
+---
+// The landing's own icon set, taken from the Figma components (24 × 24, round 1.9 strokes).
+import { icons, type IconName } from '../icons'
+interface Props { name: IconName; class?: string }
+const { name, class: extra } = Astro.props
+---
+<svg class:list={['icon', extra]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {icons[name].map(d => <path d={d}/>)}
+</svg>

@@ -1,0 +1,43 @@
+---
+import ModuleCard, { type Props as Module } from './ModuleCard.astro'
+import Connectors from './Connectors.astro'
+const left: Module[] = [
+  { title: 'Launcher', text: 'Find and do things faster', icon: 'grid', tile: 'blue' },
+  { title: 'Window Management', text: 'Arrange and control your workspace', icon: 'window-split', tile: 'blue' },
+  { title: 'Widgets', text: 'At-a-glance tools on your desktop', icon: 'layers', tile: 'red' },
+]
+const right: Module[] = [
+  { title: 'Dock', text: 'Your apps, your way', icon: 'monitor', tile: 'red' },
+  { title: 'Files', text: 'A cleaner, faster file workflow', icon: 'folder', tile: 'blue' },
+  { title: 'Focus & Automation', text: 'Stay in flow and get things done', icon: 'bolt', tile: 'red' },
+]
+// Connector curves of the two Figma frames, in the 1440 × 352 box of the diagram: [path, start, end].
+const lines = {
+  dark: [
+    ['M457.03 81.56c70.62 0 41 73.83 113.91 73.83', 457, 81.6, 570.9, 155.4],
+    ['M457.03 184.22h113.91', 457, 184.2, 570.9, 184.2],
+    ['M457.03 282.65c70.62 0 41-70.31 113.91-70.31', 457, 282.7, 570.9, 212.3],
+    ['M984.38 81.56c-69.75 0-40.5 73.83-112.5 73.83', 984.4, 81.6, 871.9, 155.4],
+    ['M871.88 184.22h112.5', 984.4, 184.2, 871.9, 184.2],
+    ['M984.38 282.65c-69.75 0-40.5-70.31-112.5-70.31', 984.4, 282.7, 871.9, 212.3],
+  ],
+  light: [
+    ['M475.31 73.13c54.93 0 31.89 78.75 88.59 78.75', 475.3, 73.1, 563.9, 151.9],
+    ['M475.31 175.78h88.59', 475.3, 175.8, 563.9, 175.8],
+    ['M475.31 274.92c54.93 0 31.89-65.39 88.59-65.39', 475.3, 274.9, 563.9, 209.5],
+    ['M966.09 73.13c-56.24 0-32.65 78.75-90.7 78.75', 966.1, 73.1, 875.4, 151.9],
+    ['M875.39 175.78h90.7', 966.1, 175.8, 875.4, 175.8],
+    ['M966.09 274.92c-56.24 0-32.65-65.39-90.7-65.39', 966.1, 274.9, 875.4, 209.5],
+  ],
+} as const
+---
+<div class="core-diagram" id="modules" tabindex="-1">
+  <Connectors height={352} width={2.2} radius={5} lines={lines}/>
+  <ul class="modules modules-left" role="list">{left.map(module => <ModuleCard {...module}/>)}</ul>
+  <div class="core">
+    <div class="art art-core" aria-hidden="true"></div>
+    <img src="/brand/vylnar-mark.svg" width="142" height="88" alt=""/>
+    <p><strong>VYLNAR</strong> <span>Core</span></p>
+  </div>
+  <ul class="modules modules-right" role="list">{right.map(module => <ModuleCard {...module}/>)}</ul>
+</div>

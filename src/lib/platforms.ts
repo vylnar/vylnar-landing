@@ -25,3 +25,9 @@ export function waitlistState(editions: readonly PlatformEdition[] = platformEdi
     defaultPlatform: eligible.find(edition => edition.id === 'macos')?.id,
   }
 }
+
+/** The sentence under the platform list; it follows the release state above. */
+export function platformNote(editions: readonly PlatformEdition[] = platformEditions): string {
+  const macReleased = editions.some(edition => edition.id === 'macos' && edition.availability === 'released')
+  return `${macReleased ? 'Vylnar for macOS is released.' : 'macOS comes first.'} Windows and Linux are planned.`
+}

@@ -8,7 +8,7 @@ import { gunzipSync } from 'node:zlib'
 const site = 'build/site'
 // Budgets in bytes. The page was 3.1 MB with two unoptimized PNG skies; keep it far below that.
 const MAX_IMAGE_BYTES = 80_000
-// The R2 page inlines the whole roadmap (131 entries) and its CSS: about 125 KB raw, 25 KB gzipped.
+// /roadmap/ inlines all 131 entries and its CSS and is the largest page.
 const MAX_HTML_BYTES = 160_000
 const MAX_FONT_BYTES = 100_000
 
@@ -39,8 +39,8 @@ test('assets are content-hashed and referenced by their hashed names', () => {
   assert.ok(assets.length > 0)
   for (const file of assets) assert.match(file, /\.[\w-]{6,}\.(woff2|avif|webp|css|js)$|\.[\w-]{6,}_[\w-]+\.(avif|webp)$|\.[\w-]{6,}\.js\.gz$/, file)
   assert.doesNotMatch(index, /\/(light|dark)\.png/)
-  assert.match(index, /<link rel="preload" as="font" type="font\/woff2" href="\/_assets\/inter-latin-wght-normal\.[\w-]+\.woff2" crossorigin>/)
-  assert.match(index, /<link rel="preload" as="image" type="image\/avif" href="\/_assets\/sky-dark\.[^"]+"[^>]*prefers-color-scheme: dark/)
+  assert.match(index, /<link rel="preload" as="font" type="font\/woff2" href="\/_assets\/reddit-sans-latin-wght-normal\.[\w-]+\.woff2" crossorigin>/)
+  assert.match(index, /<link rel="preload" as="image" type="image\/avif" href="\/_assets\/backdrop-dark\.[^"]+"[^>]*prefers-color-scheme: dark/)
 })
 
 test('critical CSS is inline, fonts swap, nothing blocks rendering', () => {
@@ -49,7 +49,10 @@ test('critical CSS is inline, fonts swap, nothing blocks rendering', () => {
   const faces = index.match(/@font-face\{[^}]*\}/g) ?? []
   assert.ok(faces.length > 0)
   for (const face of faces) assert.match(face, /font-display:swap/)
-  assert.ok(Buffer.byteLength(index) <= MAX_HTML_BYTES)
+})
+
+test('pages stay within the HTML budget', async () => {
+  for (const file of files.filter(f => f.endsWith('.html'))) assert.ok((await stat(file)).size <= MAX_HTML_BYTES, file)
 })
 
 test('no third-party origins are contacted', () => {
