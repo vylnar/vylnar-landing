@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro'
+import type { IconName } from '../icons'
+export interface Props { title: string; text: string; icon: IconName; tile: 'blue' | 'red' }
+const { title, text, icon, tile } = Astro.props
+---
+<li class="module-card">
+  <span class:list={['module-tile', tile]}><Icon name={icon}/></span>
+  <div><h3>{title}</h3><p>{text}</p></div>
+</li>

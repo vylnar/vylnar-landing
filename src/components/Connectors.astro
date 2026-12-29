@@ -1,0 +1,15 @@
+---
+// Decorative lines with end dots, drawn over a 1440-wide box. Each appearance has its own geometry.
+type Line = readonly [path: string, ...points: number[]]
+interface Props { height: number; width: number; radius: number; lines: Record<'light' | 'dark', readonly Line[]> }
+const { height, width, radius, lines } = Astro.props
+const dots = (points: number[]) => points.flatMap((x, i) => i % 2 ? [] : [[x, points[i + 1]!]])
+---
+{(['light', 'dark'] as const).map(theme => (
+  <svg class={`connectors only-${theme}`} viewBox={`0 0 1440 ${height}`} fill="none" aria-hidden="true" focusable="false">
+    {lines[theme].map(([path, ...points]) => <>
+      <path d={path} stroke="currentColor" stroke-width={width} stroke-linecap="round" stroke-linejoin="round"/>
+      {dots(points).map(([x, y]) => <circle cx={x} cy={y} r={radius} fill="currentColor"/>)}
+    </>)}
+  </svg>
+))}

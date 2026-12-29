@@ -1,11 +1,16 @@
-# Vylnar Aurora
+# Vylnar landing
 
-Standalone static Astro landing with a separate searchable Docs catalog.
-Light and dark use the supplied D artwork in src/assets/ (lossless PNG sources, never shipped; see Performance). The workspace and product studies are illustrative HTML and SVG. They do not
-control a Mac. The roadmap describes 131 feature-benefit entries across 25
-concepts as planned or research, not released. Both themes share the same
-component tree, structure and icon geometry. Basic is free forever; optional
-paid Pro pricing will be announced when confirmed.
+Standalone static Astro site: the landing (`/`), the product roadmap (`/roadmap/`) and a searchable Docs catalog (`/docs/`).
+The landing implements the "Landing v2" Figma design in light and dark; `docs/design/landing-v2.md` lists the frames, how
+they map to the code and where the page differs from them. The artwork and product studies are illustrative. They do not
+control a Mac. The roadmap describes 131 feature-benefit entries across 25 concepts as planned or research, not released.
+Basic is free forever; optional paid Pro pricing will be announced when confirmed.
+
+- `src/tokens.css`: colors, type and sizes of both themes. `src/site.css`: shared page chrome and controls.
+  `src/landing.css` and `src/roadmap.css`: one page each.
+- `src/components/`: the reusable parts (panel, module card, section heading, core diagram, workspace scene, verification
+  dialog and so on). `src/icons.ts` holds the icon paths of the design.
+
 The pre-release page contains no active downloads, price or release date.
 macOS is planned first, with Windows and Linux coming soon. Visitors can
 register interest in one or more versions.
@@ -31,20 +36,23 @@ type-check, build and test. Chrome is required for browser tests. The tests
 start a temporary loopback preview, intercept signup with synthetic data,
 exercise keyboard and retry behavior and check navigation. They save desktop
 and mobile screenshots in build/screenshots and run axe on 1511 and 390 px
-in both themes. Use mise run preview for manual review on port 4321.
+in both themes, on the open verification dialog as well. Use mise run preview for manual review on port 4321.
 
 ## Early access
 
-With the switch on, the `#early-access` section (src/components/EarlyAccess.astro) has the early access signup
-form restored from before pyrlyn/landings#36 (the repository this landing was moved out of). The single form is
-visible directly in the hero. The header CTA and mobile
-form title focus its email field without a page jump when already visible. Footer
-and Docs links return to the same form.
+With the switch on, the panel under the hero (src/components/EarlyAccess.astro) holds the single early access form.
+The header CTA focuses its email field, and scrolls only when the field is outside the viewport. Links on other pages lead
+to the same form.
+
+A valid form opens the "Verify you’re human" dialog (src/components/VerifyDialog.astro). Continue is enabled only when both
+"I am human" and the consent to store the email and platforms are checked. Cancel, Close and Escape send nothing and keep the
+entered values. "I am human" is asked again for every attempt. No request of any kind, the proof-of-work challenge included,
+is made before Continue. The checkbox is a confirmation step; the actual spam protection is the proof of work below.
 
 The form never submits natively: it has no `method` (so a native submit would be
 a GET, and the inputs have no `name`), the submit button is disabled until the
-client script enables it, and a `<noscript>` note asks to enable JavaScript. The
-script calls `preventDefault()`, solves a proof-of-work challenge (below) and sends one `fetch` POST with
+client script enables it, and a `<noscript>` note asks to enable JavaScript. After
+the verification the script solves a proof-of-work challenge (below) and sends one `fetch` POST with
 `Content-Type: application/json`, `mode: 'cors'` and `credentials: 'omit'`:
 
 ```json
@@ -70,8 +78,8 @@ eligible. This is not a download/release publication mechanism. If all versions
 become released, the build fails until a new CTA and rollout policy are approved.
 
 The original editable section handoff is in `docs/design/platform-waitlist/`.
-The approved R2 full landing handoff, canonical copy and source crosswalk are
-in `docs/design/landing-r2.md` and `src/data/landing-r2-content.json`.
+The canonical roadmap copy and its source crosswalk are in `src/data/landing-r2-content.json`; `docs/design/landing-r2.md`
+describes the previous landing it came from.
 The post-macOS-release variant is a design reference only, not current release
 availability.
 
@@ -91,7 +99,7 @@ origin and synthetic addresses under example.test only.
 ### Spam protection
 
 The API accepts a signup only with a solved, fresh, unused proof-of-work challenge (vylnar-api
-`docs/early-access.md`, "Spam protection"). On submit the form:
+`docs/early-access.md`, "Spam protection"). After the verification dialog the form:
 
 1. `GET <endpoint>/challenge` (CORS, no cookies). A `503` here means collection is off, and the form says so without
    posting anything.
@@ -121,11 +129,12 @@ the API is deployed before the landing.
 
 Everything is decided at build time.
 
-- The sky artwork is encoded to AVIF and WebP by Astro's image service (src/sky.ts, quality 80) and referenced
-  through CSS `image-set()` variables in one inline `<style>`, whose hash Layout.astro adds to the page CSP. The
-  sources in src/assets/ are not copied to build/site; the only raster files shipped are the fixed favicons.
+- The landing artwork is encoded to AVIF and WebP by Astro's image service (src/art.ts) and referenced
+  through CSS `image-set()` variables in one inline `<style>`, whose hash Layout.astro adds to the page CSP. The variables
+  are scoped to the theme, so only the visible appearance is downloaded. The sources in src/assets/landing/ are not copied
+  to build/site; the only PNGs shipped are the fixed favicons.
 - Every file in `_assets/` has a content hash in its name. The CSS is inlined into each page
-  (`build.inlineStylesheets: 'always'`), so there is no render-blocking stylesheet. All 7 Inter subsets declare
+  (`build.inlineStylesheets: 'always'`), so there is no render-blocking stylesheet. All Reddit Sans subsets declare
   `font-display: swap`, the Latin one is preloaded, and nothing is loaded from a third-party origin.
 - `scripts/precompress.mjs` (part of `pnpm run build`) writes a `.gz` sibling for each compressible file.
 - docker/static/default.conf serves those with `gzip_static`, keeps `open_file_cache`, and sets
@@ -135,7 +144,7 @@ Everything is decided at build time.
   exceeds its budget, a stylesheet blocks rendering, a third-party resource is loaded or a `.gz` sibling is
   missing or wrong.
 
-To change the artwork, replace the PNG in src/assets/ and rebuild.
+To change the artwork, replace the layer in src/assets/landing/ and rebuild.
 
 ## Analytics (off)
 
@@ -165,7 +174,7 @@ share card requires its own approved asset.
 The six favicon files in `public/` are the exact approved full-color Glass Ribbon
 assets from the reviewed favicon archive (AppIcon source `ade9d7a95f4d32e5a40e9f8ac0d14d340b43c260`).
 Their PNG sizes, ICO entries and SVG byte hashes are tested. No icon geometry,
-background, gradient or corner mask was altered. Light/Dark D artwork is unchanged.
+background, gradient or corner mask was altered.
 
 Navigation is usable without JavaScript on mobile; only interactive theme/menu
 controls wait for their script. Docs search announces its live result count and

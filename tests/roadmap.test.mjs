@@ -70,7 +70,7 @@ test('all 131 public benefits and theme-independent icon geometry render at ever
       for (const colorScheme of ['light','dark']) {
         const context = await browser.newContext({baseURL,viewport:{width,height},colorScheme,reducedMotion:'reduce'})
         const page = await context.newPage()
-        await page.goto('/',{waitUntil:'networkidle'})
+        await page.goto('/roadmap/',{waitUntil:'networkidle'})
         await page.evaluate(()=>document.fonts.ready)
         const actual=await page.locator('[data-feature-id]').evaluateAll(nodes => nodes.map(el=>({
           id:el.dataset.featureId,status:el.dataset.featureStatus,title:el.querySelector('h4').textContent,
@@ -87,33 +87,24 @@ test('all 131 public benefits and theme-independent icon geometry render at ever
           assert.equal(item.status,feature.status,item.id)
           assert.equal(item.badge,[feature.status==='Research'?'Research':'',feature.entitlement].filter(Boolean).join(' · '))
         }
-        assert.ok(await page.locator('.free-promise').getByText('Basic is free forever.',{exact:true}).isVisible())
         assert.ok(await page.locator('#plans').getByText('Basic · Free forever',{exact:true}).isVisible())
-        assert.equal(await page.locator('#early-access form').count(),1)
         assert.equal(await page.locator('a[href*="download"]').count(),0)
         assert.equal(await page.getByRole('link',{name:/download/i}).count(),0)
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true)
-        const navCTA=page.locator(width>950?'.header-cta':'.form-title-cta')
-        const ctaBox=await navCTA.boundingBox()
-        assert.ok(ctaBox && ctaBox.y>=0 && ctaBox.y+ctaBox.height<=height,'early access CTA is in the first viewport')
         const snapshot=await page.evaluate(()=>{
           const visible=el=>el.getClientRects().length>0 && getComputedStyle(el).visibility==='visible'
-          const box=el=>{const p=el.getBoundingClientRect();return [p.x,p.y,p.width,p.height].map(n=>Math.round(n*10)/10)}
-          const selectors=['.hero','#early-access','#email','.platform-status','.hero-concept','.scene-content>div','.roadmap-group','.preview-band','.band-content>*','.roadmap-module','.module-heading','.module-icon','[data-feature-id]','#design','.material-demo','#plans','.plan','.closing-cta']
+          // The landing v2 header is 6 px taller in the light theme, so positions are measured from the main content.
+          const origin=document.querySelector('main').getBoundingClientRect().y
+          const box=el=>{const p=el.getBoundingClientRect();return [p.x,p.y-origin,p.width,p.height].map(n=>Math.round(n*10)/10)}
+          const selectors=['.roadmap-group','.preview-band','.band-content>*','.roadmap-module','.module-heading','.module-icon','[data-feature-id]','#plans','.plan']
           const geometry=selectors.flatMap(s=>Array.from(document.querySelectorAll(s)).map(el=>[s,el.id,visible(el),...box(el)]))
           const icons=Array.from(document.querySelectorAll('main svg')).filter(visible).map(svg=>({
             viewBox:svg.getAttribute('viewBox'),box:box(svg),
             primitives:Array.from(svg.querySelectorAll('path,line,circle,rect,polyline,polygon,ellipse')).map(el=>[el.tagName,...Array.from(el.attributes).filter(a=>!['fill','stroke','style','class'].includes(a.name)).map(a=>[a.name,a.value])])
           }))
-          return { text:document.querySelector('main').innerText,geometry,icons,documentHeight:document.documentElement.scrollHeight }
+          return { text:document.querySelector('main').innerText,geometry,icons,contentHeight:document.querySelector('main').scrollHeight }
         })
         snapshots.push(snapshot)
-        const email = await page.locator('#email').boundingBox()
-        assert.ok(email && email.y>=0 && email.y+email.height<=height,'hero email visible in first viewport')
-        const scrollBefore=await page.evaluate(()=>scrollY)
-        await navCTA.click()
-        assert.equal(await page.evaluate(()=>document.activeElement.id),'email')
-        assert.equal(await page.evaluate(()=>scrollY),scrollBefore)
         await context.close()
       }
       assert.deepEqual(snapshots[0],snapshots[1],'changing appearance may change paint, not visible content or geometry')

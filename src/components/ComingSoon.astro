@@ -1,0 +1,15 @@
+---
+// Default build: collection is off, so the panel announces the product and links to the Docs.
+import Panel from './Panel.astro'
+import Icon from './Icon.astro'
+import { availabilityLabel, platformEditions, platformNote } from '../lib/platforms'
+---
+<Panel id="coming-soon" titleId="coming-soon-title" title="Coming Soon" text="Vylnar is in development. No release date has been announced.">
+  <div class="panel-body coming-soon-body">
+    <ul class="chips" role="list" aria-label="Platform availability">
+      {platformEditions.map(edition => <li class="chip"><strong>{edition.name}</strong> <span>{availabilityLabel(edition)}</span></li>)}
+    </ul>
+    <a class="button primary large" href="/docs/">Open Docs <Icon name="arrow-right"/></a>
+    <p class="panel-note"><Icon name="info"/>{platformNote()}</p>
+  </div>
+</Panel>

@@ -1,21 +1,24 @@
 ---
-import '@fontsource-variable/inter/index.css'
-import { Sun, Moon, Menu, ArrowUpRight, ArrowRight } from '@lucide/astro'
+import '@fontsource-variable/reddit-sans/index.css'
+import { Sun, Moon, Menu } from '@lucide/astro'
+import './tokens.css'
 import './site.css'
 import Brand from './components/Brand.astro'
-import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import fontLatin from '@fontsource-variable/reddit-sans/files/reddit-sans-latin-wght-normal.woff2?url'
 import { createHash } from 'node:crypto'
-import { skyAssets } from './sky'
+import { landingArt } from './art'
 import { signupEnabled } from './lib/early-access'
 interface Props { title: string; description: string }
 const { title, description } = Astro.props
-const docs = Astro.url.pathname.startsWith('/docs')
 const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/'
+const current = (path: string) => pathname === path ? 'page' : pathname.startsWith(path) ? 'location' : undefined
+const cta = signupEnabled ? { href: '/#early-access', label: 'Get Early Access' } : { href: '/#coming-soon', label: 'Coming Soon' }
 const canonical = new URL(pathname, Astro.site ?? 'https://vylnar.app').href
 const pageTitle = `${title} · Vylnar`
-const sky = await skyAssets()
-// The sky variables are an inline <style> built at render time: admit exactly this one through the page CSP.
-Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(sky.css).digest('base64')}`)
+const landing = pathname === '/'
+const art = await landingArt()
+// The artwork variables are an inline <style> built at render time: admit exactly this one through the page CSP.
+Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(art.css).digest('base64')}`)
 ---
 <!doctype html>
 <html lang="en">
@@ -40,40 +43,36 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(sky.css).digest
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin />
-  <link rel="preload" as="image" type="image/avif" href={sky.darkSky.avif} media="(prefers-color-scheme: dark)" />
-  <link rel="preload" as="image" type="image/avif" href={sky.lightSky.avif} media="not all and (prefers-color-scheme: dark)" />
-  <style is:inline set:html={sky.css}></style>
+  <link rel="preload" as="font" type="font/woff2" href={fontLatin} crossorigin />
+  <link rel="preload" as="image" type="image/avif" href={art.backdrop.dark} media="(prefers-color-scheme: dark)" />
+  <link rel="preload" as="image" type="image/avif" href={art.backdrop.light} media="not all and (prefers-color-scheme: dark)" />
+  <style is:inline set:html={art.css}></style>
   <script is:inline src="/theme.js"></script>
   <!-- Analytics is intentionally not rendered until separate privacy/consent approval. -->
 </head>
-<body>
+<body class:list={{ landing }}>
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <Brand/>
     <nav id="nav" aria-label="Main">
-      <a href="/#features">Features</a><a href="/#design">Design</a>
-      <a href="/docs/" aria-current={pathname === '/docs/' ? 'page' : docs ? 'location' : undefined}>Docs</a>
-      {signupEnabled
-        ? <a class="mobile-cta" href="/#early-access">Get Early Access</a>
-        : <a href="/#coming-soon">Coming Soon</a>}
+      <a href="/#workspace">Workspace</a>
+      <a href="/#modules">Modules</a>
+      <a href="/roadmap/" aria-current={current('/roadmap/')}>Roadmap</a>
+      <a class="menu-only" href="/docs/" aria-current={current('/docs/')}>Docs</a>
+      <a class="menu-only" href={cta.href}>{cta.label}</a>
     </nav>
-    <div class="tools">
-      <div class="theme" role="group" aria-label="Appearance">
-        <button aria-label="Light theme" data-mode="light"><Sun size={19}/></button>
-        <button aria-label="Dark theme" data-mode="dark"><Moon size={18}/></button>
-      </div>
-      {signupEnabled && <a class="primary header-cta" href="/#early-access">Get Early Access <ArrowRight size={20}/></a>}
-      <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><Menu/></button>
-    </div>
+    <a class="button primary pill header-cta" href={cta.href}>{cta.label}</a>
+    <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><Menu/></button>
   </header>
   <main id="main" tabindex="-1"><slot/></main>
   <footer>
-    <div class="footer-brand"><Brand/><p>Designed and developed by Pyrlyn.</p></div>
-    <div class="footer-links">
-      <nav aria-label="Footer"><a href="/#features">Features</a><a href="/#design">Design</a><a href="/docs/">Docs</a><a href="/docs/privacy/">Privacy</a>{signupEnabled && <a href="/#early-access">Get Early Access <ArrowUpRight size={16}/></a>}</nav>
-      <p>The roadmap describes planned and research concepts.{signupEnabled && ' Request early access to hear about future versions.'}</p>
+    <Brand/>
+    <nav class="footer-more" aria-label="Help"><a href="/docs/" aria-current={current('/docs/')}>Docs</a><a href="/docs/privacy/">Privacy</a></nav>
+    <div class="theme" role="group" aria-label="Appearance">
+      <button aria-label="Light theme" data-mode="light"><Sun size={18}/></button>
+      <button aria-label="Dark theme" data-mode="dark"><Moon size={17}/></button>
     </div>
+    <nav class="footer-main" aria-label="Footer"><a href="/#workspace">Workspace</a><a href="/#modules">Modules</a><a href="/roadmap/" aria-current={current('/roadmap/')}>Roadmap</a></nav>
   </footer>
   <script>
     const root = document.documentElement
@@ -82,11 +81,10 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(sky.css).digest
     sync()
     modes.forEach(b => {
       b.addEventListener('click', () => {
-        root.dataset.theme = b.dataset.mode
+        root.dataset.theme = b.dataset.mode!
         sync()
         try { localStorage.setItem('appearance', root.dataset.theme!) } catch {}
       })
-      b.disabled = false
     })
     const menu = document.querySelector<HTMLButtonElement>('.menu')!
     const nav = document.querySelector<HTMLElement>('#nav')!
@@ -104,7 +102,7 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(sky.css).digest
     document.addEventListener('click', event => {
       if (event.target instanceof Node && !menu.contains(event.target) && !nav.contains(event.target)) toggle(false)
     })
-    matchMedia('(max-width: 950px)').addEventListener('change', () => toggle(false))
+    matchMedia('(max-width: 1023px)').addEventListener('change', () => toggle(false))
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && nav.classList.contains('open')) { toggle(false); menu.focus() }
     })

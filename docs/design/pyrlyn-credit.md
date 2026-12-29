@@ -6,15 +6,12 @@ named version `2431522283199182795`. The saved reference covers six editable
 states and ten text hyperlinks (verified by design task); final visual golden
 acceptance remains open.
 
-The original static light/dark marks copied locally in `public/brand/` are
-from [the official Pyrlyn brand revision](https://github.com/pyrlyn/brand/tree/f78bf8a2d1bf27820e44effdabd6ca2434005003/logo/pyrlyn).
-Theme selection uses the site's actual appearance; visible text is the link's
-accessible name and the decorative images have empty alt text. The ordinary
-HTML anchors target `https://pyrlyn.dev/` in header and footer, independent of
-JavaScript. Product branding, canonical/SEO identity and signup flow remain
-unchanged. This adds no analytics or external resources on render.
+The Landing v2 design (`landing-v2.md`) sets the endorsement as plain text, "by Pyrlyn", next to the Vylnar wordmark, so the
+light/dark Pyrlyn marks used before are no longer shipped. The ordinary HTML anchors target `https://pyrlyn.dev/` in header
+and footer, independent of JavaScript. Product branding, canonical/SEO identity and signup flow are not affected. This adds
+no analytics or external resources on render.
 
-Acceptance: exact asset blobs, both themes at 320/390/768/1511 widths, live
+Acceptance: both themes at 320/390/768/1024/1511 widths, live
 theme switch, keyboard focus, no-JS static links and a synthetic, intercepted
 link activation are tested in `tests/pyrlyn-credit.test.mjs`. Existing
 navigation, CSP, analytics-off, signup and WCAG regression remain unchanged
