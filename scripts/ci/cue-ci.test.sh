@@ -5,7 +5,7 @@ set -euo pipefail
 
 readonly root="$(cd "$(dirname "$0")/../.." && pwd)"
 readonly script="$root/scripts/ci/cue-ci.sh"
-readonly files=(test.yml docker-build.yml ci-command.yml)
+readonly files=(test.yml docker-build.yml ci-command.yml cloudflare-static.yml)
 
 cd "$root"
 if ! git diff --quiet -- .github/workflows || ! git diff --cached --quiet -- .github/workflows; then
@@ -28,5 +28,28 @@ for name in "${files[@]}"; do
     exit 1
   fi
 done
+
+# The temporary deployment must remain manual-only, main-only, verified and secret-scoped.
+(cd "$root/ci/cue" && cue export . -e 'workflows["cloudflare-static"]' --out json) | python3 -c '
+import json, sys
+workflow = json.load(sys.stdin)
+assert set(workflow["on"]) == {"workflow_dispatch"}
+mode = workflow["on"]["workflow_dispatch"]["inputs"]["mode"]
+assert mode["default"] == "preview" and mode["options"] == ["preview", "production"]
+assert workflow["permissions"] == {"contents": "read"}
+build, deploy = (workflow["jobs"][name] for name in ("build", "deploy"))
+guard = "github.event_name == {q}workflow_dispatch{q} && github.ref == {q}refs/heads/main{q}".format(q=chr(39))
+assert build["if"] == deploy["if"] == guard
+assert build["env"]["PUBLIC_EARLY_ACCESS_ENABLED"] == "false"
+assert build["env"]["PUBLIC_EARLY_ACCESS_URL"] == "https://subscriptions.pyrlyn.dev/v1/subscriptions"
+assert "secrets." not in json.dumps(build)
+assert deploy["needs"] == ["build"] and deploy["permissions"] == {"actions": "read"}
+assert deploy["secrets"] == {"cloudflare_api_token": "${{ secrets.CLOUDFLARE_STATIC_API_TOKEN }}"}
+assert deploy["uses"] == "pyrlyn/ci/.github/workflows/cloudflare-static.yml@5f98af1140ca6843b364d1b9660b3ec9c90c045f"
+assert deploy["with"] == {"worker_name": "${{ vars.CLOUDFLARE_WORKER_NAME }}", "account_id": "${{ vars.CLOUDFLARE_ACCOUNT_ID }}", "mode": "${{ inputs.mode }}"}
+steps = build["steps"]
+assert [step.get("run") for step in steps if "run" in step] == ["mise run ci:check", "mise run ci", "mise exec -- node scripts/ci/prepare-cloudflare-static.mjs && mv build/site build/default-site && mv build/signup-preview build/site"]
+assert steps[-1]["with"]["name"] == "static-site-${{ github.sha }}" and steps[-1]["with"]["path"] == "build/site"
+'
 
 echo "cue-ci tests passed"

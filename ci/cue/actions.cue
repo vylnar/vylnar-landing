@@ -18,6 +18,8 @@ actions: {
 	stopRun:   {repo: "pyrlyn/ci/.github/actions/stop-run", sha: _ciSha, tag: "pyrlyn/ci#9"}
 	ciCommand: {repo: "pyrlyn/ci/.github/workflows/ci-command.yml", sha: _ciSha, tag: "pyrlyn/ci#9"}
 	ciReport:  {repo: "pyrlyn/ci/.github/workflows/ci-report.yml", sha: _ciSha, tag: "pyrlyn/ci#9"}
+	// Shared manual static deployment workflow, reviewed and merged in pyrlyn/ci#18.
+	cloudflareStatic: {repo: "pyrlyn/ci/.github/workflows/cloudflare-static.yml", sha: "5f98af1140ca6843b364d1b9660b3ec9c90c045f", tag: "pyrlyn/ci#18"}
 }
 _ciSha: "6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106"
 

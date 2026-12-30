@@ -13,7 +13,7 @@
     "build": "astro build && node scripts/precompress.mjs",
     "preview": "astro preview --port 4321",
     "typecheck": "astro check",
-    "build:signup-preview": "PUBLIC_EARLY_ACCESS_ENABLED=true PUBLIC_EARLY_ACCESS_URL= astro build --outDir build/signup-preview",
+    "build:signup-preview": "PUBLIC_EARLY_ACCESS_ENABLED=true PUBLIC_EARLY_ACCESS_URL=https://subscriptions.pyrlyn.dev/v1/subscriptions astro build --outDir build/signup-preview",
     "test": "pnpm run build:signup-preview && node --test tests/*.test.mjs"
   },
   "dependencies": {
