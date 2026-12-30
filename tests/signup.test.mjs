@@ -1,40 +1,13 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import test from 'node:test'
-import { solveChallenge } from '../src/lib/pow.ts'
 import { earlyAccessPayload, sendEarlyAccess, signupResult } from '../src/lib/signup.ts'
-
+import { subscriptionEndpoint as endpoint, subscriptionUrl } from '../src/lib/subscription-config.ts'
+import { verificationSession } from '../src/lib/turnstile.ts'
 import { availabilityLabel, platformEditions, waitlistState } from '../src/lib/platforms.ts'
+const payload = { email: 'fixture@example.test', domain: 'vylnar.app', slugs: ['windows', 'linux'], consent: true, consent_version: 'early-access-v2', website: '' }
+const token = 'synthetic-fixture-token'
 
-const endpoint = 'https://api.vylnar.app/v1/early-access'
-const payload = { email: 'fixture@example.test', consent: true, consent_version: 'early-access-v2', website: '', platforms: ['windows', 'linux'] }
-
-// A challenge as the API issues it (SHA-256 of salt + decimal number), with a small search space for tests.
-// The signature is opaque to the browser: it only has to be sent back unchanged.
-function issue(number = 7, salt = 'aa'.repeat(16) + '?expires=1900000000', maxnumber = 20) {
-  const challenge = createHash('sha256').update(salt + number).digest('hex')
-  return { algorithm: 'SHA-256', challenge, maxnumber, salt, signature: 'f'.repeat(64) }
-}
-const solver = async challenge => solveChallenge(challenge)
-const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-
-/** A scripted API: challenges are served in order, signup answers come from `answers`. */
-function api(answers, { challenges = [] } = {}) {
-  const calls = []
-  const send = async (url, options) => {
-    calls.push({ url, ...options })
-    if (url === endpoint + '/challenge') {
-      const next = challenges.shift() ?? issue()
-      return next instanceof Response ? next : json(next)
-    }
-    assert.equal(url, endpoint)
-    const answer = answers.shift()
-    return answer instanceof Response ? answer : new Response(answer.body ?? null, { status: answer.status })
-  }
-  return { calls, send }
-}
-
-test('Mac release changes only Mac status; Windows and Linux waitlist remains independent', () => {
+test('Mac release changes only Mac status; Windows and Linux remain independent', () => {
   const current = waitlistState()
   assert.deepEqual(current.eligible.map(edition => edition.id), ['macos', 'windows', 'linux'])
   assert.equal(current.defaultPlatform, 'macos')
@@ -45,150 +18,93 @@ test('Mac release changes only Mac status; Windows and Linux waitlist remains in
   assert.equal(waitlistState(afterMacRelease).defaultPlatform, undefined)
   assert.ok(afterMacRelease.slice(1).every(edition => availabilityLabel(edition) === 'Coming soon'))
 })
-
-test('platform interests use consent v2, preserve exact choices, and reject invalid sets', () => {
+test('platform interests preserve exact choices and consent v2, reject invalid sets and honeypot', () => {
   assert.deepEqual(earlyAccessPayload(payload.email, true, '', ['windows', 'linux']), payload)
   for (const platforms of [['macos'], ['windows'], ['linux'], ['macos', 'windows'], ['macos', 'linux'], ['macos', 'windows', 'linux']]) {
-    assert.deepEqual(earlyAccessPayload(payload.email, true, '', platforms).platforms, platforms)
+    assert.deepEqual(earlyAccessPayload(payload.email, true, '', platforms).slugs, platforms)
   }
-  assert.deepEqual(earlyAccessPayload(payload.email, true, '', ['linux', 'windows']).platforms, ['windows', 'linux'])
+  assert.deepEqual(earlyAccessPayload(payload.email, true, '', ['linux', 'windows']).slugs, ['windows', 'linux'])
   for (const invalid of [[], ['MACOS'], ['other'], ['linux', 'linux'], ['windows', 'other']]) {
     assert.throws(() => earlyAccessPayload(payload.email, true, '', invalid), /Invalid platform selection/)
   }
+  assert.throws(() => earlyAccessPayload(payload.email, false, '', ['macos']), /Consent/)
+  assert.throws(() => earlyAccessPayload(payload.email, true, 'bot', ['macos']), /Verification/)
 })
-
-test('only the API 202 status confirms receipt, errors reflect the actual contract', () => {
+test('only approved production endpoint and isolated loopback fixture accepted', () => {
+  assert.equal(subscriptionUrl(), endpoint)
+  assert.equal(subscriptionUrl(endpoint), endpoint)
+  assert.equal(subscriptionUrl('http://127.0.0.1:8788/v1/subscriptions'), 'http://127.0.0.1:8788/v1/subscriptions')
+  for (const invalid of ['https://evil.example/v1/subscriptions', 'https://subscriptions.pyrlyn.dev/v1/subscriptions?x=1', '/v1/subscriptions', 'http://subscriptions.pyrlyn.dev/v1/subscriptions', 'https://api.vylnar.app/v1/early-access', 'http://127.0.0.1:8788/v1/subscriptions#fragment']) {
+    assert.throws(() => subscriptionUrl(invalid))
+  }
+})
+test('only 202 confirms receipt, no duplicate or marketing claim', () => {
   assert.equal(signupResult(202).confirmed, true)
   for (const status of [200, 201, 204, 400, 403, 413, 415, 429, 500, 503]) assert.equal(signupResult(status).confirmed, false)
+  assert.match(signupResult(403).message, /verify again/)
   assert.match(signupResult(413).message, /too large/)
   assert.match(signupResult(503).message, /temporarily unavailable/)
   assert.equal(signupResult(400).focusEmail, true)
 })
-
-test('proof-of-work error codes map to specific messages', () => {
-  assert.match(signupResult(403, 'pow_expired').message, /expired/)
-  assert.match(signupResult(403, 'pow_replayed').message, /expired/)
-  assert.match(signupResult(403, 'pow_invalid').message, /reload the page/)
-  assert.match(signupResult(400, 'pow_required').message, /reload the page/)
-  assert.equal(signupResult(400, 'pow_required').focusEmail, false)
-  assert.match(signupResult(403).message, /from vylnar\.app/)
-  assert.equal(signupResult(403, 'pow_invalid').confirmed, false)
-})
-
-test('the solver finds the number behind the challenge and hands the signature back unchanged', async () => {
-  for (const number of [0, 7, 20]) {
-    const challenge = issue(number)
-    const solution = await solveChallenge(challenge)
-    assert.deepEqual(solution, { algorithm: 'SHA-256', challenge: challenge.challenge, number, salt: challenge.salt, signature: challenge.signature })
-  }
-  // Spans several hashing batches.
-  const wide = issue(1300, 'bb'.repeat(16) + '?expires=1900000000', 2000)
-  assert.equal((await solveChallenge(wide)).number, 1300)
-})
-
-test('the solver rejects what the API would never issue, and can be aborted', async () => {
-  await assert.rejects(solveChallenge({ ...issue(), algorithm: 'SHA-1' }), /unsupported/)
-  await assert.rejects(solveChallenge({ ...issue(), maxnumber: 1e9 }), /unsupported/)
-  await assert.rejects(solveChallenge({ ...issue(), maxnumber: -1 }), /unsupported/)
-  await assert.rejects(solveChallenge({ ...issue(), challenge: '0'.repeat(64) }), /no solution/)
-  await assert.rejects(solveChallenge(issue(), AbortSignal.abort()), /aborted/)
-})
-
-test('a signup fetches a challenge, solves it and posts JSON with the answer and without credentials', async () => {
-  const { calls, send } = api([{ status: 202 }])
-  const result = await sendEarlyAccess(endpoint, payload, { send, solve: solver })
+test('one atomic JSON batch, no challenge fetch or credentials, no automatic retry', async () => {
+  const calls = []
+  const send = async (url, options) => { calls.push({ url, ...options }); return new Response(null, {status:202}) }
+  const result = await sendEarlyAccess(endpoint, payload, token, {send})
   assert.equal(result.confirmed, true)
-  assert.equal(calls.length, 2)
-  const [challenge, signup] = calls
-  assert.equal(challenge.url, endpoint + '/challenge')
-  assert.equal(challenge.method, 'GET')
-  assert.equal(signup.method, 'POST')
-  for (const call of calls) {
-    assert.equal(call.mode, 'cors')
-    assert.equal(call.credentials, 'omit')
-    assert.equal(call.redirect, 'error')
-  }
-  assert.equal(signup.headers['Content-Type'], 'application/json')
-  const expected = issue()
-  assert.deepEqual(JSON.parse(signup.body), {
-    ...payload,
-    pow: { algorithm: 'SHA-256', challenge: expected.challenge, number: 7, salt: expected.salt, signature: expected.signature },
-  })
-})
-
-test('an expired or replayed challenge is replaced once, then the failure is reported', async () => {
-  for (const code of ['pow_expired', 'pow_replayed']) {
-    const retried = api([{ status: 403, body: JSON.stringify({ error: code }) }, { status: 202 }], { challenges: [issue(3), issue(9)] })
-    const ok = await sendEarlyAccess(endpoint, payload, { send: retried.send, solve: solver })
-    assert.equal(ok.confirmed, true, code)
-    assert.equal(retried.calls.length, 4)
-    assert.deepEqual(retried.calls.filter(call => call.method === 'POST').map(call => JSON.parse(call.body).pow.number), [3, 9])
-
-    const twice = api([{ status: 403, body: JSON.stringify({ error: code }) }, { status: 403, body: JSON.stringify({ error: code }) }])
-    const failedTwice = await sendEarlyAccess(endpoint, payload, { send: twice.send, solve: solver })
-    assert.equal(failedTwice.confirmed, false)
-    assert.match(failedTwice.message, /expired/)
-    assert.equal(twice.calls.filter(call => call.method === 'POST').length, 2)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, endpoint)
+  assert.equal(calls[0].method, 'POST')
+  assert.equal(calls[0].mode, 'cors')
+  assert.equal(calls[0].credentials, 'omit')
+  assert.equal(calls[0].redirect, 'error')
+  assert.equal(calls[0].headers['Content-Type'], 'application/json')
+  assert.deepEqual(JSON.parse(calls[0].body), {...payload,turnstileToken:token})
+  for (const status of [400,403,429,503,500]) {
+    let attempts=0
+    const result=await sendEarlyAccess(endpoint,payload,token,{send:async()=>{attempts++;return new Response(null,{status})}})
+    assert.equal(result.confirmed,false);assert.equal(attempts,1)
   }
 })
-
-test('other API errors are reported with their own message and are not retried', async () => {
-  const cases = [
-    [{ status: 403, body: JSON.stringify({ error: 'pow_invalid' }) }, /reload the page/],
-    [{ status: 400, body: JSON.stringify({ error: 'pow_required' }) }, /reload the page/],
-    [{ status: 400 }, /Check your email/],
-    [{ status: 429 }, /Too many/],
-    [{ status: 503, body: JSON.stringify({ error: 'unavailable' }) }, /temporarily unavailable/],
-    [{ status: 500, body: 'not json' }, /couldn’t confirm/],
-  ]
-  for (const [answer, message] of cases) {
-    const { calls, send } = api([answer])
-    const result = await sendEarlyAccess(endpoint, payload, { send, solve: solver })
-    assert.equal(result.confirmed, false)
-    assert.match(result.message, message)
-    assert.equal(calls.filter(call => call.method === 'POST').length, 1)
-  }
+test('missing/oversize token and invalid consent/honeypot never post', async () => {
+  let calls=0
+  const send=async()=>{calls++;return new Response(null,{status:202})}
+  for (const invalid of ['', 'x'.repeat(2049)]) assert.equal((await sendEarlyAccess(endpoint,payload,invalid,{send})).confirmed,false)
+  assert.equal((await sendEarlyAccess(endpoint,{...payload,consent:false},token,{send})).confirmed,false)
+  assert.equal((await sendEarlyAccess(endpoint,{...payload,website:'bot'},token,{send})).confirmed,false)
+  assert.equal(calls,0)
 })
-
-test('when the challenge cannot be fetched nothing is posted, and collection being off reads as unavailable', async () => {
-  for (const [challenge, message] of [
-    [new Response(null, { status: 503 }), /temporarily unavailable/],
-    [new Response(null, { status: 429 }), /Too many/],
-    [new Response(null, { status: 403 }), /from vylnar\.app/],
-    [json({ unexpected: true }), /couldn’t confirm/],
-    [new Response('<html>', { status: 200 }), /couldn’t confirm/],
-  ]) {
-    const { calls, send } = api([], { challenges: [challenge] })
-    const result = await sendEarlyAccess(endpoint, payload, { send, solve: solver })
-    assert.equal(result.confirmed, false)
-    assert.match(result.message, message)
-    assert.equal(calls.some(call => call.method === 'POST'), false, 'no signup without a challenge')
-  }
+test('network rejection and timeout cannot confirm receipt or replay token', async () => {
+  let attempts=0
+  const failed=await sendEarlyAccess(endpoint,payload,token,{send:async()=>{attempts++;throw Error('synthetic failure')}})
+  assert.equal(failed.confirmed,false);assert.match(failed.message,/couldn’t confirm/);assert.equal(attempts,1)
+  let aborted=false
+  const result=await sendEarlyAccess(endpoint,payload,token,{send:async(_url,options)=>new Promise((_resolve,reject)=>{
+    options.signal.addEventListener('abort',()=>{aborted=true;reject(Error('synthetic abort'))},{once:true})
+  }),timeoutMs:5})
+  assert.equal(aborted,true);assert.equal(result.confirmed,false);assert.match(result.message,/timed out/)
 })
-
-test('a failing solver never posts the email', async () => {
-  const { calls, send } = api([{ status: 202 }])
-  const result = await sendEarlyAccess(endpoint, payload, { send, solve: async () => { throw new Error('no solution') } })
-  assert.equal(result.confirmed, false)
-  assert.equal(calls.some(call => call.method === 'POST'), false)
+test('Turnstile session isolates generations, expiration, error and cancellation', async () => {
+  const options=[], removed=[], tokens=[], statuses=[]
+  const container={clientWidth:280,replaceChildren(){}}
+  const api={render(_container,config){options.push(config);return 'id-'+options.length},remove(id){removed.push(id)}}
+  const session=verificationSession(container,x=>tokens.push(x),x=>statuses.push(x),async()=>api)
+  await session.open('dark')
+  assert.equal(options[0].action,'subscribe');assert.equal(options[0].theme,'dark');assert.equal(options[0].size,'compact');assert.equal(options[0]['response-field'],false)
+  options[0].callback('fixture-1');assert.equal(tokens.at(-1),'fixture-1')
+  options[0]['expired-callback']();assert.equal(tokens.at(-1),'')
+  options[0].callback('fixture-2');session.close();assert.equal(tokens.at(-1),'')
+  options[0].callback('stale');assert.equal(tokens.at(-1),'')
+  await session.open('light')
+  assert.equal(options[1].theme,'light');options[1].callback('new');assert.equal(tokens.at(-1),'new')
+  options[1]['error-callback']();assert.equal(tokens.at(-1),'')
+  session.close();assert.deepEqual(removed,['id-1','id-2'])
 })
-
-test('synthetic network failure leaves receipt unknown', async () => {
-  const result = await sendEarlyAccess(endpoint, payload, { send: async () => { throw Error('synthetic network failure') }, solve: solver })
-  assert.equal(result.confirmed, false)
-  assert.match(result.message, /couldn’t confirm/)
-})
-
-test('bounded request timeout aborts and cannot confirm receipt', async () => {
-  let aborted = false
-  const result = await sendEarlyAccess(endpoint, payload, {
-    send: async (_url, options) => new Promise((_resolve, reject) => {
-      options.signal.addEventListener('abort', () => { aborted = true; reject(Error('synthetic abort')) }, { once: true })
-    }),
-    timeoutMs: 5,
-    solve: solver,
-  })
-  assert.equal(aborted, true)
-  assert.equal(result.confirmed, false)
-  assert.match(result.message, /timed out/)
+test('closing before the async widget loads prevents stale render; failed script stays closed', async () => {
+  let resolve, renders=0
+  const tokens=[],statuses=[]
+  const session=verificationSession({clientWidth:320,replaceChildren(){}},x=>tokens.push(x),x=>statuses.push(x),()=>new Promise(r=>resolve=r))
+  const opening=session.open('light');session.close();resolve({render(){renders++;return'id'},remove(){}})
+  await opening;assert.equal(renders,0);assert.equal(tokens.at(-1),'')
+  const failed=verificationSession({clientWidth:320,replaceChildren(){}},x=>tokens.push(x),x=>statuses.push(x),async()=>{throw Error('offline')})
+  await failed.open('dark');assert.equal(tokens.at(-1),'');assert.match(statuses.at(-1),/unavailable/)
 })

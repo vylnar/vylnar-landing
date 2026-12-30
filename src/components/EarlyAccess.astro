@@ -4,17 +4,12 @@ import { availabilityLabel, platformEditions, platformNote, waitlistState } from
 import Icon from './Icon.astro'
 import Panel from './Panel.astro'
 import VerifyDialog from './VerifyDialog.astro'
+import { subscriptionUrl } from '../lib/subscription-config'
 const { eligible, defaultPlatform } = waitlistState()
 // The section is a waitlist: stop the build rather than render an empty form when all versions are released.
 if (eligible.length === 0) throw Error('No planned versions for the early access form')
-// Baked into the page at build time. Never a secret. The isolated direct TLS profile (pyrlyn/infra#170)
-// also accepts the same-origin relative path; the shared production proxy rejects it.
-const endpoint = import.meta.env.PUBLIC_EARLY_ACCESS_URL || 'https://api.vylnar.app/v1/early-access'
-if (endpoint !== '/v1/early-access') {
-  const url = new URL(endpoint)
-  if (url.pathname !== '/v1/early-access' || url.href !== url.origin + url.pathname ||
-    !(url.protocol === 'https:' || (url.protocol === 'http:' && url.hostname === '127.0.0.1'))) throw Error('Invalid registration endpoint')
-}
+// Public endpoint, selected at build time; only the approved production origin or loopback fixture.
+const endpoint = subscriptionUrl(import.meta.env.PUBLIC_EARLY_ACCESS_URL)
 ---
 <Panel id="early-access" titleId="early-access-title" title="Get Early Access" text="Enter your email and tell us which platforms you’re interested in.">
   <form class="panel-body" action={endpoint} data-url={endpoint} aria-labelledby="early-access-title">
@@ -43,15 +38,22 @@ if (endpoint !== '/v1/early-access') {
 <VerifyDialog/>
 <script>
   import { earlyAccessPayload, sendEarlyAccess } from '../lib/signup'
-  import { solveInWorker } from '../lib/pow-browser'
+  import { verificationSession } from '../lib/turnstile'
   const form = document.querySelector<HTMLFormElement>('#early-access form')!
   const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!
   const dialog = document.querySelector<HTMLDialogElement>('#verify')!
   const verification = dialog.querySelector('form')!
-  const human = dialog.querySelector<HTMLInputElement>('#human')!
   const consent = dialog.querySelector<HTMLInputElement>('#consent')!
   const proceed = dialog.querySelector<HTMLButtonElement>('button[type=submit]')!
   const status = form.querySelector<HTMLElement>('[role=status]')!
+  const securityStatus = dialog.querySelector<HTMLElement>('#security-status')!
+  let token = ''
+  let sending = false
+  const syncVerification = () => { proceed.disabled = !token || !verification.checkValidity() || sending }
+  const session = verificationSession(dialog.querySelector<HTMLElement>('#turnstile-widget')!,
+    value => { token = value; syncVerification() },
+    message => { securityStatus.textContent = message })
+
   const field = (name: string) => form.querySelector<HTMLInputElement>('#' + name)!
   const platformFields = Array.from(form.querySelectorAll<HTMLInputElement>('input[data-platform]'))
   const selectedPlatforms = () => platformFields.filter(input => input.checked).map(input => input.value)
@@ -92,27 +94,40 @@ if (endpoint !== '/v1/early-access') {
     })
   }
 
-  // Continue stays disabled until both boxes are checked. Every request is verified anew; consent is kept for a retry.
-  const syncVerification = () => { proceed.disabled = !verification.checkValidity() }
+  // Require genuine completed Turnstile and explicit processing consent.
   verification.addEventListener('change', syncVerification)
   for (const dismiss of dialog.querySelectorAll('[data-dismiss]')) dismiss.addEventListener('click', () => dialog.close())
+  dialog.addEventListener('close', () => session.close())
   verification.onsubmit = event => {
     event.preventDefault()
-    if (!verification.reportValidity()) return
-    dialog.close() // returns focus to the control that opened the dialog
-    void send()
+    if (sending || !token || !verification.reportValidity()) return
+    const freshToken = token
+    session.close() // clears token and widget immediately, cannot be reused
+    dialog.close()
+    void send(freshToken)
   }
   form.onsubmit = event => {
     event.preventDefault()
     validatePlatforms()
-    if (button.disabled || !form.reportValidity()) return
-    human.checked = false
-    syncVerification()
+    if (sending || button.disabled || !form.reportValidity()) return
+    if (field('website').value !== '') {
+      status.textContent = 'We couldn’t verify your request. Please try again.'
+      return
+    }
     dialog.showModal()
+    void session.open(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+    syncVerification()
   }
 
-  async function send() {
-    const payload = earlyAccessPayload(field('email').value, consent.checked, field('website').value, selectedPlatforms())
+  async function send(freshToken: string) {
+    let payload
+    try {
+      payload = earlyAccessPayload(field('email').value, consent.checked, field('website').value, selectedPlatforms())
+    } catch {
+      status.textContent = 'Check your email address, selected platforms and consent, then try again.'
+      return
+    }
+    sending = true
     // Disabling the active control moves focus to the document body.
     // Restore it on completion only if the user did not move elsewhere.
     const restoreFocus = form.contains(document.activeElement)
@@ -122,7 +137,7 @@ if (endpoint !== '/v1/early-access') {
     const inputs = form.querySelectorAll('input')
     inputs.forEach(input => input.disabled = true)
     try {
-      const result = await sendEarlyAccess(form.dataset.url!, payload, { solve: solveInWorker })
+      const result = await sendEarlyAccess(form.dataset.url!, payload, freshToken)
       status.textContent = result.message
       if (result.confirmed) {
         form.reset()
@@ -131,6 +146,7 @@ if (endpoint !== '/v1/early-access') {
         focusTarget = status
       } else if (result.focusEmail) focusTarget = field('email')
     } finally {
+      sending = false
       inputs.forEach(input => input.disabled = false)
       button.disabled = false
       if (restoreFocus && document.activeElement === document.body) focusTarget.focus()

@@ -62,3 +62,22 @@ test('every inline script on a page is admitted by its hash', async () => {
     }
   }
 })
+
+
+test('only signup preview permits exact API and official Turnstile script/frame', async () => {
+  const html = await readFile('build/signup-preview/index.html', 'utf8')
+  const {directives}=policyOf(html)
+  assert.deepEqual(directives.get('connect-src'), ["'self'", 'https://subscriptions.pyrlyn.dev'])
+  assert.deepEqual(directives.get('frame-src'), ['https://challenges.cloudflare.com'])
+  const script=directives.get('script-src') ?? []
+  assert.ok(script.includes("'self'") && script.includes('https://challenges.cloudflare.com'))
+  for (const source of script) assert.ok(source === "'self'" || source === 'https://challenges.cloudflare.com' || /^'sha256-[A-Za-z0-9+/=]+'$/.test(source))
+  assert.ok(!script.includes("'unsafe-inline'") && !script.includes("'unsafe-eval'"))
+  assert.ok(!html.includes('<script src="https://challenges.cloudflare.com'), 'official widget is loaded lazily by the local script')
+  assert.ok(html.includes('https://subscriptions.pyrlyn.dev/v1/subscriptions'))
+  for (const file of await pages('build/site')) {
+    const normal=policyOf(await readFile(file,'utf8')).directives
+    assert.ok(![...normal.values()].flat().includes('https://challenges.cloudflare.com'))
+    assert.ok(![...normal.values()].flat().includes('https://subscriptions.pyrlyn.dev'))
+  }
+})

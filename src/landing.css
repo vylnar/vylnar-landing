@@ -155,8 +155,8 @@ label.chip:hover { border-color:var(--check-border) }
 .shield-body { filter:drop-shadow(0 6px 7px #5b6bff4d) }
 .verify h2 { font:var(--w-heading) var(--t-dialog) 'Reddit Sans Variable',system-ui,sans-serif; margin-top:12px }
 .verify-text { font:400 var(--t-verify,1.5rem/31px) 'Reddit Sans Variable',system-ui,sans-serif; max-width:450px; margin-top:8px }
-.human { display:flex; align-items:center; gap:36px; width:100%; min-height:92px; margin-top:29px; padding:0 42px; border:1.5px solid var(--field-border); border-radius:16px; background:var(--field); font:600 1.4375rem/30px 'Reddit Sans Variable',system-ui,sans-serif; cursor:pointer }
-.human input[type=checkbox] { width:42px; height:42px; border-width:2.5px; border-radius:8px }
+.human { display:flex; align-items:center; justify-content:center; width:100%; min-height:80px; margin-top:29px; border:1.5px solid var(--field-border); border-radius:16px; background:var(--field); padding:8px }
+.security-status { margin:7px 0 0; min-height:1.3em; font-size:0.9rem; color:var(--copy) }
 .consent { display:flex; align-items:flex-start; gap:14px; margin-top:20px; text-align:left; font-size:1rem; line-height:1.4; color:var(--copy); cursor:pointer }
 .verify-privacy { align-self:flex-start; margin:6px 0 0 38px }
 .verify-privacy a { color:var(--link); font-weight:600; text-decoration:underline; text-underline-offset:.25em }
@@ -228,8 +228,7 @@ label.chip:hover { border-color:var(--check-border) }
   .closing-links li+li::before { display:none }
   .closing-links a { min-height:44px }
   .verify form,:root[data-theme=dark] .verify form { padding:32px 20px 24px }
-  .human { gap:20px; min-height:72px; padding:0 20px; margin-top:20px }
-  .human input[type=checkbox] { width:32px; height:32px }
+  .human { min-height:72px; padding:8px; margin-top:20px }
   .verify-text,:root[data-theme=dark] .verify-text { font-size:1.125rem; line-height:1.4 }
   .verify-actions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
   .verify-actions .button { padding:0 8px }

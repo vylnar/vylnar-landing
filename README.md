@@ -44,30 +44,18 @@ With the switch on, the panel under the hero (src/components/EarlyAccess.astro) 
 The header CTA focuses its email field, and scrolls only when the field is outside the viewport. Links on other pages lead
 to the same form.
 
-A valid form opens the "Verify you’re human" dialog (src/components/VerifyDialog.astro). Continue is enabled only when both
-"I am human" and the consent to store the email and platforms are checked. Cancel, Close and Escape send nothing and keep the
-entered values. "I am human" is asked again for every attempt. No request of any kind, the proof-of-work challenge included,
-is made before Continue. The checkbox is a confirmation step; the actual spam protection is the proof of work below.
+A valid form opens the "Verify you’re human" dialog (src/components/VerifyDialog.astro).
+Continue requires a fresh Turnstile token and checked processing consent. Cancel, Close and
+Escape send no signup request and preserve entered values. The widget loads only when
+the dialog opens; it does not receive the email or platform choices.
 
-The form never submits natively: it has no `method` (so a native submit would be
-a GET, and the inputs have no `name`), the submit button is disabled until the
-client script enables it, and a `<noscript>` note asks to enable JavaScript. After
-the verification the script solves a proof-of-work challenge (below) and sends one `fetch` POST with
-`Content-Type: application/json`, `mode: 'cors'` and `credentials: 'omit'`:
-
-```json
-{"email":"you@example.com","consent":true,"consent_version":"early-access-v2","website":"","platforms":["macos","windows","linux"],
- "pow":{"algorithm":"SHA-256","challenge":"<hex>","number":12345,"salt":"<hex>?expires=<unix>","signature":"<hex>"}}
-```
-
-These are the field names of the `vylnar-api early-access` handler
-(`internal/earlyaccess/signup.go`). `website` is the honeypot and must be empty.
-Consent v2 covers the email address and chosen platform interests. The form sends
-an explicit array of 1–3 distinct lowercase values from `macos`, `windows`,
-and `linux`; macOS is initially selected, and the visitor can deselect it or
-choose multiple versions. Legacy v1 requests omit `platforms` and default to
-macOS; do not send v2 before the backend platform-interest migration and
-contract are deployed.
+The form never submits natively: it has no `method` and the inputs have no `name`;
+the submit button is disabled until the client script enables it, and a `<noscript>`
+note asks to enable JavaScript. After verification it sends one JSON POST with
+`mode: 'cors'` and `credentials: 'omit'`. Consent v2 covers the email and selected
+platforms. The distinct lowercase platform slugs are `macos`, `windows`, and
+`linux`; macOS is initially selected, and visitors can select other versions.
+The approved endpoint and payload are documented below.
 
 Platform availability is independent (`src/lib/platforms.ts`). All versions
 remain Coming Soon in the committed configuration. After an independently
@@ -83,47 +71,44 @@ describes the previous landing it came from.
 The post-macOS-release variant is a design reference only, not current release
 availability.
 
-The endpoint is `action` and `data-url` on the form. It defaults to
-`https://api.vylnar.app/v1/early-access` and is configurable at build time with
-`PUBLIC_EARLY_ACCESS_URL` (Docker build argument of the same name): an absolute
-HTTPS URL with the exact path `/v1/early-access`, or `http://127.0.0.1` for local
-integration. The isolated direct TLS profile in pyrlyn/infra#170 also supports
-an explicit relative `/v1/early-access` override. The shared production proxy
-rejects this relative path. Never put secrets in this value.
+The endpoint is `action` and `data-url` on the form. The approved production
+endpoint is `https://subscriptions.pyrlyn.dev/v1/subscriptions`. Only that exact
+URL or an isolated `http://127.0.0.1:<port>/v1/subscriptions` fixture override is
+accepted at build time through `PUBLIC_EARLY_ACCESS_URL`. No secrets belong in
+this value. Keep `PUBLIC_EARLY_ACCESS_ENABLED=false` for closed collection
+and enable it explicitly for the reviewed production preview.
 
-For local integration, build with PUBLIC_EARLY_ACCESS_ENABLED=true and
-PUBLIC_EARLY_ACCESS_URL=http://127.0.0.1:8788/v1/early-access and preview
-at http://127.0.0.1:4321. Use an isolated test endpoint that allows this
-origin and synthetic addresses under example.test only.
+### Spam protection and consent
 
-### Spam protection
+Cloudflare Turnstile is loaded from `https://challenges.cloudflare.com` only
+when the visitor opens the verification dialog. The official explicit-render
+widget uses the public Vylnar sitekey and action `subscribe`. No fake human
+checkbox, separate proof-of-work request, third-party analytics, cookies sent by
+our signup request, or direct database credential is used. A failed, expired,
+or cancelled widget cannot submit; a retry opens a new verification session.
+Only a completed challenge and checked processing consent enable Continue.
 
-The API accepts a signup only with a solved, fresh, unused proof-of-work challenge (vylnar-api
-`docs/early-access.md`, "Spam protection"). After the verification dialog the form:
+The form sends exactly one JSON POST per attempt to the approved endpoint:
 
-1. `GET <endpoint>/challenge` (CORS, no cookies). A `503` here means collection is off, and the form says so without
-   posting anything.
-2. Solves it in a same-origin Web Worker (`src/lib/pow.worker.ts`; `src/lib/pow.ts` is the solver):
-   find `n` in `0..maxnumber` with `SHA-256(salt + n) == challenge`. Roughly a second at most. If workers are
-   unavailable it falls back to the main thread in batches. No third-party script or request, no cookies.
-3. POSTs the answer as `pow`. On `403` with `pow_expired` or `pow_replayed` it fetches a fresh challenge and
-   retries once.
+```json
+{"email":"fixture@example.test","domain":"vylnar.app","slugs":["windows","linux"],"consent":true,"consent_version":"early-access-v2","website":"","turnstileToken":"synthetic-fixture-token"}
+```
 
-Only 202 confirms receipt, including duplicates. The status line (`role="status"`)
-shows friendly messages for 400 (check email, platforms and consent), 403 (request not
-accepted from this page, or a failed or expired security check), 413 (request too large), 415 (unexpected format),
-429 (too many requests) and 503 (temporarily unavailable; the API uses it for
-storage failures). Network and timeout errors cannot confirm receipt and preserve
-the input for retry; a 202 resets it. A rejected CORS request may not expose an
-HTTP status to the browser. While sending, the inputs and button are disabled.
+The API records selected platforms atomically after validation. A token is used
+once; network failures never automatically retry a potentially consumed token.
+Only HTTP 202 confirms receipt (including duplicates). Invalid input,
+verification failure, rate limits, unavailable service, timeouts and other
+network errors have accessible status messages; input and consent are preserved
+for a manual retry, while confirmed receipt resets them. A nonempty honeypot
+blocks submission. This is **early access only**, not marketing or billing.
 
-Deploying the new form needs the compatible v2 Vylnar API and its
-platform-interest migration deployed at api.vylnar.app first, with the privacy,
-retention and deletion policies approved (vylnar-api
-`docs/early-access.md`). The release guard in pyrlyn/infra#173 requires every
-enabled form to target `https://api.vylnar.app/v1/early-access` through `action`
-and `data-url`, and blocks the landing until the API responds. In a full release
-the API is deployed before the landing.
+The static Coming Soon build does not load Turnstile or collect anything.
+The enabled preview retains hash-based CSP, adding only the exact API connect
+origin and official Turnstile script/frame origin. Before release, use isolated
+fixtures to verify pending/success/error/expired/cancelled states, no request
+before verification, exact platform batch and consent v2, and CSP. Do not
+submit test records to production. Verify the current central API and approved
+Access/retention policy before enabling production collection.
 
 ## Performance
 
@@ -190,13 +175,13 @@ Both images use nginxinc/nginx-unprivileged:1.30.6-alpine pinned by digest
 port 8080, have a HEALTHCHECK on GET /healthz and send the headers in
 docker/static/security-headers.conf on every response.
 
-Every page also carries a Content Security Policy as a `<meta http-equiv>` tag that Astro generates at
-build time (`security.csp` in astro.config.mjs): `default-src 'self'`, scripts only from this origin or
-by SHA-256 hash of Astro's own inline scripts, `connect-src` limited to this origin and the early access
-API origin. Third-party scripts, analytics loaders included, cannot run without a reviewed change to that
-policy. Do not add `is:inline` scripts with a body (Astro does not hash them); put such code in `public/`
-as a same-origin file, like `public/theme.js`. tests/csp.test.mjs checks the policy and that every
-inline script is hashed, and the browser test fails on any CSP violation.
+Every page also carries a hash-based Content Security Policy as a `<meta http-equiv>` tag that
+Astro generates at build time (`security.csp` in astro.config.mjs). Default builds admit only
+same-origin scripts and hashes of Astro's inline scripts. Enabled builds additionally permit
+the exact central API connect origin and the official Turnstile script/frame origin. Analytics
+and other third-party origins remain prohibited. Do not add `is:inline` scripts with a body
+(Astro does not hash them); put such code in `public/` as a same-origin file, like
+`public/theme.js`. tests/csp.test.mjs checks both policies, and browser fixture tests check CSP.
 
 ```sh
 docker build -t vylnar-preview .
@@ -204,14 +189,15 @@ docker build -f docker/static/Dockerfile --build-context conf=docker/static -t v
 docker run --rm --read-only --tmpfs /tmp --cap-drop ALL -p 127.0.0.1:8080:8080 vylnar-preview
 ```
 
-Only after rollout approval, serve over HTTPS and route the exact signup
-path to the separately approved backend before the static origin. For
-a separate API origin, set PUBLIC_EARLY_ACCESS_URL to its full HTTPS endpoint
-at build time (Docker build argument of the same name). Never put secrets in
-this value. Verify CORS, proxy IP handling, body logging restrictions,
-rate limits, retention and consent text before collection. Roll back by
-disabling the route and reverting the static artifact. No deployment workflow
-or email service is included.
+Only after rollout approval, serve over HTTPS and ensure the separately approved central
+subscription backend is ready. Keep the exact production endpoint in `PUBLIC_EARLY_ACCESS_URL`
+and never put secrets in this value. Verify CORS, proxy IP handling, body logging restrictions,
+rate limits, retention and consent before collection. Roll back by disabling collection and
+reverting the static artifact. No email service is included.
+
+A temporary, manually dispatched [Cloudflare static Worker workflow](docs/cloudflare-static.md)
+can upload a preview version or deploy the verified enabled signup artifact with the approved
+central endpoint. It never runs on push or pull request or changes any custom domain or DNS record.
 
 ## Provenance
 
@@ -237,10 +223,11 @@ mise run ci:check   # regenerate and fail when a workflow differs from the commi
 | `test.yml` | push to `main`, pull requests, manual, `/ci` | `config / cue` (generated workflows match `ci/cue`) and `typecheck`, then `test` (`mise run ci`: type-check, build, browser and axe tests), then `docker-build.yml` (not on push) |
 | `ci-command.yml` | comment on a pull request | Starts `test.yml` for a `/ci`, `run ci` or `запусти ci` comment |
 | `docker-build.yml` | push to `main`, `test.yml`, manual | Builds `vylnar-landing:<sha12>` with the production build arguments, checks it, builds the static image. On push to `main` and manual runs it uploads `vylnar-landing-<sha12>-amd64.tar.gz` (a `docker save` archive) as the `vylnar-landing-image` artifact for the infra deploy |
+| `cloudflare-static.yml` | manual on `main` only | Tests both static variants, then uploads the tested enabled signup build to the separately provisioned Worker. No DNS changes. |
 
 A failed job stops the rest. A pull request starts CI once, when it is opened, reopened or marked ready for review;
 drafts and later pushes start nothing. After that, someone with write access comments `/ci` to run it for the last commit.
 
 Production build arguments (public, never secrets): `GA_MEASUREMENT_ID=off`, empty `POSTHOG_KEY`,
-`PUBLIC_EARLY_ACCESS_URL=https://api.vylnar.app/v1/early-access`. No secret is used by CI and no image is pushed to a
-registry; deployment is done from pyrlyn/infra (`docs/vylnar-landing.md`).
+`PUBLIC_EARLY_ACCESS_URL=https://subscriptions.pyrlyn.dev/v1/subscriptions`. No secret is used by CI and no image is pushed to a
+registry; regular origin deployment is done from pyrlyn/infra (`docs/vylnar-landing.md`). The separately scoped manual Cloudflare workflow uses only its explicit deployment secret.

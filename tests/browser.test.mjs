@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { preview } from 'astro'
 import { mkdir } from 'node:fs/promises'
@@ -7,11 +6,28 @@ import { chromium } from 'playwright-core'
 import AxeBuilder from '@axe-core/playwright'
 
 const screenshots = 'build/screenshots'
-// A proof-of-work challenge as the API issues it: SHA-256(salt + decimal number), a small search space.
-function powChallenge(number) {
-  const salt = 'cd'.repeat(16) + '?expires=1900000000'
-  const challenge = createHash('sha256').update(salt + number).digest('hex')
-  return { algorithm: 'SHA-256', challenge, maxnumber: 40, salt, signature: 'e'.repeat(64) }
+// Local, intercepted fixture only: no actual Turnstile challenge or production POST.
+const turnstileScript = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+async function mockTurnstile(page) {
+  const requests = []
+  await page.route(turnstileScript, route => {
+    requests.push(route.request().url())
+    return route.fulfill({ status: 200, contentType: 'application/javascript', body: `
+      let generation=0; const widgets = new Map();
+      window.turnstile = {
+        render(container, options) {
+          const id='widget-'+(++generation); widgets.set(id, {container, options});
+          window.fixtureWidget = options;
+          const button=document.createElement('button'); button.type='button';
+          button.textContent='Complete fixture security check';
+          button.onclick=()=>options.callback('fixture-token-'+generation);
+          container.append(button); return id;
+        },
+        remove(id) { const item=widgets.get(id); if(item) item.container.replaceChildren(); widgets.delete(id); }
+      };
+    ` })
+  })
+  return requests
 }
 // build/signup-preview is the opt-in build (PUBLIC_EARLY_ACCESS_ENABLED=true), made by `pnpm run build:signup-preview`
 // before the tests; build/site is the default Coming Soon artifact and stays without registration.
@@ -23,14 +39,14 @@ async function assertAccessible(page) {
 const dialog = page => page.getByRole('dialog', { name: 'Verify you’re human' })
 /** Completes the verification dialog that a valid form opens. */
 async function verify(page) {
-  await dialog(page).getByRole('checkbox', { name: 'I am human' }).check()
+  await dialog(page).getByRole('button', { name: 'Complete fixture security check' }).click()
   await page.locator('#consent').check()
   await dialog(page).getByRole('button', { name: 'Continue' }).click()
 }
 test('default build has no active registration on the landing or Docs', async t => {
   const server = await preview({ server: { host: '127.0.0.1', port: 14320 } })
   t.after(() => server.stop())
-  const browser = await chromium.launch({ channel: 'chrome' })
+  const browser = await chromium.launch(process.env.TEST_CHROME_PATH ? { executablePath: process.env.TEST_CHROME_PATH } : { channel: 'chrome' })
   t.after(() => browser.close())
   const context = await browser.newContext({ baseURL: 'http://127.0.0.1:' + server.port, viewport: { width: 1511, height: 1041 } })
   const page = await context.newPage()
@@ -66,7 +82,7 @@ test('production preview', async t => {
   const server = await preview({ outDir: signupPreview, server: { host: '127.0.0.1', port: 14321 } })
   t.after(() => server.stop())
   const baseURL = 'http://127.0.0.1:' + server.port
-  const browser = await chromium.launch({ channel: 'chrome' })
+  const browser = await chromium.launch(process.env.TEST_CHROME_PATH ? { executablePath: process.env.TEST_CHROME_PATH } : { channel: 'chrome' })
   t.after(() => browser.close())
   await mkdir(screenshots, { recursive: true })
   for (const [width, height] of [[1511,1041],[390,844],[320,700],[834,1112],[1024,768]]) {
@@ -126,7 +142,7 @@ test('production preview', async t => {
       }
     }
   })
-  const endpoint = 'https://api.vylnar.app/v1/early-access'
+  const endpoint = 'https://subscriptions.pyrlyn.dev/v1/subscriptions'
   await t.test('Get Early Access links focus the one form without a needless page jump', async () => {
     const page = await browser.newPage({ baseURL })
     await page.goto('/')
@@ -186,7 +202,8 @@ test('production preview', async t => {
       const context = await browser.newContext({ baseURL, viewport: { width, height }, colorScheme })
       const page = await context.newPage()
       const requests = []
-      await page.route(/\/v1\/early-access/, route => { requests.push(route.request().url()); return route.abort() })
+      const widgetRequests = await mockTurnstile(page)
+      await page.route(/\/v1\/subscriptions/, route => { requests.push(route.request().url()); return route.abort() })
       await page.goto('/')
       const submit = page.locator('#early-access button[type=submit]')
       await submit.click()
@@ -195,13 +212,14 @@ test('production preview', async t => {
       await page.keyboard.press('Enter')
       await dialog(page).waitFor()
       const proceed = dialog(page).getByRole('button', { name: 'Continue' })
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'human')
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'consent')
+      await dialog(page).getByRole('button', {name:'Complete fixture security check'}).waitFor()
       assert.equal(await proceed.isDisabled(), true)
       await assertAccessible(page)
       assert.ok(await dialog(page).evaluate(el => el.scrollWidth <= el.clientWidth))
-      await page.keyboard.press('Space')
-      assert.equal(await proceed.isDisabled(), true, 'consent is required as well')
-      await page.locator('#consent').press('Space')
+      await page.locator('#consent').check()
+      assert.equal(await proceed.isDisabled(), true, 'a real token is required as well')
+      await dialog(page).getByRole('button', {name:'Complete fixture security check'}).click()
       assert.equal(await proceed.isDisabled(), false)
       // The page behind a modal dialog cannot take focus.
       for (let i = 0; i < 8; i++) {
@@ -213,7 +231,7 @@ test('production preview', async t => {
       assert.equal(await page.evaluate(() => document.activeElement.id), 'email', 'focus returns to where it was')
       for (const name of ['Cancel', 'Close']) {
         await submit.click()
-        assert.equal(await page.locator('#human').isChecked(), false, 'every attempt is verified again')
+        assert.equal(await dialog(page).getByRole('button', {name:'Continue'}).isDisabled(), true, 'every attempt needs a fresh token')
         assert.equal(await page.locator('#consent').isChecked(), true)
         await dialog(page).getByRole('button', { name }).click()
         assert.equal(await dialog(page).count(), 0)
@@ -221,6 +239,7 @@ test('production preview', async t => {
       }
       assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
       assert.deepEqual(requests, [])
+      assert.equal(widgetRequests.length, 1, 'lazy script is loaded once then reused for fresh widgets')
       await context.close()
     }
   })
@@ -239,158 +258,103 @@ test('production preview', async t => {
     }
     await context.close()
   })
-  await t.test('signup sends one JSON fetch; loading, success and error states', async () => {
+  await t.test('signup sends one atomic JSON batch; loading, success and errors', async () => {
     const page = await browser.newPage({ baseURL })
+    const widgetRequests = await mockTurnstile(page)
     const posts = []
-    const challenges = []
     let release
     let pending
-    const statuses = [202, 400, 403, 413, 415, 429, 503, 500]
-    // Cross-origin JSON POST: answer the CORS preflight and expose the response to the page.
+    const statuses = [202,400,403,413,415,429,503,500]
     const cors = { 'access-control-allow-origin': baseURL, 'access-control-allow-methods': 'POST',
       'access-control-allow-headers': 'Content-Type' }
-    await page.route('**/v1/early-access/challenge', async route => {
+    await page.route(endpoint, async route => {
       const req = route.request()
-      challenges.push({ url: req.url(), method: req.method(), cookie: req.headers().cookie })
-      await route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(powChallenge(12)) })
-    })
-    await page.route('**/v1/early-access', async route => {
-      const req = route.request()
-      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
-      posts.push({ url: req.url(), method: req.method(), type: req.headers()['content-type'], body: req.postDataJSON() })
+      if (req.method() === 'OPTIONS') return route.fulfill({status:204,headers:cors})
+      posts.push({url:req.url(),method:req.method(),type:req.headers()['content-type'],cookie:req.headers().cookie,body:req.postDataJSON()})
       await pending
-      await route.fulfill({ status: statuses[posts.length - 1], headers: cors })
+      await route.fulfill({status:statuses[posts.length-1],headers:cors})
     })
     await page.goto('/')
+    assert.equal(widgetRequests.length,0,'no Turnstile request before opening verification')
     await page.locator('.header-cta').click()
     await page.keyboard.type('test@example.test')
     const submit = page.locator('#early-access form button[type=submit]')
     const status = page.locator('#early-access [role=status]')
     await page.locator('#platform-macos').uncheck()
     await submit.click()
-    assert.equal(await dialog(page).count(), 0)
-    assert.equal(challenges.length, 0, 'no challenge before a platform is selected')
-    assert.equal(await page.locator('#platform-macos').evaluate(input => input.validationMessage), 'Select at least one platform.')
-    assert.equal(await status.getAttribute('aria-live'), 'polite')
-    const messages = [
-      /was received/, /Check your email/, /couldn’t accept your request/, /request is too large/, /reload the page/,
-      /Too many/, /temporarily unavailable/, /couldn’t confirm/,
-    ]
-    for (const [index, message] of messages.entries()) {
-      // Hold this attempt's response until the loading state has been checked.
-      pending = new Promise(resolve => { release = resolve })
+    assert.equal(await dialog(page).count(),0)
+    assert.equal(widgetRequests.length,0)
+    assert.equal(await page.locator('#platform-macos').evaluate(input=>input.validationMessage),'Select at least one platform.')
+    assert.equal(await status.getAttribute('aria-live'),'polite')
+    const messages=[/was received/,/Check your email/,/couldn’t accept your request/,/request is too large/,/reload the page/,/Too many/,/temporarily unavailable/,/couldn’t confirm/]
+    for (const [index,message] of messages.entries()) {
+      pending=new Promise(resolve=>{release=resolve})
       await page.locator('#email').fill('test@example.test')
       await page.locator('#platform-macos').uncheck()
       await page.locator('#platform-windows').check()
       await page.locator('#platform-linux').check()
-      await submit.press('Enter')
-      await dialog(page).waitFor()
-      assert.equal(challenges.length, index, 'no challenge before the verification')
+      await submit.press('Enter');await dialog(page).waitFor()
+      assert.equal(posts.length,index,'no POST before a verified token and consent')
       await verify(page)
       await status.getByText('Sending your request…').waitFor()
-      assert.ok(await submit.isDisabled())
-      assert.ok(await page.locator('#email').isDisabled())
-      assert.ok(await page.locator('#platform-windows').isDisabled())
-      assert.ok(await page.locator('#platform-linux').isDisabled())
-      release()
-      await status.getByText(message).waitFor()
-      assert.equal(posts.length, index + 1)
+      assert.ok(await submit.isDisabled());assert.ok(await page.locator('#email').isDisabled())
+      assert.ok(await page.locator('#platform-windows').isDisabled());assert.ok(await page.locator('#platform-linux').isDisabled())
+      release();await status.getByText(message).waitFor()
+      assert.equal(posts.length,index+1)
       assert.ok(!(await submit.isDisabled()))
-      assert.equal(await page.locator('#platform-macos').isChecked(), index === 0)
-      assert.equal(await page.locator('#platform-windows').isChecked(), index !== 0)
-      assert.equal(await page.locator('#platform-linux').isChecked(), index !== 0)
+      assert.equal(await page.locator('#platform-macos').isChecked(),index===0)
+      assert.equal(await page.locator('#platform-windows').isChecked(),index!==0)
+      assert.equal(await page.locator('#platform-linux').isChecked(),index!==0)
     }
-    assert.equal(challenges.length, messages.length, 'one challenge per attempt')
-    for (const challenge of challenges) {
-      assert.equal(challenge.url, endpoint + '/challenge')
-      assert.equal(challenge.method, 'GET')
-      assert.equal(challenge.cookie, undefined)
+    assert.equal(widgetRequests.length,1)
+    for (const [index,post] of posts.entries()) {
+      assert.equal(post.url,endpoint);assert.equal(post.method,'POST');assert.equal(post.type,'application/json');assert.equal(post.cookie,undefined)
+      assert.deepEqual(post.body,{email:'test@example.test',domain:'vylnar.app',slugs:['windows','linux'],consent:true,consent_version:'early-access-v2',website:'',turnstileToken:'fixture-token-'+(index+1)})
     }
-    const solved = powChallenge(12)
-    for (const post of posts) {
-      assert.equal(post.url, endpoint)
-      assert.equal(post.method, 'POST')
-      assert.equal(post.type, 'application/json')
-      assert.deepEqual(post.body, {email:'test@example.test',consent:true,consent_version:'early-access-v2',website:'',platforms:['windows','linux'],
-        pow:{algorithm:'SHA-256',challenge:solved.challenge,number:12,salt:solved.salt,signature:solved.signature}})
-    }
-    // The last attempt failed, so the entered values stay for a retry; a 202 resets them.
-    assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
+    assert.equal(await page.locator('#email').inputValue(),'test@example.test')
     await page.close()
   })
-  await t.test('an expired challenge is replaced once; a closed API stops before anything is posted', async () => {
-    const page = await browser.newPage({ baseURL })
-    const posts = []
-    let fetched = 0
-    let challengeStatus = 200
-    let signupAnswers = [403, 202]
-    const cors = { 'access-control-allow-origin': baseURL, 'access-control-allow-methods': 'POST',
-      'access-control-allow-headers': 'Content-Type' }
-    await page.route('**/v1/early-access/challenge', route => {
-      fetched++
-      return route.fulfill({ status: challengeStatus, headers: { ...cors, 'content-type': 'application/json' },
-        body: JSON.stringify(challengeStatus === 200 ? powChallenge(fetched) : { error: 'unavailable' }) })
-    })
-    await page.route('**/v1/early-access', route => {
-      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
-      posts.push(route.request().postDataJSON())
-      const status = signupAnswers.shift()
-      return route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' },
-        body: status === 403 ? JSON.stringify({ error: 'pow_expired' }) : '' })
+  await t.test('expired, errored and cancelled widget cannot post; fresh token permits retry', async () => {
+    const page=await browser.newPage({baseURL})
+    await mockTurnstile(page)
+    const posts=[]
+    const cors={'access-control-allow-origin':baseURL,'access-control-allow-methods':'POST','access-control-allow-headers':'Content-Type'}
+    await page.route(endpoint,route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:cors})
+      posts.push(route.request().postDataJSON());return route.fulfill({status:202,headers:cors})
     })
     await page.goto('/')
-    const submit = page.locator('#early-access form button[type=submit]')
-    const status = page.locator('#early-access [role=status]')
     await page.locator('#email').fill('test@example.test')
-    await submit.click()
-    await verify(page)
-    await status.getByText(/was received/).waitFor()
-    assert.deepEqual(posts.map(post => post.pow.number), [1, 2], 'a fresh challenge, solved again')
-    // Collection switched off at the proxy: the challenge request already answers 503.
-    posts.length = 0
-    challengeStatus = 503
-    await page.locator('#email').fill('test@example.test')
-    await submit.click()
-    await verify(page)
-    await status.getByText(/temporarily unavailable/).waitFor()
-    assert.equal(posts.length, 0)
-    await page.close()
-  })
-  await t.test('the proof of work runs in a same-origin Web Worker and makes no third-party request', async () => {
-    const page = await browser.newPage({ baseURL })
-    const workers = []
-    const requests = []
-    page.on('worker', worker => workers.push(worker.url()))
-    page.on('request', request => requests.push(request.url()))
-    const cors = { 'access-control-allow-origin': baseURL, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'Content-Type' }
-    await page.route('**/v1/early-access/challenge', route => route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(powChallenge(33)) }))
-    await page.route('**/v1/early-access', route => route.fulfill({ status: route.request().method() === 'OPTIONS' ? 204 : 202, headers: cors }))
-    await page.goto('/')
-    await page.locator('#email').fill('test@example.test')
-    await page.locator('#early-access form button[type=submit]').click()
-    await verify(page)
+    const submit=page.locator('#early-access form button[type=submit]')
+    await submit.click();await dialog(page).waitFor()
+    const complete=dialog(page).getByRole('button',{name:'Complete fixture security check'})
+    const proceed=dialog(page).getByRole('button',{name:'Continue'})
+    await page.locator('#consent').check();await complete.click();assert.equal(await proceed.isDisabled(),false)
+    await page.evaluate(()=>window.fixtureWidget['expired-callback']())
+    assert.equal(await proceed.isDisabled(),true)
+    await complete.click();await page.evaluate(()=>window.fixtureWidget['error-callback']())
+    assert.equal(await proceed.isDisabled(),true)
+    await dialog(page).getByRole('button',{name:'Cancel'}).click()
+    assert.equal(posts.length,0)
+    await submit.click();await verify(page)
     await page.locator('#early-access [role=status]').getByText(/was received/).waitFor()
-    assert.equal(workers.length, 1)
-    assert.ok(workers[0].startsWith(baseURL + '/_assets/'), workers[0])
-    const foreign = requests.filter(url => !url.startsWith(baseURL) && !url.startsWith(endpoint))
-    assert.deepEqual(foreign, [])
+    assert.equal(posts.length,1);assert.equal(posts[0].turnstileToken,'fixture-token-2')
     await page.close()
   })
-  await t.test('a network rejection does not confirm signup or discard the input', async () => {
-    const page = await browser.newPage({ baseURL })
-    await page.route(/\/v1\/early-access/, route => route.abort())
-    await page.goto('/')
-    await page.locator('#email').fill('test@example.test')
-    await page.locator('#platform-macos').uncheck()
-    await page.locator('#platform-linux').check()
+  await t.test('a network rejection does not confirm signup or discard input or consent', async () => {
+    const page=await browser.newPage({baseURL})
+    await mockTurnstile(page)
+    await page.route(endpoint,route=>route.abort())
+    await page.goto('/');await page.locator('#email').fill('test@example.test')
+    await page.locator('#platform-macos').uncheck();await page.locator('#platform-linux').check()
     await page.locator('#early-access form button[type=submit]').click()
     await verify(page)
     await page.locator('#early-access [role=status]').getByText(/couldn’t confirm/).waitFor()
-    assert.equal(await page.locator('#email').inputValue(), 'test@example.test')
-    assert.equal(await page.locator('#consent').isChecked(), true)
-    assert.equal(await page.locator('#platform-macos').isChecked(), false)
-    assert.equal(await page.locator('#platform-linux').isChecked(), true)
-    assert.equal(await page.locator('#early-access form button[type=submit]').isDisabled(), false)
+    assert.equal(await page.locator('#email').inputValue(),'test@example.test')
+    assert.equal(await page.locator('#consent').isChecked(),true)
+    assert.equal(await page.locator('#platform-macos').isChecked(),false)
+    assert.equal(await page.locator('#platform-linux').isChecked(),true)
+    assert.equal(await page.locator('#early-access form button[type=submit]').isDisabled(),false)
     await page.close()
   })
   await t.test('skip link, metadata, favicon routes and canonical sitemap', async () => {

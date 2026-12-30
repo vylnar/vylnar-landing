@@ -11,7 +11,7 @@ import (
 _buildArgs: [
 	"--build-arg GA_MEASUREMENT_ID=off",
 	"--build-arg POSTHOG_KEY=",
-	"--build-arg PUBLIC_EARLY_ACCESS_URL=https://api.vylnar.app/v1/early-access",
+	"--build-arg PUBLIC_EARLY_ACCESS_URL=https://subscriptions.pyrlyn.dev/v1/subscriptions",
 ]
 _imageTag: "vylnar-landing:${GITHUB_SHA::12}"
 _tarball:  "vylnar-landing-${GITHUB_SHA::12}-amd64.tar.gz"
