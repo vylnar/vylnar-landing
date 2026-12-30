@@ -177,10 +177,11 @@ docker/static/security-headers.conf on every response.
 
 Every page also carries a hash-based Content Security Policy as a `<meta http-equiv>` tag that
 Astro generates at build time (`security.csp` in astro.config.mjs). Default builds admit only
-same-origin scripts and hashes of Astro's inline scripts. Enabled builds additionally permit
-the exact central API connect origin and the official Turnstile script/frame origin. Analytics
-and other third-party origins remain prohibited. Do not add `is:inline` scripts with a body
-(Astro does not hash them); put such code in `public/` as a same-origin file, like
+same-origin scripts, hashes of Astro's inline scripts, and the precise Cloudflare Web Analytics
+beacon paths used by edge injection. Enabled builds additionally permit the exact central API
+connect origin and official Turnstile script/frame origin. Cloudflare's proxied beacon reports to
+same-origin `/cdn-cgi/rum`; app-managed analytics and other third-party origins remain prohibited.
+Do not add `is:inline` scripts with a body (Astro does not hash them); put such code in `public/` as a same-origin file, like
 `public/theme.js`. tests/csp.test.mjs checks both policies, and browser fixture tests check CSP.
 
 ```sh
