@@ -4,8 +4,12 @@ import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-// Every built page carries a hash-based CSP that admits only this origin's scripts, so an analytics
-// loader (googletagmanager.com, posthog.com) cannot run even if a bootstrap is rendered by mistake.
+// The edge may inject exactly Cloudflare's Web Analytics beacon. Other third-party
+// scripts (Google Analytics/PostHog etc.) remain blocked; Turnstile is signup-only.
+const beaconSources = [
+  'https://static.cloudflareinsights.com/beacon.min.js',
+  'https://static.cloudflareinsights.com/beacon.min.js/',
+]
 
 async function pages(dir) {
   const out = []
@@ -28,7 +32,13 @@ function policyOf(html) {
   return { directives, index: match.index }
 }
 
-test('every page has a CSP before its first script that allows no third-party script', async () => {
+function assertScriptSources(script, enabled, file) {
+  const expected = ["'self'", ...beaconSources, ...(enabled ? ['https://challenges.cloudflare.com'] : [])]
+  // Exact allowlist: no entire-host exception, wildcard, unsafe-inline or unsafe-eval.
+  assert.deepEqual(script.filter(source => !/^'sha256-[A-Za-z0-9+/=]+'$/.test(source)), expected, file)
+}
+
+test('every default page permits only self, hashes and Cloudflare beacon paths', async () => {
   const files = await pages('build/site')
   assert.ok(files.length > 0)
   for (const file of files) {
@@ -42,18 +52,16 @@ test('every page has a CSP before its first script that allows no third-party sc
     assert.deepEqual(directives.get('default-src'), ["'self'"], file)
     assert.deepEqual(directives.get('object-src'), ["'none'"], file)
     const script = directives.get('script-src') ?? []
-    assert.ok(script.includes("'self'"), file)
-    for (const source of script) {
-      assert.ok(source === "'self'" || /^'sha256-[A-Za-z0-9+/=]+'$/.test(source), `${file}: unexpected script source ${source}`)
-    }
-    assert.ok(!script.includes("'unsafe-inline'") && !script.includes("'unsafe-eval'"), file)
-    const connect = directives.get('connect-src') ?? []
-    assert.ok(!connect.some((source) => /googletagmanager|google-analytics|posthog/.test(source)), file)
+    assertScriptSources(script, false, file)
+    assert.deepEqual(directives.get('connect-src'), ["'self'"], file)
+    assert.equal(directives.has('frame-src'), false, file)
+    assert.ok(![...directives.values()].flat().includes('https://challenges.cloudflare.com'), file)
+    assert.ok(![...directives.values()].flat().includes('https://subscriptions.pyrlyn.dev'), file)
   }
 })
 
 test('every inline script on a page is admitted by its hash', async () => {
-  for (const file of await pages('build/site')) {
+  for (const file of [...await pages('build/site'), ...await pages('build/signup-preview')]) {
     const html = await readFile(file, 'utf8')
     const script = policyOf(html).directives.get('script-src') ?? []
     for (const match of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
@@ -64,20 +72,17 @@ test('every inline script on a page is admitted by its hash', async () => {
 })
 
 
-test('only signup preview permits exact API and official Turnstile script/frame', async () => {
-  const html = await readFile('build/signup-preview/index.html', 'utf8')
-  const {directives}=policyOf(html)
-  assert.deepEqual(directives.get('connect-src'), ["'self'", 'https://subscriptions.pyrlyn.dev'])
-  assert.deepEqual(directives.get('frame-src'), ['https://challenges.cloudflare.com'])
-  const script=directives.get('script-src') ?? []
-  assert.ok(script.includes("'self'") && script.includes('https://challenges.cloudflare.com'))
-  for (const source of script) assert.ok(source === "'self'" || source === 'https://challenges.cloudflare.com' || /^'sha256-[A-Za-z0-9+/=]+'$/.test(source))
-  assert.ok(!script.includes("'unsafe-inline'") && !script.includes("'unsafe-eval'"))
-  assert.ok(!html.includes('<script src="https://challenges.cloudflare.com'), 'official widget is loaded lazily by the local script')
-  assert.ok(html.includes('https://subscriptions.pyrlyn.dev/v1/subscriptions'))
-  for (const file of await pages('build/site')) {
-    const normal=policyOf(await readFile(file,'utf8')).directives
-    assert.ok(![...normal.values()].flat().includes('https://challenges.cloudflare.com'))
-    assert.ok(![...normal.values()].flat().includes('https://subscriptions.pyrlyn.dev'))
+test('every signup page permits only exact API and Turnstile in addition to the beacon', async () => {
+  const files = await pages('build/signup-preview')
+  assert.ok(files.length > 0)
+  for (const file of files) {
+    const html = await readFile(file, 'utf8')
+    const {directives} = policyOf(html)
+    assert.deepEqual(directives.get('connect-src'), ["'self'", 'https://subscriptions.pyrlyn.dev'], file)
+    assert.deepEqual(directives.get('frame-src'), ['https://challenges.cloudflare.com'], file)
+    assertScriptSources(directives.get('script-src') ?? [], true, file)
+    assert.ok(!html.includes('<script src="https://challenges.cloudflare.com'), 'official widget is loaded lazily by the local script')
   }
+  const html = await readFile('build/signup-preview/index.html', 'utf8')
+  assert.ok(html.includes('https://subscriptions.pyrlyn.dev/v1/subscriptions'))
 })
