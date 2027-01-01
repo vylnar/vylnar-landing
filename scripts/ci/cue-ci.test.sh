@@ -66,6 +66,11 @@ assert "github.event.pull_request.head.repo.full_name == github.repository" in j
 assert "pickme/vylnar-visual-capture" in j["if"] and "github.base_ref" in j["if"]
 assert j["container"]["image"] == "mcr.microsoft.com/playwright@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e"
 assert j["steps"][0]["with"] == {"persist-credentials":False,"ref":"${{ github.event.pull_request.head.sha }}"}
+assert j["steps"][2] == {
+    "name": "Generated workflows match ci/cue",
+    "env": {"MISE_PYTHON_VERSION": "3.12.16"},
+    "run": "mise install python@3.12.16 && mise exec -- python3 --version && mise run ci:check",
+}
 assert "secrets." not in json.dumps(w) and "id-token" not in json.dumps(w)
 assert "workflow_dispatch" not in json.dumps(w) and "pull_request_target" not in json.dumps(w)
 assert all("browser-candidate-" in s["with"]["name"] for s in j["steps"][-2:])

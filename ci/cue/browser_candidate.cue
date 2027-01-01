@@ -20,7 +20,10 @@ workflows: "browser-candidate": githubactions.#Workflow & {
     steps: [
       {uses: actions.checkout.ref, with: {"persist-credentials": false, ref: "${{ github.event.pull_request.head.sha }}"}},
       commonSteps.mise,
-      configStep,
+      // The pinned Playwright image lacks Python, required by the existing CUE annotation/check scripts.
+      {name: "Generated workflows match ci/cue",
+        env: {MISE_PYTHON_VERSION: "3.12.16"},
+        run: "mise install python@3.12.16 && mise exec -- python3 --version && mise run ci:check"},
       {name: "Install exact locked dependencies", run: "mise run install"},
       {name: "Capture and compare both built modes; prove gates fail closed",
         env: {EXPECTED_CAPTURE_SHA: "${{ github.event.pull_request.head.sha }}"},
