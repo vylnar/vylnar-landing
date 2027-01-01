@@ -67,6 +67,18 @@ assert "pickme/vylnar-visual-capture" in j["if"] and "github.base_ref" in j["if"
 assert j["container"]["image"] == "mcr.microsoft.com/playwright@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e"
 assert j["steps"][0]["with"] == {"persist-credentials":False,"ref":"${{ github.event.pull_request.head.sha }}"}
 assert j["steps"][2] == {
+    "name": "Trust only the checked-out review workspace",
+    "env": {"EXPECTED_CAPTURE_SHA": "${{ github.event.pull_request.head.sha }}"},
+    "run": "\n".join([
+        "test -n \"$GITHUB_WORKSPACE\"",
+        "test \"$(pwd -P)\" = \"$(cd \"$GITHUB_WORKSPACE\" && pwd -P)\"",
+        "test -d \"$GITHUB_WORKSPACE/.git\"",
+        "git config --global --add safe.directory \"$(pwd -P)\"",
+        "test \"$(git rev-parse --show-toplevel)\" = \"$(pwd -P)\"",
+        "test \"$(git rev-parse HEAD)\" = \"$EXPECTED_CAPTURE_SHA\"",
+    ]),
+}
+assert j["steps"][3] == {
     "name": "Generated workflows match ci/cue",
     "env": {"MISE_PYTHON_VERSION": "3.12.16"},
     "run": "mise install python@3.12.16 && mise exec -- python3 --version && mise run ci:check",

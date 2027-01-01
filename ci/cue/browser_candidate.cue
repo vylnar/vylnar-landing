@@ -20,6 +20,17 @@ workflows: "browser-candidate": githubactions.#Workflow & {
     steps: [
       {uses: actions.checkout.ref, with: {"persist-credentials": false, ref: "${{ github.event.pull_request.head.sha }}"}},
       commonSteps.mise,
+      // Checkout registers safe.directory in a temporary HOME, not the container's later steps.
+      {name: "Trust only the checked-out review workspace",
+        env: {EXPECTED_CAPTURE_SHA: "${{ github.event.pull_request.head.sha }}"},
+        run: """
+          test -n "$GITHUB_WORKSPACE"
+          test "$(pwd -P)" = "$(cd "$GITHUB_WORKSPACE" && pwd -P)"
+          test -d "$GITHUB_WORKSPACE/.git"
+          git config --global --add safe.directory "$(pwd -P)"
+          test "$(git rev-parse --show-toplevel)" = "$(pwd -P)"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_CAPTURE_SHA"
+          """},
       // The pinned Playwright image lacks Python, required by the existing CUE annotation/check scripts.
       {name: "Generated workflows match ci/cue",
         env: {MISE_PYTHON_VERSION: "3.12.16"},
