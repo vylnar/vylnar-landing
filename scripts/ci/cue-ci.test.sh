@@ -5,7 +5,7 @@ set -euo pipefail
 
 readonly root="$(cd "$(dirname "$0")/../.." && pwd)"
 readonly script="$root/scripts/ci/cue-ci.sh"
-readonly files=(test.yml docker-build.yml ci-command.yml cloudflare-static.yml)
+readonly files=(test.yml docker-build.yml ci-command.yml cloudflare-static.yml browser-candidate.yml)
 
 cd "$root"
 if ! git diff --quiet -- .github/workflows || ! git diff --cached --quiet -- .github/workflows; then
@@ -50,6 +50,26 @@ assert deploy["with"] == {"worker_name": "${{ vars.CLOUDFLARE_WORKER_NAME }}", "
 steps = build["steps"]
 assert [step.get("run") for step in steps if "run" in step] == ["mise run ci:check", "mise run ci", "mise exec -- node scripts/ci/prepare-cloudflare-static.mjs && mv build/site build/default-site && mv build/signup-preview build/site"]
 assert steps[-1]["with"]["name"] == "static-site-${{ github.sha }}" and steps[-1]["with"]["path"] == "build/site"
+'
+
+# The temporary screenshot candidate cannot run production or use credentials.
+(cd "$root/ci/cue" && cue export . -e 'workflows["browser-candidate"]' --out json) | python3 -c '
+import json, sys
+w=json.load(sys.stdin)
+assert set(w["on"]) == {"pull_request"}
+assert w["on"]["pull_request"]["types"] == ["opened","synchronize","reopened"]
+assert w["permissions"] == {"contents":"read"}
+assert set(w["jobs"]) == {"capture"}
+j=w["jobs"]["capture"]
+assert "github.event.pull_request.draft" in j["if"]
+assert "github.event.pull_request.head.repo.full_name == github.repository" in j["if"]
+assert "pickme/vylnar-visual-capture" in j["if"] and "github.base_ref" in j["if"]
+assert j["container"]["image"] == "mcr.microsoft.com/playwright@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e"
+assert j["steps"][0]["with"] == {"persist-credentials":False,"ref":"${{ github.event.pull_request.head.sha }}"}
+assert "secrets." not in json.dumps(w) and "id-token" not in json.dumps(w)
+assert "workflow_dispatch" not in json.dumps(w) and "pull_request_target" not in json.dumps(w)
+assert all("browser-candidate-" in s["with"]["name"] for s in j["steps"][-2:])
+assert [s["with"]["path"] for s in j["steps"][-2:]] == ["tests/e2e/__screenshots__","build/browser-candidate-review"]
 '
 
 echo "cue-ci tests passed"

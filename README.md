@@ -232,3 +232,22 @@ drafts and later pushes start nothing. After that, someone with write access com
 Production build arguments (public, never secrets): `GA_MEASUREMENT_ID=off`, empty `POSTHOG_KEY`,
 `PUBLIC_EARLY_ACCESS_URL=https://subscriptions.pyrlyn.dev/v1/subscriptions`. No secret is used by CI and no image is pushed to a
 registry; regular origin deployment is done from pyrlyn/infra (`docs/vylnar-landing.md`). The separately scoped manual Cloudflare workflow uses only its explicit deployment secret.
+
+### Temporary browser baseline candidate (review only — do not merge)
+
+The source-only draft branch `pickme/vylnar-visual-capture` runs a dedicated
+same-repository draft-only job on the digest-pinned Linux/amd64 Playwright
+1.66.1 renderer. It builds the default Coming Soon and enabled signup variants
+exactly once, including the original provider metadata before tests on the
+signup variant. Analytics are disabled; all external browser requests are
+blocked except explicit synthetic fixture responses, with no real email or
+CAPTCHA submission. Existing functional/axe tests are retained.
+
+The isolated job creates 16 raw PNG candidates for explicit visual review,
+then compares without updating and proves missing/changed snapshots and
+changed artifacts fail closed. The two artifacts are review evidence only
+(raw PNGs and SHA-256/negative logs/initial manifests), never deployment
+receipts. No screenshot is accepted automatically. Do not merge this
+temporary draft until reviewed baselines are checked in, the temporary job
+is removed and the separately reviewed shared deployment proof contract is
+integrated. Existing production workflows are unchanged in this draft.
