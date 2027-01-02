@@ -14,7 +14,11 @@
     "preview": "astro preview --port 4321",
     "typecheck": "astro check",
     "build:signup-preview": "PUBLIC_EARLY_ACCESS_ENABLED=true PUBLIC_EARLY_ACCESS_URL=https://subscriptions.pyrlyn.dev/v1/subscriptions astro build --outDir build/signup-preview",
-    "test": "pnpm run build:signup-preview && node --test tests/*.test.mjs"
+    "test": "pnpm run build:signup-preview && pnpm run test:artifact",
+    "test:artifact": "node --test tests/*.test.mjs",
+    "test:visual": "VYLNAR_VISUAL_VARIANT=closed playwright test --update-snapshots=none && VYLNAR_VISUAL_VARIANT=signup playwright test --update-snapshots=none",
+    "visual:capture": "VYLNAR_VISUAL_VARIANT=closed playwright test --grep @visual --update-snapshots=all && VYLNAR_VISUAL_VARIANT=signup playwright test --grep @visual --update-snapshots=all",
+    "browser:install": "playwright install chromium"
   },
   "dependencies": {
     "@fontsource-variable/reddit-sans": "^6.0.1",
@@ -24,8 +28,10 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.66.1",
+    "@pyrlyn/landing-kit": "git+https://github.com/pyrlyn/landing-kit.git#92cca391cb8a4245d6b8b5965f68759a28b4a005",
     "@types/node": "^26.6.11",
-    "playwright-core": "^1.65.2",
+    "playwright-core": "1.66.1",
     "typescript": "^6.0.3"
   }
 }

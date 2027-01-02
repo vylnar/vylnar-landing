@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "7c2c80d13f28e5d53f1c39856bb3c03749db71d9",
+  "renderer": "pw-1.66.1-noble-amd64-6e4815b5",
+  "browserVersion": "161.0.8219.4",
+  "runId": 53230178915,
+  "runAttempt": 1,
+  "artifactId": 18437373477,
+  "artifactSha256": "d960e79a28f40fa25401980f641211e5fb1764b1de6dbc1d00f02b0382b281a6",
+  "reviewArtifactId": 18438346739,
+  "reviewArtifactSha256": "4d635646f01e2a83fbd20f18df80985014cf4969ea4fa713f21158ac51a8467e",
+  "files": [
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/closed/desktop-dark/landing.visual.spec.mjs/landing.png",
+      "bytes": 1600600,
+      "sha256": "71ca3bb490532f4e6ec55e4f516fcadf5572aa18ba4807360d9a8a565af76b1e",
+      "width": 1440,
+      "height": 2161
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/closed/desktop-light/landing.visual.spec.mjs/landing.png",
+      "bytes": 1257400,
+      "sha256": "badd719408703f30e7eee7425ebd7a3a564b452ed5c0acf17d525c1d49ac003c",
+      "width": 1440,
+      "height": 2160
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/closed/mobile-dark/landing.visual.spec.mjs/landing.png",
+      "bytes": 713655,
+      "sha256": "7c344330e57203c3c460b3a975fdf61463f58309e2be894ba9af91bae912436b",
+      "width": 390,
+      "height": 3157
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/closed/mobile-dark/landing.visual.spec.mjs/nav.png",
+      "bytes": 196375,
+      "sha256": "46d12a980c203a4f11d1004373b24d313191271017b6e7660bcfbe2a4dc1913c",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/closed/mobile-light/landing.visual.spec.mjs/landing.png",
+      "bytes": 615304,
+      "sha256": "f5794971b8486f8ac3ea8ef4819dd51b322391497d947b880b72c2603f42949a",
+      "width": 390,
+      "height": 3110
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/closed/mobile-light/landing.visual.spec.mjs/nav.png",
+      "bytes": 186856,
+      "sha256": "4053acedb55169de45bb62237c5b97fbfe353cf64b9c7493856c212a4cf15ec1",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/desktop-dark/landing.visual.spec.mjs/dialog.png",
+      "bytes": 889659,
+      "sha256": "13ce58eb7fe651236c33e757de2fcdd558b340af94a613fd527b9f9da6a1c960",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/desktop-dark/landing.visual.spec.mjs/landing.png",
+      "bytes": 1636508,
+      "sha256": "bee4dd760119b518d12c3060604a36901f687be4298908281591f7780244540d",
+      "width": 1440,
+      "height": 2226
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/desktop-light/landing.visual.spec.mjs/dialog.png",
+      "bytes": 867340,
+      "sha256": "565d1c6c41020ea6c04f1c93d28fb7e5b9796d0239cf27af956c11f11858b2af",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/desktop-light/landing.visual.spec.mjs/landing.png",
+      "bytes": 1264760,
+      "sha256": "797b93cc33ffc459084b267254bb5e554c8344023ce83e38b5610ab50b552f68",
+      "width": 1440,
+      "height": 2160
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/mobile-dark/landing.visual.spec.mjs/dialog.png",
+      "bytes": 300152,
+      "sha256": "d61e8c7e455993d5cb92c32447dac8eaf0ea7bf4f7d6da929c0156adfda6bfc2",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/mobile-dark/landing.visual.spec.mjs/landing.png",
+      "bytes": 727461,
+      "sha256": "f96fa05b212403e17e6e92f05ddd44f1131b440122c264227f943f1bae5a0da6",
+      "width": 390,
+      "height": 3202
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/mobile-dark/landing.visual.spec.mjs/nav.png",
+      "bytes": 197206,
+      "sha256": "469392bd25f906a60a8b552cbf718af6bd5b8f8a7f9af3f690a7103fda3f6751",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/mobile-light/landing.visual.spec.mjs/dialog.png",
+      "bytes": 240675,
+      "sha256": "438b74480c3ae2fe83c841a546240e14b497123b9267e244c3f2c77d62bd8192",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/mobile-light/landing.visual.spec.mjs/landing.png",
+      "bytes": 627073,
+      "sha256": "c06ffb3462d2223936ad7084a531664b19a3772009160bc1b845f613d7267476",
+      "width": 390,
+      "height": 3161
+    },
+    {
+      "file": "pw-1.66.1-noble-amd64-6e4815b5/linux-x64/signup/mobile-light/landing.visual.spec.mjs/nav.png",
+      "bytes": 188426,
+      "sha256": "230869539110cebbfc73234399a83db4442be8ee6812a6929a3718528cdf9848",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { preview } from 'astro'
-import { chromium } from 'playwright-core'
+import { launchLegacyBrowser } from './support/browser.mjs'
 
 const creditURL = 'https://pyrlyn.dev/'
 test('developer endorsement is accessible, themed, and crawlable', async t => {
   const server = await preview({ server: { host: '127.0.0.1', port: 14329 } })
   t.after(() => server.stop())
   const baseURL = 'http://127.0.0.1:' + server.port
-  const browser = await chromium.launch({ channel: 'chrome' })
+  const browser = await launchLegacyBrowser()
   t.after(() => browser.close())
   for (const width of [320, 390, 768, 1024, 1511]) {
     for (const colorScheme of ['light', 'dark']) {

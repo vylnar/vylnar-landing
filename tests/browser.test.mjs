@@ -2,33 +2,25 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { preview } from 'astro'
 import { mkdir } from 'node:fs/promises'
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './support/browser.mjs'
+import { mockTurnstile } from './support/turnstile-fixture.mjs'
+import { guardExternalRequests } from '@pyrlyn/landing-kit/playwright'
 import AxeBuilder from '@axe-core/playwright'
 
-const screenshots = 'build/screenshots'
-// Local, intercepted fixture only: no actual Turnstile challenge or production POST.
-const turnstileScript = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-async function mockTurnstile(page) {
-  const requests = []
-  await page.route(turnstileScript, route => {
-    requests.push(route.request().url())
-    return route.fulfill({ status: 200, contentType: 'application/javascript', body: `
-      let generation=0; const widgets = new Map();
-      window.turnstile = {
-        render(container, options) {
-          const id='widget-'+(++generation); widgets.set(id, {container, options});
-          window.fixtureWidget = options;
-          const button=document.createElement('button'); button.type='button';
-          button.textContent='Complete fixture security check';
-          button.onclick=()=>options.callback('fixture-token-'+generation);
-          container.append(button); return id;
-        },
-        remove(id) { const item=widgets.get(id); if(item) item.container.replaceChildren(); widgets.delete(id); }
-      };
-    ` })
-  })
-  return requests
+// The same loopback-only network guard as the visual suite. Page-specific
+// synthetic Turnstile/API routes override it; other third-party requests fail.
+async function guardedContext(browser, options) {
+  const context = await browser.newContext({ ...options, serviceWorkers: 'block' })
+  await guardExternalRequests(context, options.baseURL)
+  return context
 }
+async function guardedPage(browser, options) {
+  const page = await browser.newPage({ ...options, serviceWorkers: 'block' })
+  await guardExternalRequests(page.context(), options.baseURL)
+  return page
+}
+
+const screenshots = 'build/screenshots'
 // build/signup-preview is the opt-in build (PUBLIC_EARLY_ACCESS_ENABLED=true), made by `pnpm run build:signup-preview`
 // before the tests; build/site is the default Coming Soon artifact and stays without registration.
 const signupPreview = './build/signup-preview'
@@ -46,9 +38,9 @@ async function verify(page) {
 test('default build has no active registration on the landing or Docs', async t => {
   const server = await preview({ server: { host: '127.0.0.1', port: 14320 } })
   t.after(() => server.stop())
-  const browser = await chromium.launch(process.env.TEST_CHROME_PATH ? { executablePath: process.env.TEST_CHROME_PATH } : { channel: 'chrome' })
+  const browser = await launchBrowser()
   t.after(() => browser.close())
-  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:' + server.port, viewport: { width: 1511, height: 1041 } })
+  const context = await guardedContext(browser, { baseURL: 'http://127.0.0.1:' + server.port, viewport: { width: 1511, height: 1041 } })
   const page = await context.newPage()
   page.setDefaultTimeout(6000)
   const errors = []
@@ -82,13 +74,13 @@ test('production preview', async t => {
   const server = await preview({ outDir: signupPreview, server: { host: '127.0.0.1', port: 14321 } })
   t.after(() => server.stop())
   const baseURL = 'http://127.0.0.1:' + server.port
-  const browser = await chromium.launch(process.env.TEST_CHROME_PATH ? { executablePath: process.env.TEST_CHROME_PATH } : { channel: 'chrome' })
+  const browser = await launchBrowser()
   t.after(() => browser.close())
   await mkdir(screenshots, { recursive: true })
   for (const [width, height] of [[1511,1041],[390,844],[320,700],[834,1112],[1024,768]]) {
     for (const colorScheme of ['light','dark']) {
       await t.test(colorScheme + ' at ' + width, async () => {
-        const context = await browser.newContext({ baseURL, viewport:{width,height}, colorScheme })
+        const context = await guardedContext(browser, { baseURL, viewport:{width,height}, colorScheme })
         const page = await context.newPage()
         const violations = []
         page.on('console', message => { if (/Content Security Policy/i.test(message.text())) violations.push(message.text()) })
@@ -125,7 +117,7 @@ test('production preview', async t => {
     }
   }
   await t.test('navigation and guides resolve locally; only the official developer credit is external', async () => {
-    const page = await browser.newPage({ baseURL })
+    const page = await guardedPage(browser, { baseURL })
     const seen = new Set()
     for (const path of ['/', '/roadmap/', '/docs/']) {
       await page.goto(path)
@@ -144,7 +136,7 @@ test('production preview', async t => {
   })
   const endpoint = 'https://subscriptions.pyrlyn.dev/v1/subscriptions'
   await t.test('Get Early Access links focus the one form without a needless page jump', async () => {
-    const page = await browser.newPage({ baseURL })
+    const page = await guardedPage(browser, { baseURL })
     await page.goto('/')
     const form = page.locator('#early-access form')
     assert.equal(await form.count(), 1)
@@ -165,7 +157,7 @@ test('production preview', async t => {
     await page.locator('.header-cta').click()
     await page.waitForFunction(() => location.pathname === '/' && location.hash === '#early-access' && document.activeElement?.id === 'email')
     // Without JavaScript the submit button stays disabled, so no native submit can happen.
-    const noScript = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+    const noScript = await guardedContext(browser, { baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
     const plain = await noScript.newPage()
     await plain.goto('/')
     assert.equal(await plain.locator('#early-access form button[type=submit]').isDisabled(), true)
@@ -179,7 +171,7 @@ test('production preview', async t => {
     assert.ok(await plain.locator('.cards a').first().isVisible())
     await noScript.close()
     for (const colorScheme of ['light','dark']) {
-      const mobile = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, colorScheme })
+      const mobile = await guardedContext(browser, { baseURL, viewport: { width: 390, height: 844 }, colorScheme })
       const mobilePage = await mobile.newPage()
       await mobilePage.goto('/')
       const cta = mobilePage.locator('.header-cta')
@@ -199,7 +191,7 @@ test('production preview', async t => {
   })
   await t.test('nothing is requested before the verification succeeds; the dialog is a keyboard-safe modal', async () => {
     for (const [width, height, colorScheme] of [[1440,900,'dark'],[1440,900,'light'],[390,844,'dark'],[320,700,'light']]) {
-      const context = await browser.newContext({ baseURL, viewport: { width, height }, colorScheme })
+      const context = await guardedContext(browser, { baseURL, viewport: { width, height }, colorScheme })
       const page = await context.newPage()
       const requests = []
       const widgetRequests = await mockTurnstile(page)
@@ -244,7 +236,7 @@ test('production preview', async t => {
     }
   })
   await t.test('reduced motion turns off transitions, animations and smooth scrolling', async () => {
-    const context = await browser.newContext({ baseURL, reducedMotion: 'reduce' })
+    const context = await guardedContext(browser, { baseURL, reducedMotion: 'reduce' })
     const page = await context.newPage()
     for (const path of ['/', '/roadmap/', '/docs/']) {
       await page.goto(path)
@@ -259,7 +251,7 @@ test('production preview', async t => {
     await context.close()
   })
   await t.test('signup sends one atomic JSON batch; loading, success and errors', async () => {
-    const page = await browser.newPage({ baseURL })
+    const page = await guardedPage(browser, { baseURL })
     const widgetRequests = await mockTurnstile(page)
     const posts = []
     let release
@@ -315,7 +307,7 @@ test('production preview', async t => {
     await page.close()
   })
   await t.test('expired, errored and cancelled widget cannot post; fresh token permits retry', async () => {
-    const page=await browser.newPage({baseURL})
+    const page=await guardedPage(browser, {baseURL})
     await mockTurnstile(page)
     const posts=[]
     const cors={'access-control-allow-origin':baseURL,'access-control-allow-methods':'POST','access-control-allow-headers':'Content-Type'}
@@ -342,7 +334,7 @@ test('production preview', async t => {
     await page.close()
   })
   await t.test('a network rejection does not confirm signup or discard input or consent', async () => {
-    const page=await browser.newPage({baseURL})
+    const page=await guardedPage(browser, {baseURL})
     await mockTurnstile(page)
     await page.route(endpoint,route=>route.abort())
     await page.goto('/');await page.locator('#email').fill('test@example.test')
@@ -358,7 +350,7 @@ test('production preview', async t => {
     await page.close()
   })
   await t.test('skip link, metadata, favicon routes and canonical sitemap', async () => {
-    const page = await browser.newPage({ baseURL })
+    const page = await guardedPage(browser, { baseURL })
     await page.goto('/')
     await page.getByRole('link', { name: 'Skip to content' }).focus()
     await page.keyboard.press('Enter')
@@ -389,7 +381,7 @@ test('production preview', async t => {
     await page.close()
   })
   await t.test('docs search and theme persist', async () => {
-    const page = await browser.newPage({ baseURL })
+    const page = await guardedPage(browser, { baseURL })
     await page.goto('/')
     await page.getByRole('button',{name:'Dark theme'}).click()
     await page.locator('footer').getByRole('link', { name: 'Docs' }).click()

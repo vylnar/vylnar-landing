@@ -37,9 +37,13 @@ depends = ["build"]
 run = "pnpm run test"
 
 [tasks.ci]
-description = "Type check, build and test the static site in Chrome"
+description = "Run the exact static artifact functional and visual gate on the pinned renderer"
+run = "mise run predeploy"
+
+[tasks.predeploy]
+description = "Build, test and verify the exact default and signup artifacts"
 depends = ["install"]
-run = ["pnpm run typecheck", "pnpm run build", "pnpm run test"]
+run = "bash scripts/ci/predeploy.sh"
 
 # CI config (ci/cue). The workflows in .github/workflows are generated from CUE.
 [tasks."ci:gen"]

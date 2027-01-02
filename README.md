@@ -31,8 +31,9 @@ browser test checks that it has no registration. Run CI with the switch unset.
 ## Local checks
 
 From the repository root, install the pinned Node and pnpm with mise install.
-Run mise run dev for development or mise run ci to install from the lockfile,
-type-check, build and test. Chrome is required for browser tests. The tests
+Run `mise run dev` for development or `mise run ci` to install from the lockfile,
+type-check, build and test. Install lockfile-pinned Chromium with `mise exec -- pnpm run browser:install`;
+the two legacy credit/roadmap tests use ordinary installed Chrome unless the exact pinned renderer is explicitly selected. The tests
 start a temporary loopback preview, intercept signup with synthetic data,
 exercise keyboard and retry behavior and check navigation. They save desktop
 and mobile screenshots in build/screenshots and run axe on 1511 and 390 px
@@ -221,14 +222,34 @@ mise run ci:check   # regenerate and fail when a workflow differs from the commi
 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
-| `test.yml` | push to `main`, pull requests, manual, `/ci` | `config / cue` (generated workflows match `ci/cue`) and `typecheck`, then `test` (`mise run ci`: type-check, build, browser and axe tests), then `docker-build.yml` (not on push) |
+| `test.yml` | push to `main`, pull requests, manual, `/ci` | `config / cue` (generated workflows match `ci/cue`) and `typecheck`, then `test` (`mise run predeploy`: exact build, functional, axe and reviewed visual gate), then `docker-build.yml` (not on push) |
 | `ci-command.yml` | comment on a pull request | Starts `test.yml` for a `/ci`, `run ci` or `запусти ci` comment |
-| `docker-build.yml` | push to `main`, `test.yml`, manual | Builds `vylnar-landing:<sha12>` with the production build arguments, checks it, builds the static image. On push to `main` and manual runs it uploads `vylnar-landing-<sha12>-amd64.tar.gz` (a `docker save` archive) as the `vylnar-landing-image` artifact for the infra deploy |
-| `cloudflare-static.yml` | manual on `main` only | Tests both static variants, then uploads the tested enabled signup build to the separately provisioned Worker. No DNS changes. |
+| `docker-build.yml` | push to `main`, `test.yml`, manual | Direct runs verify the two static variants; called runs receive the exact checked artifact IDs. Packages the tested default artifact into `vylnar-landing:<sha12>` and verifies the exact embedded site. On push to `main` and manual runs it uploads `vylnar-landing-<sha12>-amd64.tar.gz` (a `docker save` archive) as the `vylnar-landing-image` artifact for the infra deploy |
+| `cloudflare-static.yml` | manual on `main` only | Prepares provider metadata before testing both variants, uploads the tested enabled signup build and its immutable proof to the shared pinned verifier. No DNS changes. |
 
-A failed job stops the rest. A pull request starts CI once, when it is opened, reopened or marked ready for review;
-drafts and later pushes start nothing. After that, someone with write access comments `/ci` to run it for the last commit.
+A failed job stops the rest. A pull request starts CI once, when it is opened, reopened, updated or marked ready for review;
+draft jobs are skipped. After that, someone with write access comments `/ci` to run it for the last commit.
 
 Production build arguments (public, never secrets): `GA_MEASUREMENT_ID=off`, empty `POSTHOG_KEY`,
 `PUBLIC_EARLY_ACCESS_URL=https://subscriptions.pyrlyn.dev/v1/subscriptions`. No secret is used by CI and no image is pushed to a
 registry; regular origin deployment is done from pyrlyn/infra (`docs/vylnar-landing.md`). The separately scoped manual Cloudflare workflow uses only its explicit deployment secret.
+
+### Mandatory visual and exact-artifact checks
+
+`mise run predeploy` runs the normal functional and visual gates on the
+Linux/amd64 Playwright 1.66.1 image pinned by digest in CUE. Each intended
+static variant is built once. The exact file tree is hashed before the tests
+and verified afterwards; deploy receipts are issued only after both suites
+pass. For the manual Cloudflare workflow, provider metadata is prepared
+before testing and the same checked signup tree is promoted without rebuild.
+Docker packaging downloads the same-run tested default artifact and receipt,
+then verifies its embedded file tree and health check. PRs do not deploy.
+
+The 16 reviewed PNG baselines (desktop/mobile × light/dark, closed/signup,
+mobile navigation and signup dialog) come from the actual isolated capture
+run documented in [landing visual baseline provenance](docs/design/landing-visual-baselines.md).
+Normal `pnpm run test:visual` never learns or updates snapshots. For an
+intentional design change, review candidate PNGs on the same renderer and
+update the versioned baseline and its provenance together; do not accept
+snapshots merely because they were generated. The local explicit
+`pnpm run visual:capture` is only for a separately reviewed candidate.

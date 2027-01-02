@@ -4,9 +4,10 @@ This workflow is opt-in and manual-only (`cloudflare-static`, **Run workflow** o
 It does not replace the existing Docker workflows or change the regular infrastructure deployment.
 The existing pinned mise/Astro CI builds and tests both the default Coming Soon site and the opt-in
 signup variant (`build/signup-preview`). The manual deployment selects the exact enabled variant
-after type-check, browser/accessibility and isolated signup fixture tests, checks that its form and
-CSP target the approved `https://subscriptions.pyrlyn.dev/v1/subscriptions` endpoint and Turnstile,
-then stages it at `build/site` for the same-run artifact. Both deployment modes use this tested enabled
+after type-check, browser/accessibility, synthetic signup fixtures and reviewed visual comparisons.
+Provider metadata is prepared before testing. The same enabled artifact is verified after staging at
+`build/site`, without rebuild. The pinned shared CI verifies the immutable site and proof artifact IDs,
+commit/run/attempt/repository identity, archive digests and exact manifest before provider access. Both deployment modes use this tested enabled
 variant; analytics stay off. Tests must not submit production records. Canonical URLs and routes are preserved. The workflow adds the deploy-only `_headers` policy and `/healthz` response,
 matching the current nginx security/cache policy and preventing worker preview URLs from being indexed.
 
