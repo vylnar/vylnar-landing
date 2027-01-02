@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright-core'
+import { legacyBrowserMode } from './legacy-browser-mode.mjs'
 
 const require = createRequire(import.meta.url)
 export const playwrightVersion = '1.66.1'
@@ -19,4 +20,11 @@ export async function launchBrowser() {
     await browser.close()
     throw error
   }
+}
+
+// Legacy tests still use installed Chrome by default. The isolated review job
+// explicitly selects the same lockfile- and version-checked Chromium as the other tests.
+export async function launchLegacyBrowser() {
+  if (legacyBrowserMode(process.env.VYLNAR_CAPTURE_BROWSER) === 'locked-chromium') return launchBrowser()
+  return chromium.launch({ channel: 'chrome', headless: true })
 }

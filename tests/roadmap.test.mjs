@@ -3,7 +3,7 @@ import test from 'node:test'
 import { readFile, readdir } from 'node:fs/promises'
 import { dirname, join, normalize } from 'node:path'
 import { preview } from 'astro'
-import { chromium } from 'playwright-core'
+import { launchLegacyBrowser } from './support/browser.mjs'
 
 const source = JSON.parse(await readFile('src/data/landing-r2-content.json', 'utf8'))
 const catalog = source
@@ -62,7 +62,7 @@ test('all 131 public benefits and theme-independent icon geometry render at ever
   const server = await preview({ outDir: './build/signup-preview', server: { host: '127.0.0.1', port: 14333 } })
   t.after(() => server.stop())
   const baseURL = 'http://127.0.0.1:' + server.port
-  const browser = await chromium.launch({ channel:'chrome', headless:true })
+  const browser = await launchLegacyBrowser()
   t.after(() => browser.close())
   for (const [width,height] of [[1440,990],[1511,1041],[1024,768],[430,844],[390,844],[320,700]]) {
     await t.test('theme parity at '+width, async () => {

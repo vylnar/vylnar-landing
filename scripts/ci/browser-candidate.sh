@@ -19,7 +19,7 @@ mkdir -p "$review"
 pnpm exec landing-kit manifest --dir build/site --out "$review/closed-pretest.json" --commit "$commit"
 pnpm exec landing-kit manifest --dir build/signup-preview --out "$review/signup-pretest.json" --commit "$commit"
 # Existing route, mobile, axe, CSP and synthetic-only API/Turnstile regression suite.
-pnpm run test:artifact
+VYLNAR_CAPTURE_BROWSER=locked-chromium pnpm run test:artifact
 # This explicit update operation is limited to this disposable review-only job.
 pnpm run visual:capture
 pnpm run test:visual
