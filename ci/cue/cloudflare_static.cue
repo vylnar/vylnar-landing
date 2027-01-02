@@ -22,9 +22,15 @@ workflows: "cloudflare-static": githubactions.#Workflow & {
 		build: {
 			name: "verify and package static site"
 			if: "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"
-			"runs-on": "ubuntu-latest"
-			"timeout-minutes": 20
+			"runs-on": "ubuntu-24.04"
+			container: rendererContainer
+			"timeout-minutes": 25
+			outputs: {
+				static_artifact_id: "${{ steps.site.outputs.artifact-id }}"
+				proof_artifact_id: "${{ steps.proof.outputs.artifact-id }}"
+			}
 			env: {
+				VYLNAR_DEPLOY_TARGET: "cloudflare"
 				GA_MEASUREMENT_ID: "off"
 				POSTHOG_KEY: ""
 				PUBLIC_EARLY_ACCESS_ENABLED: "false"
@@ -33,14 +39,22 @@ workflows: "cloudflare-static": githubactions.#Workflow & {
 			steps: [
 				commonSteps.checkout,
 				commonSteps.mise,
-				configStep,
-				{name: "Type-check and test both static site variants", run: "mise run ci"},
-				{name: "Prepare the verified enabled signup site for Cloudflare", run: "mise exec -- node scripts/ci/prepare-cloudflare-static.mjs && mv build/site build/default-site && mv build/signup-preview build/site"},
+				rendererGitTrust,
+				rendererConfigStep,
+				predeployStep,
+				{name: "Promote the exact tested signup artifact for upload", run: "mv build/site build/default-site && mv build/signup-preview build/site && mise exec -- pnpm exec landing-kit verify --dir build/site --manifest build/landing-proof.json --commit \"$GITHUB_SHA\""},
 				{
+					id: "proof"
+					name: "Upload exact signup artifact manifest"
+					uses: actions.uploadArtifact.ref
+					with: {name: "landing-proof-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}", path: "build/landing-proof.json", "retention-days": 1, "if-no-files-found": "error"}
+				},
+				{
+					id: "site"
 					name: "Upload static site from this run"
 					uses: actions.uploadArtifact.ref
 					with: {
-						name: "static-site-${{ github.sha }}"
+						name: "static-site-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
 						path: "build/site"
 						"retention-days": 1
 						"if-no-files-found": "error"
@@ -58,6 +72,9 @@ workflows: "cloudflare-static": githubactions.#Workflow & {
 				worker_name: "${{ vars.CLOUDFLARE_WORKER_NAME }}"
 				account_id: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
 				mode: "${{ inputs.mode }}"
+				require_landing_proof: true
+				static_artifact_id: "${{ needs.build.outputs.static_artifact_id }}"
+				proof_artifact_id: "${{ needs.build.outputs.proof_artifact_id }}"
 			}
 			secrets: cloudflare_api_token: "${{ secrets.CLOUDFLARE_STATIC_API_TOKEN }}"
 		}

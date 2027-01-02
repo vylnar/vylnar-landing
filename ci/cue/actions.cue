@@ -14,12 +14,13 @@ actions: {
 	checkout:       {repo: "actions/checkout", sha: "3d3c42e5aac5ba805825da76410c181273ba90b1", tag: "v7.0.1"}
 	mise:           {repo: "jdx/mise-action", sha: "3277a0f272901982804abc53abd93520db809be4", tag: "v5.4.0"}
 	uploadArtifact: {repo: "actions/upload-artifact", sha: "cf430e030ddbb5b0abf93d22962f4752f3646cd9", tag: "v7.0.2"}
+	downloadArtifact: {repo: "actions/download-artifact", sha: "9000827ccba6bdab643e8b6fd33ac0654aef8333", tag: "v8.0.2"}
 	// Shared parts of pyrlyn/ci: cancel the run, the comment command, copy the result of a manual run.
 	stopRun:   {repo: "pyrlyn/ci/.github/actions/stop-run", sha: _ciSha, tag: "pyrlyn/ci#9"}
 	ciCommand: {repo: "pyrlyn/ci/.github/workflows/ci-command.yml", sha: _ciSha, tag: "pyrlyn/ci#9"}
 	ciReport:  {repo: "pyrlyn/ci/.github/workflows/ci-report.yml", sha: _ciSha, tag: "pyrlyn/ci#9"}
-	// Shared manual static deployment workflow, reviewed and merged in pyrlyn/ci#18.
-	cloudflareStatic: {repo: "pyrlyn/ci/.github/workflows/cloudflare-static.yml", sha: "5f98af1140ca6843b364d1b9660b3ec9c90c045f", tag: "pyrlyn/ci#18"}
+	// Shared manual static deployment workflow, reviewed and merged proof gate pyrlyn/ci#28.
+	cloudflareStatic: {repo: "pyrlyn/ci/.github/workflows/cloudflare-static.yml", sha: "19e5b225898a3dc57e4c42eacafe5e31606c8ed7", tag: "pyrlyn/ci#28"}
 }
 _ciSha: "6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106"
 
@@ -47,3 +48,38 @@ stopPermissions: {contents: "read", actions: "write"}
 
 // The CI config check: the committed workflows must be what ci/cue generates. Used by the `config` job.
 configStep: {name: "Generated workflows match ci/cue", run: "mise run ci:check"}
+
+// Exact Linux/amd64 Playwright 1.66.1 Noble image; rendererId in playwright.config.mjs names this digest.
+rendererContainer: {
+	image: "mcr.microsoft.com/playwright@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e"
+	options: "--ipc=host"
+}
+predeployStep: {name: "Build, test and verify exact static artifacts", run: "mise run predeploy"}
+verifiedDefaultSiteUpload: {
+	name: "Upload exact tested default site for packaging"
+	uses: actions.uploadArtifact.ref
+	with: {name: "verified-default-site-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}", path: "build/site", "retention-days": 1, "if-no-files-found": "error"}
+}
+verifiedDefaultProofUpload: {
+	name: "Upload tested default artifact receipt"
+	uses: actions.uploadArtifact.ref
+	with: {name: "verified-default-manifest-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}", path: "build/site.manifest.json", "retention-days": 1, "if-no-files-found": "error"}
+}
+
+// Renderer container uses a separate HOME after checkout, and has no Python.
+rendererGitTrust: {
+  name: "Trust only the checked-out renderer workspace"
+  run: """
+    test -n "$GITHUB_WORKSPACE"
+    test "$(pwd -P)" = "$(cd "$GITHUB_WORKSPACE" && pwd -P)"
+    test -d "$GITHUB_WORKSPACE/.git"
+    git config --global --add safe.directory "$(pwd -P)"
+    test "$(git rev-parse --show-toplevel)" = "$(pwd -P)"
+    test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+    """
+}
+rendererConfigStep: {
+  name: "Generated workflows match ci/cue"
+  env: {MISE_PYTHON_VERSION: "3.12.16"}
+  run: "mise install python@3.12.16 && mise exec -- python3 --version && mise run ci:check"
+}

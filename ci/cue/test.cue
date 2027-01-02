@@ -6,12 +6,11 @@ import "cue.dev/x/githubactions"
 workflows: test: githubactions.#Workflow & {
 	name: "test"
 	// Order: the CI config check and the type-check, then the build and browser tests, then the image. A failed job
-	// stops the rest. A pull request starts this once, when it is opened or marked ready for review; drafts and later
-	// pushes start nothing. A `/ci` comment runs it for the last commit (ci_command.cue).
+	// stops the rest. A pull request starts this once, when opened, updated or marked ready; drafts skip the gate. A `/ci` comment runs it for the last commit (ci_command.cue).
 	// Node and pnpm come from mise.toml; no secrets are needed.
 	on: {
 		push: branches:      ["main"]
-		pull_request: types: ["opened", "reopened", "ready_for_review"]
+		pull_request: types: ["opened", "reopened", "ready_for_review", "synchronize"]
 		workflow_dispatch: null
 	}
 	permissions: contents: "read"
@@ -25,7 +24,7 @@ workflows: test: githubactions.#Workflow & {
 		config: {
 			name:              "config / cue"
 			if:                notDraft
-			"runs-on":         "ubuntu-latest"
+			"runs-on":         "ubuntu-24.04"
 			"timeout-minutes": timeouts.config
 			permissions:       stopPermissions
 			steps: [
@@ -38,7 +37,7 @@ workflows: test: githubactions.#Workflow & {
 		typecheck: {
 			name:              "typecheck"
 			if:                notDraft
-			"runs-on":         "ubuntu-latest"
+			"runs-on":         "ubuntu-24.04"
 			"timeout-minutes": timeouts.typecheck
 			permissions:       stopPermissions
 			steps: [
@@ -51,12 +50,26 @@ workflows: test: githubactions.#Workflow & {
 		test: {
 			name:              "test"
 			needs:             ["config", "typecheck"]
-			"runs-on":         "ubuntu-latest"
+			"runs-on":         "ubuntu-24.04"
+			container: rendererContainer
 			"timeout-minutes": timeouts.test
+			env: {
+				GA_MEASUREMENT_ID: "off"
+				POSTHOG_KEY: ""
+				PUBLIC_EARLY_ACCESS_ENABLED: "false"
+				PUBLIC_EARLY_ACCESS_URL: "https://subscriptions.pyrlyn.dev/v1/subscriptions"
+			}
+			outputs: {
+				static_artifact_id: "${{ steps.site.outputs.artifact-id }}"
+				proof_artifact_id: "${{ steps.proof.outputs.artifact-id }}"
+			}
 			steps: [
 				commonSteps.checkout,
 				commonSteps.mise,
-				{name: "Type-check, build and test", run: "mise run ci"},
+				rendererGitTrust,
+				predeployStep,
+				verifiedDefaultSiteUpload & {if: "github.event_name != 'push'", id: "site"},
+				verifiedDefaultProofUpload & {if: "github.event_name != 'push'", id: "proof"},
 			]
 		}
 		// On push to main docker-build.yml starts by itself, so that the infra deploy finds the archive in its run.
@@ -65,6 +78,11 @@ workflows: test: githubactions.#Workflow & {
 			needs: ["test"]
 			if:    "github.event_name != 'push'"
 			uses:  "./.github/workflows/docker-build.yml"
+			with: {
+				verified_artifact: true
+				static_artifact_id: "${{ needs.test.outputs.static_artifact_id }}"
+				proof_artifact_id: "${{ needs.test.outputs.proof_artifact_id }}"
+			}
 		}
 		// GitHub does not count a manual run on the pull request, so its result is copied to the commit.
 		"manual-result": {
